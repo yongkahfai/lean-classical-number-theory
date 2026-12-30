@@ -1,0 +1,90 @@
+name: Lean 4 Build & Audit CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" default "$(cat lean-toolchain)"
+
+      - name: Fetch prebuilt Mathlib cache
+        run: lake exe cache get
+
+      - name: Module header, forbidden-token, and pure-integer audit
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          files = sorted(
+              list(pathlib.Path(".").glob("ClassicalNumberTheory.lean"))
+              + list(pathlib.Path("ClassicalNumberTheory").glob("*.lean"))
+              + list(pathlib.Path("scripts").glob("*.lean"))
+          )
+          def strip_comments(text: str) -> str:
+              out = []
+              i, n, depth = 0, len(text), 0
+              while i < n:
+                  if depth == 0 and i + 1 < n and text[i:i+2] == "--":
+                      while i < n and text[i] != "\n":
+                          i += 1
+                      continue
+                  if i + 1 < n and text[i:i+2] == "/-":
+                      depth += 1
+                      i += 2
+                      continue
+                  if depth > 0 and i + 1 < n and text[i:i+2] == "-/":
+                      depth -= 1
+                      i += 2
+                      continue
+                  if depth == 0:
+                      out.append(text[i])
+                  elif text[i] == "\n":
+                      out.append("\n")
+                  i += 1
+              return "".join(out)
+          pat = re.compile(
+              r"\b(sorry|admit|native_decide|axiom|set_option|termination_by)\b"
+              r"|\bdecide\s*\+native\b"
+              r"|MeasureTheory|Real\.sqrt|\bReal\b|ℝ|FreeModule\.PID"
+          )
+          bad = []
+          for p in files:
+              raw = p.read_bytes()
+              if raw.startswith(b"\xef\xbb\xbf"):
+                  bad.append(f"BOM: {p}")
+              text = raw.decode("utf-8")
+              if not text.startswith("module\n"):
+                  bad.append(f"MISSING module header: {p}")
+              for ln, line in enumerate(strip_comments(text).splitlines(), 1):
+                  if pat.search(line):
+                      bad.append(f"{p}:{ln}: {line}")
+          if bad:
+              print("\n".join(bad), file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: {len(files)} files clean of forbidden tokens and real/measure imports.")
+          PY
+
+      - name: Build ClassicalNumberTheory (-DwarningAsError=true)
+        run: lake build
+
+      - name: Run #print axioms audit
+        run: |
+          lake env lean scripts/check_axioms.lean | tee axioms.log
+          if grep -E 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler' axioms.log; then
+            echo "ERROR: non-standard axiom detected!" >&2
+            exit 1
+          fi
+          echo "OK: all audited theorems depend only on standard Lean axioms."

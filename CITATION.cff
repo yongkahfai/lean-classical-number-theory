@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 library, please cite it using the metadata below."
+title: "ClassicalNumberTheory: Real-Free Lean 4 Formalizations of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, and Dickson Regularity Theorems"
+version: "0.1.0"
+date-released: "2026-12-30"
+license: "Apache-2.0"
+repository-code: "https://github.com/yongkahfai/lean-classical-number-theory"
+authors:
+  - family-names: "Yong"
+    given-names: "Kah Fai"
+    orcid: "https://orcid.org/0009-0004-6461-3938"

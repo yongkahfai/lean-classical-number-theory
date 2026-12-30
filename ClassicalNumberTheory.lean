@@ -1,0 +1,26 @@
+module
+
+public import ClassicalNumberTheory.Unimodular
+public import ClassicalNumberTheory.GaussEureka
+public import ClassicalNumberTheory.SumThreeSquares
+public import ClassicalNumberTheory.CauchyPolygonal
+public import ClassicalNumberTheory.Dickson2510
+
+/-!
+# ClassicalNumberTheory
+
+Standalone, deduplicated Lean 4 formalizations of classical additive number-theory
+theorems using a pure-integer 3D Hermite bound (`27 * m₁³ ≤ 64 * det G`) without real
+analysis, Minkowski's convex body theorem, or PID module splitting:
+
+- `ClassicalNumberTheory.Unimodular`: 2D Gauss reduction, Bézout `SL(3, ℤ)` extension,
+  elementary 3D Hermite bound, and real-free unimodular orthonormalization for `det = 1`.
+- `ClassicalNumberTheory.GaussEureka`: Ankeny (1957) proof for `N ≡ 3 (mod 8)` and
+  Gauss's Eureka theorem.
+- `ClassicalNumberTheory.SumThreeSquares`: `2 * M` (`M` odd), `N ≡ 1, 5 (mod 8)`,
+  `4^a * (8b + 7)` necessity, and Legendre's complete three-square theorem.
+- `ClassicalNumberTheory.CauchyPolygonal`: Fermat–Cauchy polygonal number theorem for
+  all `k ≥ 3` and `n : ℕ` (Nathanson 1987 + 291-node pure-kernel small-`n` chain).
+- `ClassicalNumberTheory.Dickson2510`: genus reduction and Dickson regularity for the
+  ternary quadratic form `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)`.
+-/

@@ -1,0 +1,22 @@
+{
+  "title": "ClassicalNumberTheory: Real-Free Lean 4 Formalizations of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, and Dickson Regularity Theorems (v0.1.0)",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Yong, Kah Fai",
+      "orcid": "0009-0004-6461-3938"
+    }
+  ],
+  "description": "Standalone Lean 4.36.0 / Mathlib v4.36.0 library containing deduplicated, pure-integer (zero Real, MeasureTheory, or FreeModule.PID) formalizations of Gauss's Eureka theorem, Legendre's complete three-square theorem, the Fermat-Cauchy polygonal number theorem for all k >= 3, and Dickson regularity for 2X^2 + 5Y^2 + 10Z^2 on M = 7 (mod 40). Extracted from https://github.com/yongkahfai/Conjecture-A160324.",
+  "keywords": [
+    "Lean 4",
+    "Mathlib4",
+    "Formal Verification",
+    "Number Theory",
+    "Gauss Eureka Theorem",
+    "Legendre Three-Square Theorem",
+    "Cauchy Polygonal Number Theorem",
+    "Dickson Regular Ternary Quadratic Forms"
+  ]
+}

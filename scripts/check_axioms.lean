@@ -1,0 +1,20 @@
+module
+
+public import ClassicalNumberTheory
+
+#print axioms ClassicalNumberTheory.binary_gauss_reduce
+#print axioms ClassicalNumberTheory.unimodular_two_exists_orthonormal
+#print axioms ClassicalNumberTheory.hermite_three_bound
+#print axioms ClassicalNumberTheory.unimodular_three_exists_orthonormal
+#print axioms ClassicalNumberTheory.unimodular_three_represents_sq
+#print axioms ClassicalNumberTheory.sum_three_squares_of_mod_eight_eq_three
+#print axioms ClassicalNumberTheory.gauss_eureka
+#print axioms ClassicalNumberTheory.sum_three_squares_of_two_mul_odd
+#print axioms ClassicalNumberTheory.sum_three_squares_of_mod_eight_eq_one_or_five
+#print axioms ClassicalNumberTheory.not_sum_three_squares_of_four_pow_mul_eight_add_seven
+#print axioms ClassicalNumberTheory.legendre_sum_three_squares_int_iff
+#print axioms ClassicalNumberTheory.legendre_sum_three_squares_iff
+#print axioms ClassicalNumberTheory.cauchy_polygonal_strong
+#print axioms ClassicalNumberTheory.cauchy_polygonal_number_theorem
+#print axioms ClassicalNumberTheory.genus_2_5_10_represents_diag
+#print axioms ClassicalNumberTheory.dickson_2_5_10_of_mod_40
