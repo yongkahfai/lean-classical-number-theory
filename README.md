@@ -1,5 +1,6 @@
 # ClassicalNumberTheory
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25778092.svg)](https://doi.org/10.5281/zenodo.25778092)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue)](https://lean-lang.org/)
 [![Mathlib](https://img.shields.io/badge/Mathlib-v4.36.0-blue)](https://github.com/leanprover-community/mathlib4)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
@@ -16,6 +17,7 @@ Every module compiles under `-DwarningAsError=true` with default `maxHeartbeats`
 **Author:** Jeff Yong Kah Fai (`yongkahfai`, ORCID: [`0009-0004-6461-3938`](https://orcid.org/0009-0004-6461-3938))  
 **Source Repository:** <https://github.com/yongkahfai/lean-classical-number-theory>  
 **Origin Project:** <https://github.com/yongkahfai/Conjecture-A160324>  
+**Zenodo DOI:** <https://doi.org/10.5281/zenodo.25778092>  
 **License:** Apache-2.0
 
 ---

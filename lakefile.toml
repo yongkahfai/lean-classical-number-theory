@@ -1,5 +1,9 @@
 name = "ClassicalNumberTheory"
 version = "0.1.0"
+description = "Standalone, pure-integer Lean 4 formalizations of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, and Dickson Regularity (2X^2 + 5Y^2 + 10Z^2) theorems."
+keywords = ["number-theory", "three-squares", "polygonal-numbers", "quadratic-forms"]
+homepage = "https://github.com/yongkahfai/lean-classical-number-theory"
+license = "Apache-2.0"
 defaultTargets = ["ClassicalNumberTheory"]
 
 [[require]]
