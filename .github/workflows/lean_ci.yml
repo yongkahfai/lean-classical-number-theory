@@ -2,7 +2,7 @@ name: Lean 4 Build & Audit CI
 
 on:
   push:
-    branches: [main, release-v0.2.0, feat-nine-cubes, feat-eight-cubes]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -105,7 +105,7 @@ jobs:
           set -euo pipefail
           lake build
 
-      - name: Run #print axioms audit
+      - name: "Run #print axioms audit"
         run: |
           set -euo pipefail
           lake env lean scripts/check_axioms.lean | tee axioms.log
