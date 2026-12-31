@@ -1,5 +1,5 @@
 {
-  "title": "ClassicalNumberTheory: Lean 4 Formalizations of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, and Ternary Quadratic Form Representation Theorems (v0.2.0)",
+  "title": "ClassicalNumberTheory: Lean 4 Formalizations of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, and Ternary Quadratic Form Representation Theorems (v0.2.1)",
   "upload_type": "software",
   "license": "Apache-2.0",
   "creators": [

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this Lean 4 library, please cite it using the metadata below."
 title: "ClassicalNumberTheory: Lean 4 Formalizations of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, and Ternary Quadratic Form Congruence-Class Representation Theorems"
-version: "0.2.0"
+version: "0.2.1"
 date-released: "2026-12-31"
 license: "Apache-2.0"
 doi: "10.5281/zenodo.25778091"

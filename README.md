@@ -47,7 +47,7 @@ Add the dependency to your `lakefile.toml` (pinning the matching Lean/Mathlib `v
 [[require]]
 name = "ClassicalNumberTheory"
 git = "https://github.com/yongkahfai/lean-classical-number-theory"
-rev = "v0.2.0"
+rev = "v0.2.1"
 ```
 
 Then import the umbrella module (or any individual submodule) in Lean 4:
