@@ -94,13 +94,20 @@ jobs:
         run: |
           set -euo pipefail
           lake env lean scripts/check_axioms.lean | tee axioms.log
-          count="$(grep -c 'depends on axioms:' axioms.log)"
-          if [ "$count" -ne 19 ]; then
-            echo "ERROR: expected 19 audited theorems, found $count!" >&2
-            exit 1
-          fi
-          if grep -E 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler' axioms.log; then
-            echo "ERROR: non-standard axiom detected!" >&2
-            exit 1
-          fi
-          echo "OK: all $count audited theorems depend only on standard Lean axioms."
+          python3 - <<'PY'
+          import re, sys
+          EXPECTED = 19
+          ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+          log = open("axioms.log", encoding="utf-8").read()
+          found = {name: set(re.findall(r"[^\s,]+", axioms))
+                   for name, axioms in re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", log)}
+          found.update({name: set() for name in
+                        re.findall(r"'([^']+)' does not depend on any axioms", log)})
+          errors = [f"{name}: {sorted(axioms - ALLOWED)}"
+                    for name, axioms in found.items() if axioms - ALLOWED]
+          if errors:
+              sys.exit("ERROR: axioms outside the allowlist:\n" + "\n".join(errors))
+          if len(found) != EXPECTED:
+              sys.exit(f"ERROR: expected {EXPECTED} audited theorems, found {len(found)}")
+          print(f"OK: all {len(found)} audited theorems use only {sorted(ALLOWED)}.")
+          PY

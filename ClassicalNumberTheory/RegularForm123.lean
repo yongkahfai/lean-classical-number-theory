@@ -12,15 +12,13 @@ Reuses ClassicalNumberTheory.Unimodular (2D Gauss reduction, Bézout SL(3, ℤ)
 extension, and the pure-integer 3D Hermite bound 27 * m₁³ ≤ 64 * det G) to prove
 representation theorems for X² + 2Y² + 3Z² on two specific congruence classes
 (not a complete characterization of all integers represented by the form):
-- genus_1_2_3_represents_diag: every positive-definite symmetric 3 × 3 integer matrix
+- `genus_1_2_3_represents_diag`: every positive-definite symmetric 3 × 3 integer matrix
   G of determinant 6 that represents an odd value and admits a mod-3 isotropic vector
   outside its mod-3 radical is unimodularly congruent over ℤ to diag(1, 2, 3).
-- 
-egular_1_2_3_of_mod_24: every natural number M with M % 24 = 11 is represented
+- `regular_1_2_3_of_mod_24`: every natural number M with M % 24 = 11 is represented
   over ℤ as X² + 2Y² + 3Z².
-- 
-egular_1_2_3_of_three_mul_odd: every 3 * m0 with m0 % 2 = 1 is represented over
-  ℤ as U² + 2W² + 3V² with (U, W) ≢ (0, 0) (mod 3).
+- `regular_1_2_3_of_three_mul_odd`: every 3 * m0 with m0 % 2 = 1 is represented
+  over ℤ as U² + 2W² + 3V² with (U, W) ≢ (0, 0) (mod 3).
 -/
 
 @[expose] public section
@@ -404,7 +402,7 @@ private lemma even_of_two_odd_split (H : Matrix (Fin 3) (Fin 3) ℤ)
   rw [hw1, ← hEw2, ← quad_cong_vec]
   exact hH2_even w2
 
-/-- **Regularity Classification Theorem for `X² + 2Y² + 3Z²`**:
+/-- **Genus Reduction Theorem for `X² + 2Y² + 3Z²`**:
 Every positive-definite symmetric `3 × 3` integer matrix `G` of determinant `6`
 representing an odd value and admitting a mod-3 isotropic vector outside its mod-3
 radical is unimodularly congruent over `ℤ` to `diag(1, 2, 3)`. -/
@@ -664,7 +662,7 @@ private lemma exists_prime_ankeny_123 (M : ℕ) (h24 : M % 24 = 11) :
       _ = M - 6 := hrM
   exact ⟨q, hq_prime, hq_gt, hq24, hqM⟩
 
-/-- **Unconditional Regularity Theorem for `X² + 2Y² + 3Z²` on `M ≡ 11 (mod 24)`**:
+/-- **Representation Theorem for `X² + 2Y² + 3Z²` on `M ≡ 11 (mod 24)`**:
 Every natural number `M` with `M % 24 = 11` is representable as `X² + 2Y² + 3Z²` over `ℤ`. -/
 theorem regular_1_2_3_of_mod_24 (M : ℕ) (h24 : M % 24 = 11) :
     ∃ X Y Z : ℤ, X ^ 2 + 2 * Y ^ 2 + 3 * Z ^ 2 = (M : ℤ) := by
@@ -901,7 +899,7 @@ private lemma exists_prime_ankeny_123_3m0 (m0 : ℕ) (hm0 : m0 % 2 = 1) (hge : 3
       _ = 3 * m0 - 2 := hr_3m0
   exact ⟨p, hp_prime, hp_gt, hp_8, hp_3m0⟩
 
-/-- **Non-Radical Regularity Theorem for `U² + 2W² + 3V²` on All Odd Multiples of 3**:
+/-- **Non-Radical Representation Theorem for `U² + 2W² + 3V²` on All Odd Multiples of 3**:
 For every odd natural number `m0`, `3 * m0` is represented as `U² + 2W² + 3V²` over `ℤ`
 with `(U, W) ≢ (0, 0) (mod 3)`. -/
 theorem regular_1_2_3_of_three_mul_odd (m0 : ℕ) (hm0 : m0 % 2 = 1) :

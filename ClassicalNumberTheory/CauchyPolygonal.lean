@@ -6,7 +6,7 @@ public import Mathlib.NumberTheory.SumFourSquares
 /-!
 # Fermat–Cauchy Polygonal Number Theorem (`∀ k ≥ 3, ∀ n : ℕ`)
 
-Zero-`sorry`, zero-`native_decide`, pure-integer proof of the
+Zero-`sorry`, zero-`native_decide` proof of the
 **Fermat–Cauchy Polygonal Number Theorem** (1638 / 1813) for the standard
 0-indexed polygonal numbers `polygonalNumber k x = (k - 2) * (x * (x - 1) / 2) + x`:
 

@@ -30,11 +30,12 @@ Every module compiles under `-DwarningAsError=true` with default `maxHeartbeats`
 These classical theorems have significant prior and concurrent formalizations in interactive theorem provers:
 
 - **Isabelle/HOL AFP `Three_Squares`** — <https://www.isa-afp.org/entries/Three_Squares.html> (established Archive of Formal Proofs entry formalizing Legendre's three-square theorem in Isabelle/HOL).
-- **Lean 4 `arclabs561/geometry-of-numbers`** — <https://github.com/arclabs561/geometry-of-numbers> (formalizes three-square and polygonal-number results using Minkowski's geometry of numbers and `native_decide` for Cauchy tables; by contrast, `ClassicalNumberTheory` focuses on a compact, reusable, real-free, Minkowski-free, `native_decide`-free design over `ℤ`).
+- **Isabelle/HOL AFP `Polygonal_Number_Theorem`** — <https://www.isa-afp.org/entries/Polygonal_Number_Theorem.html> (Archive of Formal Proofs entry formalizing the polygonal number theorem in Isabelle/HOL, covering the same result as `cauchy_polygonal_number_theorem`).
+- **Lean 4 `arclabs561/geometry-of-numbers`** — <https://github.com/arclabs561/geometry-of-numbers> (formalizes three-square and polygonal-number results using Minkowski's geometry of numbers and `native_decide` for Cauchy tables; by contrast, `ClassicalNumberTheory` focuses on a compact, reusable, Minkowski-free, `native_decide`-free design with pure-integer reduction over `ℤ`).
 - **Meta `facebookresearch/atlas-lean`** — active Lean 4 formalizations of ternary quadratic form results (e.g. PR `#35989`).
 - **`lefttosolve2/open-math-agents`** — merged Lean 4 formalization of Legendre's three-square theorem.
 
-`ClassicalNumberTheory` is offered as a self-contained, deduplicated, zero-`native_decide` Lean 4 library package whose unimodular reduction and positive-definiteness layer avoids real analysis, Minkowski's convex body theorem, and `FreeModule.PID`.
+`ClassicalNumberTheory` is offered as a self-contained, deduplicated, zero-`native_decide` Lean 4 library package whose unimodular reduction and positive-definiteness layer avoids Minkowski's convex body theorem and `FreeModule.PID`.
 
 ---
 
@@ -46,7 +47,7 @@ Add the dependency to your `lakefile.toml` (pinning the matching Lean/Mathlib `v
 [[require]]
 name = "ClassicalNumberTheory"
 git = "https://github.com/yongkahfai/lean-classical-number-theory"
-rev = "main"
+rev = "v0.2.0"
 ```
 
 Then import the umbrella module (or any individual submodule) in Lean 4:
@@ -68,7 +69,7 @@ All public declarations live under the single unified namespace `ClassicalNumber
 
 ---
 
-## Design Note: Pure-Integer Reduction (Zero `ℝ`, Zero `MeasureTheory`, Zero `FreeModule.PID`)
+## Design Note: Pure-Integer Reduction and Analytic Dependencies
 
 Rather than invoking Minkowski's convex body theorem on a real Euclidean ball or PID orthogonal-complement splitting over `ℤ`, `ClassicalNumberTheory.Unimodular` proves the elementary integer 3D Hermite inequality
 
@@ -76,7 +77,9 @@ $$27 m_1^3 \le 64 \det H$$
 
 directly via 2D Gauss reduction on the scaled Schur complement (`hermite_three_bound`). For any positive-definite symmetric `3 × 3` integer matrix `G` with `det G = 1`, this immediately yields `m₁ = 1`, after which a single elementary shear matrix over `ℤ` clears row and column `0` and 2D Gauss reduction orthonormalizes the lower-right `2 × 2` block (`unimodular_three_exists_orthonormal`).
 
-All Ankeny (1957) Gram matrices (`N ≡ 3 mod 8`, `2M` with `M` odd, `N ≡ 1, 5 mod 8`, `2X² + 5Y² + 10Z²` on `M ≡ 7 mod 40`, and `X² + 2Y² + 3Z²` on `M ≡ 11 mod 24` and `3 * odd`) verify positive-definiteness via exact integer sum-of-squares identities, keeping the entire package free of `ℝ`, `Real.sqrt`, `MeasureTheory`, `Mathlib.Analysis`, and `FreeModule.PID` (note that the Ankeny prime-existence lemmas reuse Mathlib's Dirichlet primes-in-arithmetic-progressions theorem via `Mathlib.NumberTheory.LSeries.PrimesInAP`).
+All Ankeny (1957) Gram matrices (`N ≡ 3 mod 8`, `2M` with `M` odd, `N ≡ 1, 5 mod 8`, `2X² + 5Y² + 10Z²` on `M ≡ 7 mod 40`, and `X² + 2Y² + 3Z²` on `M ≡ 11 mod 24` and `3 * odd`) verify positive-definiteness via exact integer sum-of-squares identities, so the reduction arguments written in this package are pure-integer and avoid Minkowski's theorem.
+
+**Analytic dependencies.** The package is not free of analysis as a whole. The Ankeny prime-existence lemmas use Mathlib's Dirichlet theorem on primes in arithmetic progressions (`Mathlib.NumberTheory.LSeries.PrimesInAP`), whose Mathlib proof uses complex analysis, so importing this package also loads `Mathlib.Analysis` and `Mathlib.MeasureTheory` modules. Some other Mathlib results and instances used here also depend on `ℝ` and `ℂ` internally. The narrower claim is that no code in this package refers directly to `ℝ`, `Real.sqrt`, `MeasureTheory`, `Mathlib.Analysis`, or `FreeModule.PID`, and CI enforces this.
 
 ---
 
@@ -88,21 +91,21 @@ ClassicalNumberTheory.Unimodular        (574 lines)
  │    └── ClassicalNumberTheory.SumThreeSquares (556 lines)
  │         └── ClassicalNumberTheory.CauchyPolygonal (715 lines)
  ├── ClassicalNumberTheory.Dickson2510       (743 lines)
- └── ClassicalNumberTheory.RegularForm123  (1,147 lines)
+ └── ClassicalNumberTheory.RegularForm123  (1,145 lines)
             └────────────────────┬────────────────────┘
-                       ClassicalNumberTheory.lean (29 lines)
+                       ClassicalNumberTheory.lean (30 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
 | :--- | :---: | :---: | :--- |
 | `ClassicalNumberTheory/Unimodular.lean` | `574` | `28,222` | 2D Gauss reduction, Bézout `SL(3, ℤ)` extension, elementary 3D Hermite bound (`27 * m₁³ ≤ 64 * det H`), real-free `det = 1 ⟹ G ≅ I₃` |
-| `ClassicalNumberTheory/GaussEureka.lean` | `517` | `26,843` | Ankeny (1957) auxiliary prime construction for `N ≡ 3 (mod 8)` and `gauss_eureka` |
-| `ClassicalNumberTheory/SumThreeSquares.lean` | `556` | `27,875` | `2M` (`M` odd), `N ≡ 1, 5 (mod 8)`, `4^a(8b + 7)` necessity and descent, full Legendre iff |
-| `ClassicalNumberTheory/CauchyPolygonal.lean` | `715` | `37,341` | Standalone `tri` and 0-indexed `polygonalNumber`, Nathanson (1987) lemma, 291-node kernel-checked overlap chain, `∀ k ≥ 3, ∀ n : ℕ` |
-| `ClassicalNumberTheory/Dickson2510.lean` | `743` | `38,610` | `det = 100` genus reduction and congruence-class representation for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)` |
-| `ClassicalNumberTheory/RegularForm123.lean` | `1,147` | `58,376` | `det = 6` genus reduction and congruence-class representation for `X² + 2Y² + 3Z²` on `M ≡ 11 (mod 24)` and `3 * odd` (non-radical) |
-| `ClassicalNumberTheory.lean` | `29` | `1,548` | Umbrella `public import` re-exporting all 6 submodules |
-| **Total** | **`4,281`** | **`218,815`** | **7 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/GaussEureka.lean` | `517` | `26,839` | Ankeny (1957) auxiliary prime construction for `N ≡ 3 (mod 8)` and `gauss_eureka` |
+| `ClassicalNumberTheory/SumThreeSquares.lean` | `556` | `27,885` | `2M` (`M` odd), `N ≡ 1, 5 (mod 8)`, `4^a(8b + 7)` necessity and descent, full Legendre iff |
+| `ClassicalNumberTheory/CauchyPolygonal.lean` | `715` | `37,327` | Standalone `tri` and 0-indexed `polygonalNumber`, Nathanson (1987) lemma, 291-node kernel-checked overlap chain, `∀ k ≥ 3, ∀ n : ℕ` |
+| `ClassicalNumberTheory/Dickson2510.lean` | `743` | `38,625` | `det = 100` genus reduction and congruence-class representation for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)` |
+| `ClassicalNumberTheory/RegularForm123.lean` | `1,145` | `58,366` | `det = 6` genus reduction and congruence-class representation for `X² + 2Y² + 3Z²` on `M ≡ 11 (mod 24)` and `3 * odd` (non-radical) |
+| `ClassicalNumberTheory.lean` | `30` | `1,641` | Umbrella `public import` re-exporting all 6 submodules |
+| **Total** | **`4,280`** | **`218,905`** | **7 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
@@ -142,7 +145,7 @@ lake build
 lake env lean scripts/check_axioms.lean
 ```
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, exact count check for the `19` audited theorems, comment-stripped forbidden-token scan, and zero-`ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID` audit).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, an axiom audit requiring exactly `19` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

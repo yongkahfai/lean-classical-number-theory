@@ -7,11 +7,11 @@ public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.Data.Nat.ChineseRemainder
 
 /-!
-# Gauss's Eureka Theorem via Ankeny's 1957 Proof (Real-Free)
+# Gauss's Eureka Theorem via Ankeny's 1957 Proof (Pure-Integer Reduction)
 
-Proves `gauss_eureka` unconditionally without real analysis or Minkowski's convex body
-theorem, combining `ClassicalNumberTheory.unimodular_three_represents_sq` with Ankeny's
-1957 auxiliary prime `q` (via Dirichlet's theorem on primes in arithmetic progressions,
+Proves `gauss_eureka` unconditionally without Minkowski's convex body theorem, combining
+`ClassicalNumberTheory.unimodular_three_represents_sq` with Ankeny's 1957
+auxiliary prime `q` (via Dirichlet's theorem on primes in arithmetic progressions,
 CRT, and Jacobi reciprocity):
 - `sum_three_squares_of_mod_eight_eq_three_squarefree`: squarefree `m ≡ 3 (mod 8)`.
 - `sum_three_squares_of_mod_eight_eq_three`: all `N ≡ 3 (mod 8)` via square-factor descent.

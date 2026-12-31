@@ -11,8 +11,9 @@ public import ClassicalNumberTheory.RegularForm123
 # ClassicalNumberTheory
 
 Standalone, deduplicated Lean 4 formalizations of classical additive number-theory
-theorems using a pure-integer 3D Hermite bound (`27 * m₁³ ≤ 64 * det G`) without real
-analysis, Minkowski's convex body theorem, or PID module splitting:
+theorems using a pure-integer 3D Hermite bound (`27 * m₁³ ≤ 64 * det G`) instead of
+Minkowski's convex body theorem or PID module splitting. The proofs still use
+Mathlib's Dirichlet theorem on primes in arithmetic progressions, which is analytic:
 
 - `ClassicalNumberTheory.Unimodular`: 2D Gauss reduction, Bézout `SL(3, ℤ)` extension,
   elementary 3D Hermite bound, and real-free unimodular orthonormalization for `det = 1`.

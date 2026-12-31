@@ -3,7 +3,7 @@ module
 public import ClassicalNumberTheory.GaussEureka
 
 /-!
-# Complete Legendre Three-Square Theorem (Real-Free Ankeny Proof)
+# Complete Legendre Three-Square Theorem (Ankeny Proof, Pure-Integer Reduction)
 
 Building on `ClassicalNumberTheory.GaussEureka` (and the real-free 3D Hermite reduction
 in `ClassicalNumberTheory.Unimodular`), proves the remaining congruence classes and
@@ -24,7 +24,7 @@ namespace ClassicalNumberTheory
 
 open Matrix
 
-/-- **Even-Sphere Three-Squares Theorem (Real-Free Ankeny Gram Construction)**:
+/-- **Even-Sphere Three-Squares Theorem (Integer Ankeny Gram Construction)**:
 For every odd natural number `M`, `2 * M` is a sum of three integer squares. -/
 theorem sum_three_squares_of_two_mul_odd (M : ℕ) (hM : M % 2 = 1) :
     ∃ s t u : ℤ, (2 * M : ℤ) = s ^ 2 + t ^ 2 + u ^ 2 := by
@@ -234,7 +234,7 @@ theorem sum_three_squares_of_two_mul_odd (M : ℕ) (hM : M % 2 = 1) :
     simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
   exact ⟨s, t, u, by rwa [h00] at hstu⟩
 
-/-- **Legendre's Three-Square Theorem for `N ≡ 1, 5 (mod 8)`** (real-free Ankeny Gram matrix). -/
+/-- **Legendre's Three-Square Theorem for `N ≡ 1, 5 (mod 8)`** (integer Ankeny Gram matrix). -/
 theorem sum_three_squares_of_mod_eight_eq_one_or_five (N : ℕ) (hN : N % 8 = 1 ∨ N % 8 = 5) :
     ∃ x y z : ℤ, (N : ℤ) = x ^ 2 + y ^ 2 + z ^ 2 := by
   by_cases hN1 : N = 1

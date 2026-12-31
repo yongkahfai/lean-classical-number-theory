@@ -6,7 +6,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 public import Mathlib.Data.Nat.ChineseRemainder
 
 /-!
-# Dickson Regularity for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)`
+# Congruence-Class Representation Theorem for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)`
 
 Reuses `ClassicalNumberTheory.Unimodular` (2D Gauss reduction, Bézout `SL(3, ℤ)`
 extension, and the real-free 3D Hermite bound `27 * m₁³ ≤ 64 * det G`) to prove:
@@ -502,7 +502,7 @@ private lemma gram_mod8_ne3 (M q b c x y z : ℤ)
           5 * kb * (2 * y₀ + 1) * (2 * z₀ + 1) + 10 * y₀ * z₀ + 5 * y₀ + 5 * z₀ + 7) by ring]
       omega
 
-/-- **Dickson's Regularity Theorem for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)`**:
+/-- **Representation Theorem for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)`**:
 Every natural number `M` with `M % 8 = 7` and `M % 5 = 2` is unconditionally represented
 as `2 * X ^ 2 + 5 * Y ^ 2 + 10 * Z ^ 2` with `X, Y, Z : ℤ`. -/
 theorem dickson_2_5_10_of_mod_40 (M : ℕ) (h8 : M % 8 = 7) (h5 : M % 5 = 2) :
