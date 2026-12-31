@@ -13,9 +13,9 @@ Standalone, deduplicated Lean 4 (`v4.36.0`) formalizations of classical additive
 - **Congruence-Class Representation Theorem for `2X² + 5Y² + 10Z²`** — representation of `M ≡ 7 (mod 40)` (`M % 8 = 7` and `M % 5 = 2`) over `ℤ` (`dickson_2_5_10_of_mod_40`), not a complete characterization of all integers represented by the form.
 - **Congruence-Class Representation Theorems for `X² + 2Y² + 3Z²`** — representation of `M ≡ 11 (mod 24)` over `ℤ` (`regular_1_2_3_of_mod_24`) and non-radical representation of all odd multiples of `3` (`M = 3 * m0`, `m0 % 2 = 1`, with `(U, W) ≢ (0, 0) mod 3`, `regular_1_2_3_of_three_mul_odd`), not a complete characterization of all integers represented by the form.
 
-Every module compiles under `-DwarningAsError=true` with default `maxHeartbeats` (`200000`), uses the Lean 4 module system (`module` + `public import` + `@[expose] public section`), and avoids `sorry`, `admit`, `native_decide`, `decide +native`, `set_option`, `termination_by`, and custom `axiom`.
+Every library module compiles under `-DwarningAsError=true` with default `maxHeartbeats` (`200000`), uses the Lean 4 module system (`module` + `public import` + `@[expose] public section`), and avoids `sorry`, `admit`, `native_decide`, `decide +native`, `set_option`, `termination_by`, and custom `axiom`.
 
-> **AI-Assistance Disclosure:** The Lean 4 formalizations, extraction, and refactoring in this repository were developed with assistance from AI coding agents (Gemini and Google Antigravity) alongside human design, review, and coordination. Every theorem statement and proof term is mechanically checked by the Lean `v4.36.0` kernel with `-DwarningAsError=true`, zero `sorry`, zero `native_decide`, and standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.
+> **AI-Assistance Disclosure:** The Lean 4 formalizations, extraction, and refactoring in this repository were developed with assistance from AI coding agents (Gemini and Google Antigravity) alongside human design, review, and coordination. Claude Code assisted with a later review, with documentation and CI edits, and with the Palomar registry files. Every theorem statement and proof term is mechanically checked by the Lean `v4.36.0` kernel with `-DwarningAsError=true`, zero `sorry`, zero `native_decide`, and standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.
 
 **Author:** Jeff Yong Kah Fai (`yongkahfai`, ORCID: [`0009-0004-6461-3938`](https://orcid.org/0009-0004-6461-3938))  
 **Source Repository:** <https://github.com/yongkahfai/lean-classical-number-theory>  
@@ -32,6 +32,7 @@ These classical theorems have significant prior and concurrent formalizations in
 - **Isabelle/HOL AFP `Three_Squares`** — <https://www.isa-afp.org/entries/Three_Squares.html> (established Archive of Formal Proofs entry formalizing Legendre's three-square theorem in Isabelle/HOL).
 - **Isabelle/HOL AFP `Polygonal_Number_Theorem`** — <https://www.isa-afp.org/entries/Polygonal_Number_Theorem.html> (Archive of Formal Proofs entry formalizing the polygonal number theorem in Isabelle/HOL, covering the same result as `cauchy_polygonal_number_theorem`).
 - **Lean 4 `arclabs561/geometry-of-numbers`** — <https://github.com/arclabs561/geometry-of-numbers> (formalizes three-square and polygonal-number results using Minkowski's geometry of numbers and `native_decide` for Cauchy tables; by contrast, `ClassicalNumberTheory` focuses on a compact, reusable, Minkowski-free, `native_decide`-free design with pure-integer reduction over `ℤ`).
+- **Lean 4 `jtraverso/three-squares-gauss-legendre`** — <https://github.com/jtraverso/three-squares-gauss-legendre> (three-square theorem using Minkowski's theorem, registered as [PALOMAR-2026-11-07-000011](https://palomar-registry.org/entry?id=PALOMAR-2026-11-07-000011&version=1)).
 - **Meta `facebookresearch/atlas-lean`** — active Lean 4 formalizations of ternary quadratic form results (e.g. PR `#35989`).
 - **`lefttosolve2/open-math-agents`** — merged Lean 4 formalization of Legendre's three-square theorem.
 
@@ -137,6 +138,21 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 
 ---
 
+## Palomar Registry Files
+
+These files package seven of the theorems above for the [Palomar registry](https://palomar-registry.org/). They were added after the `v0.2.1` tag and do not change the library.
+
+| File | Purpose |
+| :--- | :--- |
+| `ClassicalNumberTheoryChallenge.lean` | Statements only, with one deliberate `sorry` per theorem |
+| `ClassicalNumberTheorySolution.lean` | Re-exports the library proofs under the same names |
+| `comparator.json` | Theorems to compare and the permitted axioms |
+| `formalization.yaml` | Description, sources, prior work, scope and AI involvement |
+
+The seven theorems are the genus reduction and representation theorems for `2X² + 5Y² + 10Z²` and `X² + 2Y² + 3Z²`, and the two forms of the polygonal number theorem. The three-square theorem is left out because another author has already registered it. The two Lean modules are not default build targets, so `lake build` and projects that import `ClassicalNumberTheory` do not compile them.
+
+---
+
 ## Local Verification
 
 ```bash
@@ -144,6 +160,8 @@ lake exe cache get
 lake build
 lake env lean scripts/check_axioms.lean
 ```
+
+To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
 See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, an axiom audit requiring exactly `19` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 

@@ -1,0 +1,177 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Genus reduction for two ternary quadratic forms, and the Fermat–Cauchy polygonal number theorem"
+  description: >-
+    Lean 4 proofs of classical results on ternary quadratic forms and sums of polygonal
+    numbers. For the forms 2X^2 + 5Y^2 + 10Z^2 (determinant 100) and X^2 + 2Y^2 + 3Z^2
+    (determinant 6), a positive-definite integral ternary form of the same determinant that
+    satisfies explicit local conditions is shown to be equivalent over the integers to the
+    diagonal form. From this, 2X^2 + 5Y^2 + 10Z^2 is shown to represent every M congruent to
+    7 modulo 40, and X^2 + 2Y^2 + 3Z^2 every M congruent to 11 modulo 24 and every odd
+    multiple of 3, the latter with X and Y not both divisible by 3. The formalization also
+    proves Fermat's polygonal number theorem (Cauchy): for every k >= 3, every natural number
+    is a sum of k k-gonal numbers, and for k >= 5 four k-gonal numbers and at most k - 4 ones
+    are enough. The results are classical and no mathematical novelty is claimed. For the two
+    ternary forms only the stated congruence classes are proved, not the known full
+    characterizations of the integers they represent. The reduction step uses integer
+    arithmetic instead of Minkowski's convex body theorem; the representation theorems also
+    use Dirichlet's theorem on primes in arithmetic progressions, from Mathlib.
+  authors:
+    - "Jeff Yong Kah Fai"
+  responsible_maintainers:
+    - "Jeff Yong Kah Fai"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.NT"
+  msc2020:
+    - "11E20"
+    - "11E25"
+    - "11P05"
+    - "68V20"
+
+sources:
+  - title: "Sums of three squares"
+    authors:
+      - "N. C. Ankeny"
+    id: "Proc. Amer. Math. Soc. 8 (1957), 316-319"
+    type: "paper"
+    relationship: "adapts"
+    note: "The proof method is carried over from three squares to the two ternary forms: an auxiliary prime from Dirichlet's theorem gives a positive-definite Gram matrix that represents M. Genus reduction by integer arithmetic takes the place of Minkowski's theorem."
+  - title: "A short proof of Cauchy's polygonal number theorem"
+    authors:
+      - "M. B. Nathanson"
+    id: "Proc. Amer. Math. Soc. 99 (1987), 22-24"
+    type: "paper"
+    relationship: "adapts"
+    note: "Source of the argument for k >= 5 and n >= 141(k - 2). Smaller n are covered by a table of representations checked by the Lean kernel."
+  - title: "Modern Elementary Theory of Numbers"
+    authors:
+      - "L. E. Dickson"
+    id: "University of Chicago Press, 1939"
+    type: "book"
+    relationship: "adapts"
+    note: "Classical reference for regular ternary quadratic forms. Only the congruence classes stated in the Challenge are proved here, not the full sets of integers represented by the two forms."
+  - title: "Regular and semi-regular positive ternary quadratic forms"
+    authors:
+      - "B. W. Jones"
+      - "G. Pall"
+    id: "doi:10.1007/BF02547347"
+    type: "paper"
+    location: "Acta Math. 70 (1940), 165-191"
+    relationship: "background"
+    note: "Context for regular diagonal ternary forms. Its proofs are not formalized here."
+
+related_formalizations:
+  - id: "https://github.com/yongkahfai/Conjecture-A160324"
+    relationship: "adapts"
+    note: "Project by the same author from which this library was extracted."
+  - id: "https://www.isa-afp.org/entries/Polygonal_Number_Theorem.html"
+    relationship: "independent"
+    note: "Earlier Isabelle/HOL proof of the polygonal number theorem."
+  - id: "https://www.isa-afp.org/entries/Three_Squares.html"
+    relationship: "independent"
+    note: "Earlier Isabelle/HOL proof of the three-square theorem, which this library also proves and uses."
+  - id: "https://github.com/arclabs561/geometry-of-numbers"
+    relationship: "independent"
+    note: "Lean 4 proofs of three-square and polygonal number results, using Minkowski's theorem, and native_decide for finite tables."
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-11-07-000011&version=1"
+    relationship: "independent"
+    note: "Registered Lean 4 proof of the three-square theorem by Juan Pablo Traverso Gianini, using Minkowski's theorem. This library's own proof of that theorem is therefore not among the compared declarations."
+  - id: "https://github.com/lefttosolve2/open-math-agents"
+    relationship: "independent"
+    note: "Contains a Lean 4 proof of the three-square theorem."
+  - id: "https://github.com/facebookresearch/atlas-lean/pull/35989"
+    relationship: "independent"
+    note: "Lean 4 pull request on the smallest natural numbers not represented by four diagonal ternary forms, a different question from the congruence classes proved here."
+
+status:
+  scope: >-
+    The seven compared theorems are fully proved. For 2X^2 + 5Y^2 + 10Z^2 only M congruent to
+    7 modulo 40 is covered. For X^2 + 2Y^2 + 3Z^2 only M congruent to 11 modulo 24 and odd
+    multiples of 3 are covered. The polygonal number theorem is proved for all k >= 3 and all
+    natural numbers n. The library also proves Legendre's three-square theorem and Gauss's
+    theorem on three triangular numbers, which are not among the compared declarations.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Google Antigravity"
+      models:
+        - "Gemini"
+      tool_setup: "Lean v4.36.0 and Mathlib v4.36.0"
+    - method: "agent"
+      framework: "Claude Code"
+      models:
+        - "Claude"
+      tool_setup: "Lean v4.36.0 and Mathlib v4.36.0"
+  notes: >-
+    The Lean proofs, their extraction into this library and later refactoring were developed
+    with Gemini and Google Antigravity under human direction. Claude Code assisted with a later
+    review, with documentation and CI changes, and with preparing these registry files. It did
+    not write the proofs.
+
+fidelity:
+  divergences: >-
+    The two representation theorems cover particular congruence classes, not the full classical
+    characterizations. The genus reduction theorems state their local conditions explicitly
+    instead of using a formal definition of genus. Polygonal numbers are indexed from 0 and 0 is
+    allowed as a summand.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Code"
+  notes: >-
+    An AI agent compared the formal statements with their descriptions, rebuilt the library and
+    checked the axioms used. No independent human expert has reviewed the formalization.
+
+alignment:
+  namespace: "ClassicalNumberTheory"
+  statements:
+    - source: "Genus reduction for 2X^2 + 5Y^2 + 10Z^2"
+      lean: "ClassicalNumberTheory.genus_2_5_10_represents_diag"
+      module: "ClassicalNumberTheory.Dickson2510"
+      status: "proved"
+      note: "Determinant 100, with conditions modulo 2, 5 and 8 as hypotheses."
+    - source: "Representation by 2X^2 + 5Y^2 + 10Z^2"
+      lean: "ClassicalNumberTheory.dickson_2_5_10_of_mod_40"
+      module: "ClassicalNumberTheory.Dickson2510"
+      status: "partial"
+      note: "Proved for M congruent to 7 modulo 40 only."
+    - source: "Genus reduction for X^2 + 2Y^2 + 3Z^2"
+      lean: "ClassicalNumberTheory.genus_1_2_3_represents_diag"
+      module: "ClassicalNumberTheory.RegularForm123"
+      status: "proved"
+      note: "Determinant 6, with conditions modulo 2 and 3 as hypotheses."
+    - source: "Representation by X^2 + 2Y^2 + 3Z^2"
+      lean: "ClassicalNumberTheory.regular_1_2_3_of_mod_24"
+      module: "ClassicalNumberTheory.RegularForm123"
+      status: "partial"
+      note: "Proved for M congruent to 11 modulo 24 only."
+    - source: "Representation by X^2 + 2Y^2 + 3Z^2"
+      lean: "ClassicalNumberTheory.regular_1_2_3_of_three_mul_odd"
+      module: "ClassicalNumberTheory.RegularForm123"
+      status: "partial"
+      note: "Proved for odd multiples of 3, with the first two variables not both divisible by 3."
+    - source: "Cauchy's strong form of the polygonal number theorem"
+      lean: "ClassicalNumberTheory.cauchy_polygonal_strong"
+      module: "ClassicalNumberTheory.CauchyPolygonal"
+      status: "proved"
+      note: "For k >= 5: four k-gonal numbers and a remainder of at most k - 4."
+    - source: "Fermat's polygonal number theorem"
+      lean: "ClassicalNumberTheory.cauchy_polygonal_number_theorem"
+      module: "ClassicalNumberTheory.CauchyPolygonal"
+      status: "proved"
+      note: "For all k >= 3 and all natural numbers n."
+
+acknowledgements: "Built on Mathlib, including its proofs of Dirichlet's theorem on primes in arithmetic progressions, quadratic reciprocity for the Jacobi symbol, and Lagrange's four-square theorem."

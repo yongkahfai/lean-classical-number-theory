@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ClassicalNumberTheoryChallenge",
+  "solution_module": "ClassicalNumberTheorySolution",
+  "theorem_names": [
+    "ClassicalNumberTheory.genus_2_5_10_represents_diag",
+    "ClassicalNumberTheory.dickson_2_5_10_of_mod_40",
+    "ClassicalNumberTheory.genus_1_2_3_represents_diag",
+    "ClassicalNumberTheory.regular_1_2_3_of_mod_24",
+    "ClassicalNumberTheory.regular_1_2_3_of_three_mul_odd",
+    "ClassicalNumberTheory.cauchy_polygonal_strong",
+    "ClassicalNumberTheory.cauchy_polygonal_number_theorem"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

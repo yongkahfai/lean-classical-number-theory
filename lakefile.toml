@@ -14,3 +14,12 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "ClassicalNumberTheory"
 moreLeanArgs = ["-DwarningAsError=true"]
+
+# Palomar registry statement and proof modules. Not default targets: the statement file
+# contains one deliberate `sorry` per theorem.
+[[lean_lib]]
+name = "ClassicalNumberTheoryChallenge"
+
+[[lean_lib]]
+name = "ClassicalNumberTheorySolution"
+moreLeanArgs = ["-DwarningAsError=true"]

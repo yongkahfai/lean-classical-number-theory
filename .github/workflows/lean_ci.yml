@@ -35,9 +35,14 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import pathlib, re, sys
+          import json, pathlib, re, sys
+          # The Palomar statement file is the only one allowed to contain `sorry`:
+          # exactly one per theorem listed in comparator.json.
+          challenge = pathlib.Path("ClassicalNumberTheoryChallenge.lean")
+          theorems = json.loads(pathlib.Path("comparator.json").read_text(encoding="utf-8"))["theorem_names"]
           files = sorted(
-              list(pathlib.Path(".").glob("ClassicalNumberTheory.lean"))
+              [challenge, pathlib.Path("ClassicalNumberTheorySolution.lean")]
+              + list(pathlib.Path(".").glob("ClassicalNumberTheory.lean"))
               + list(pathlib.Path("ClassicalNumberTheory").glob("*.lean"))
               + list(pathlib.Path("scripts").glob("*.lean"))
           )
@@ -76,7 +81,12 @@ jobs:
               text = raw.decode("utf-8")
               if not text.startswith("module\n"):
                   bad.append(f"MISSING module header: {p}")
-              for ln, line in enumerate(strip_comments(text).splitlines(), 1):
+              code = strip_comments(text)
+              if p == challenge:
+                  code, count = re.subn(r"\bsorry\b", "", code)
+                  if count != len(theorems):
+                      bad.append(f"{p}: expected {len(theorems)} sorry, found {count}")
+              for ln, line in enumerate(code.splitlines(), 1):
                   if pat.search(line):
                       bad.append(f"{p}:{ln}: {line}")
           if bad:
