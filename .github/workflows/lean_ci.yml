@@ -2,7 +2,7 @@ name: Lean 4 Build & Audit CI
 
 on:
   push:
-    branches: [main, release-v0.2.0, feat-nine-cubes]
+    branches: [main, release-v0.2.0, feat-nine-cubes, feat-eight-cubes]
   pull_request:
     branches: [main]
 
@@ -95,6 +95,11 @@ jobs:
           print(f"OK: {len(files)} files clean of forbidden tokens and real/measure imports.")
           PY
 
+      - name: Build the five-cube kernel table alone (about 2.7 GB peak memory)
+        run: |
+          set -euo pipefail
+          lake build ClassicalNumberTheory.EightCubesTable
+
       - name: Build ClassicalNumberTheory (-DwarningAsError=true)
         run: |
           set -euo pipefail
@@ -106,7 +111,7 @@ jobs:
           lake env lean scripts/check_axioms.lean | tee axioms.log
           python3 - <<'PY'
           import re, sys
-          EXPECTED = 34
+          EXPECTED = 44
           ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
           log = open("axioms.log", encoding="utf-8").read()
           found = {name: set(re.findall(r"[^\s,]+", axioms))

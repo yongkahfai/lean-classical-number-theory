@@ -13,10 +13,11 @@ Standalone, deduplicated Lean 4 (`v4.36.0`) formalizations of classical additive
 - **Congruence-Class Representation Theorem for `2X² + 5Y² + 10Z²`** — representation of `M ≡ 7 (mod 40)` (`M % 8 = 7` and `M % 5 = 2`) over `ℤ` (`dickson_2_5_10_of_mod_40`), not a complete characterization of all integers represented by the form.
 - **Congruence-Class Representation Theorems for `X² + 2Y² + 3Z²`** — representation of `M ≡ 11 (mod 24)` over `ℤ` (`regular_1_2_3_of_mod_24`) and non-radical representation of all odd multiples of `3` (`M = 3 * m0`, `m0 % 2 = 1`, with `(U, W) ≢ (0, 0) mod 3`, `regular_1_2_3_of_three_mul_odd`), not a complete characterization of all integers represented by the form.
 - **Wieferich–Kempner Nine-Cube Theorem (`v0.3.0`)** — every natural number is a sum of nine cubes of natural numbers (`wieferich_kempner_nine_cubes`), `23` and `239` are not sums of eight cubes (`not_sum_eight_cubes_23`, `not_sum_eight_cubes_239`), and hence `g(3) = 9` (`waring_g_three`). The large-number argument follows Dickson (1928, §3) with the fixed prime `5` and needs no result on primes in short intervals; the range up to `9 · 5¹²` is covered by kernel-checked tables up to `40000` and three greedy ascent steps.
+- **Dickson's Eight-Cube Theorem (`v0.4.0`)** — every natural number except `23` and `239` is a sum of eight cubes of natural numbers (`dickson_eight_cubes`, `dickson_eight_cubes_iff`). For `n ≥ 12 · 83³ · 101⁶` the proof uses an elementary products route: the modulus in Dickson's identity is `g^j · Q`, where `g` is the least prime `≡ 5 (mod 6)` not dividing `n` (bounded by a Legendre sieve) and `Q` is a product of distinct primes `≡ 5 (mod 6)` in a window `(x, 23x/20]` (a fill lemma proved with Euclid's argument), so this step needs no result on primes in short intervals or arithmetic progressions. The range below is covered by a kernel-checked table of sums of five cubes on `[1290741, 5290741]`, the tables up to `40000`, and greedy ascent steps.
 
 Every library module compiles under `-DwarningAsError=true` with default `maxHeartbeats` (`200000`), uses the Lean 4 module system (`module` + `public import` + `@[expose] public section`), and avoids `sorry`, `admit`, `native_decide`, `decide +native`, `set_option`, `termination_by`, and custom `axiom`.
 
-> **AI-Assistance Disclosure:** The Lean 4 formalizations, extraction, and refactoring in this repository were developed with assistance from AI coding agents (Gemini and Google Antigravity) alongside human design, review, and coordination. Claude Code assisted with a later review, with documentation and CI edits, and with the Palomar registry files. The `v0.3.0` cube modules (`CubeAscent`, `CubeTables`, `CubeRootMod`, `CubeIdentity`, `NineCubes`) were written by Claude Code (Anthropic) from the author's plan and Dickson's 1928 paper, and reviewed by the author. Every theorem statement and proof term is mechanically checked by the Lean `v4.36.0` kernel with `-DwarningAsError=true`, zero `sorry`, zero `native_decide`, and standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.
+> **AI-Assistance Disclosure:** The Lean 4 formalizations, extraction, and refactoring in this repository were developed with assistance from AI coding agents (Gemini and Google Antigravity) alongside human design, review, and coordination. Claude Code assisted with a later review, with documentation and CI edits, and with the Palomar registry files. The `v0.3.0` cube modules (`CubeAscent`, `CubeTables`, `CubeRootMod`, `CubeIdentity`, `NineCubes`) were written by Claude Code (Anthropic) from the author's plan and Dickson's 1928 paper, and reviewed by the author. The `v0.4.0` eight-cube modules (`EightCubesTable`, `EightCubesSieve`, `EightCubesFill`, `EightCubesLarge`, `EightCubes`) were written by Claude Code (Anthropic) from the author's milestone plan and Dickson's papers. Every theorem statement and proof term is mechanically checked by the Lean `v4.36.0` kernel with `-DwarningAsError=true`, zero `sorry`, zero `native_decide`, and standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.
 
 **Author:** Jeff Yong Kah Fai (`yongkahfai`, ORCID: [`0009-0004-6461-3938`](https://orcid.org/0009-0004-6461-3938))  
 **Source Repository:** <https://github.com/yongkahfai/lean-classical-number-theory>  
@@ -36,10 +37,12 @@ These classical theorems have significant prior and concurrent formalizations in
 - **Lean 4 `jtraverso/three-squares-gauss-legendre`** — <https://github.com/jtraverso/three-squares-gauss-legendre> (three-square theorem using Minkowski's theorem, registered as [PALOMAR-2026-11-07-000011](https://palomar-registry.org/entry?id=PALOMAR-2026-11-07-000011&version=1)).
 - **Meta `facebookresearch/atlas-lean`** — active Lean 4 formalizations of ternary quadratic form results (e.g. PR `#35989`).
 - **`lefttosolve2/open-math-agents`** — merged Lean 4 formalization of Legendre's three-square theorem.
-- **Isabelle/HOL AFP `Wieferich_Kempner`** — <https://www.isa-afp.org/entries/Wieferich_Kempner.html> (J. Chen, 2024; every nonnegative integer is a sum of nine nonnegative cubes, following Nathanson's *Additive Number Theory: The Classical Bases* and building on the AFP `Three_Squares` entry). This is the closest prior formalization of `wieferich_kempner_nine_cubes`.
+- **Isabelle/HOL AFP `Wieferich_Kempner`** — <https://www.isa-afp.org/entries/Wieferich_Kempner.html> (J. Chen, 2024; every nonnegative integer is a sum of nine nonnegative cubes, following Nathanson's *Additive Number Theory: The Classical Bases* and building on the AFP `Three_Squares` entry). This is the closest prior formalization of `wieferich_kempner_nine_cubes`; it concerns nine cubes only and does not include the eight-cube theorem.
 - **Meta `facebookresearch/atlas-lean` PR `#32032`** — <https://github.com/facebookresearch/atlas-lean/pull/32032> (merged December 2026; Lean 4 proof that `239` needs nine cubes, stated as `IsLeast {s | IsSumOfCubes s 239} 9`, with no claim about other exceptions).
 - **`yunyougu50-create/waring-lean4`** — <https://github.com/yunyougu50-create/waring-lean4> (Lean 4 Waring formalization whose README reports a proof that `23` needs nine cubes, `g(3) ≥ 9`, and states that the upper bound `g(3) ≤ 9` is not included; not independently checked here).
 - **`lean-eval` problem `wieferich_g_three`** — <https://lean-lang.org/eval/problems/wieferich_g_three/> (Lean benchmark statement of `g(3) = 9`; on 2026-12-31 the problem page showed the statement with `sorry` and no accepted proof, and the leaderboard was not checked).
+
+The entries above concern nine cubes or single exceptions; `dickson_eight_cubes` (every `n ∉ {23, 239}` is a sum of eight cubes) is not covered by any of them.
 
 `ClassicalNumberTheory` is offered as a self-contained, deduplicated, zero-`native_decide` Lean 4 library package whose unimodular reduction and positive-definiteness layer avoids Minkowski's convex body theorem and `FreeModule.PID`.
 
@@ -53,7 +56,7 @@ Add the dependency to your `lakefile.toml` (pinning the matching Lean/Mathlib `v
 [[require]]
 name = "ClassicalNumberTheory"
 git = "https://github.com/yongkahfai/lean-classical-number-theory"
-rev = "v0.3.0"
+rev = "v0.4.0"
 ```
 
 Then import the umbrella module (or any individual submodule) in Lean 4:
@@ -72,6 +75,8 @@ open ClassicalNumberTheory
 #check wieferich_kempner_nine_cubes
 #check not_sum_eight_cubes_23
 #check waring_g_three
+#check dickson_eight_cubes
+#check dickson_eight_cubes_iff
 ```
 
 All public declarations live under the single unified namespace `ClassicalNumberTheory`.
@@ -92,6 +97,8 @@ All Ankeny (1957) Gram matrices (`N ≡ 3 mod 8`, `2M` with `M` odd, `N ≡ 1, 5
 
 **Cube modules (`v0.3.0`).** `CubeAscent`, `CubeTables`, and `CubeRootMod` do not import `SumThreeSquares` and so do not depend on the Dirichlet theorem (they still load some `Mathlib.Analysis` modules through general Mathlib imports such as `Mathlib.Tactic`). `CubeIdentity` and `NineCubes` use `legendre_sum_three_squares_iff` from `SumThreeSquares`, so `wieferich_kempner_nine_cubes` and `waring_g_three` depend transitively on `Mathlib.NumberTheory.LSeries.PrimesInAP`. The new arguments themselves (Dickson's residue lemma modulo `96`, cube roots modulo `5 ^ n`, the integer cube bracket, and the greedy ascent) are elementary. The finite tables are evaluated by the Lean kernel with `decide +kernel` (no `native_decide`), using reversed bitsets so that adding a cube is a right shift.
 
+**Eight-cube modules (`v0.4.0`).** `EightCubesTable`, `EightCubesSieve`, and `EightCubesFill` do not import `SumThreeSquares` and so do not depend on the Dirichlet theorem (they load general Mathlib modules such as `Mathlib.Tactic`). `EightCubesLarge` uses Dickson's residue lemma from `CubeIdentity`, which rests on the three-square theorem, so `eight_cubes_of_ge_B`, `dickson_eight_cubes`, and `dickson_eight_cubes_iff` depend transitively on `Mathlib.NumberTheory.LSeries.PrimesInAP`. The new arguments (the Legendre sieve with error `2^|F|`, the bound `∏ p ≥ 4 / (3|F| + 4) · ∏ (p - 1)` from `p_i ≥ 3i + 2`, the fill lemma, cube roots modulo `g^j · Q` by the Chinese remainder theorem, and the window inequality `(7 + 22³ / g^(3j-3)) · (23/20)³ ≤ 12`) are elementary. The five-cube table is evaluated by the kernel with `decide +kernel`; building `EightCubesTable` takes about `2.7 GB` of memory, so CI builds it in a separate step before the rest of the package.
+
 ---
 
 ## Module Architecture
@@ -109,8 +116,13 @@ ClassicalNumberTheory.CubeAscent        (127 lines, Mathlib only)
 ClassicalNumberTheory.CubeRootMod       (69 lines, Mathlib only)
 ClassicalNumberTheory.CubeIdentity      (148 lines, CubeAscent + SumThreeSquares)
  └── ClassicalNumberTheory.NineCubes         (178 lines, CubeIdentity + CubeRootMod + CubeTables)
+ClassicalNumberTheory.EightCubesTable   (45 lines, CubeTables)
+ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
+ └── ClassicalNumberTheory.EightCubesFill    (284 lines)
+      └── ClassicalNumberTheory.EightCubesLarge (204 lines, + CubeIdentity + CubeRootMod)
+           └── ClassicalNumberTheory.EightCubes (74 lines, + EightCubesTable)
             └────────────────────┬────────────────────┘
-                       ClassicalNumberTheory.lean (43 lines)
+                       ClassicalNumberTheory.lean (57 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -126,14 +138,19 @@ ClassicalNumberTheory.CubeIdentity      (148 lines, CubeAscent + SumThreeSquares
 | `ClassicalNumberTheory/CubeRootMod.lean` | `69` | `3,217` | Cube roots modulo `M` when `3 ∤ φ M`, and modulo `p ^ k` for primes `p ≡ 2 (mod 3)` |
 | `ClassicalNumberTheory/CubeIdentity.lean` | `148` | `7,026` | Six-cube identity, six cubes from `6 A (A² + k)`, Dickson's residue lemma modulo `96` with `γ ≤ 22` |
 | `ClassicalNumberTheory/NineCubes.lean` | `178` | `8,308` | Dickson 1928 §3 for `s > 9 · 5¹²`, ascent below, `wieferich_kempner_nine_cubes`, `waring_g_three` |
-| `ClassicalNumberTheory.lean` | `43` | `2,438` | Umbrella `public import` re-exporting all 11 submodules |
-| **Total** | **`5,011`** | **`252,071`** | **12 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/EightCubesTable.lean` | `45` | `1,577` | Kernel-checked five-cube table on `[1290741, 5290741]` (`decide +kernel`, about 2.7 GB to build), sharp control at `1290740` |
+| `ClassicalNumberTheory/EightCubesSieve.lean` | `572` | `25,727` | Trial-division primality, Legendre sieve with error `2^|F|`, `p_i ≥ 3i + 2` product bound, bound on the least prime `≡ 5 (mod 6)` not dividing `n` |
+| `ClassicalNumberTheory/EightCubesFill.lean` | `284` | `12,052` | Products of distinct primes `≡ 5 (mod 6)`, 42-step divisor chain, doubling, Euclid's argument, fill lemma for `x ≥ 83` |
+| `ClassicalNumberTheory/EightCubesLarge.lean` | `204` | `9,877` | Cube roots modulo `g^j · Q` (Chinese remainder theorem), window inequality, eight cubes for `n ≥ 12 · 83³ · 101⁶` |
+| `ClassicalNumberTheory/EightCubes.lean` | `74` | `3,100` | Ascents `5 → 8` and `6 → 8` from the tables, `dickson_eight_cubes`, `dickson_eight_cubes_iff` |
+| `ClassicalNumberTheory.lean` | `57` | `3,292` | Umbrella `public import` re-exporting all 16 submodules |
+| **Total** | **`6,204`** | **`305,258`** | **17 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`34` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`44` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -171,6 +188,16 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `isSumCubes_nine_of_large` | `NineCubes` | `s > 9 · 5¹² → s` is a sum of 9 cubes | `[propext, Classical.choice, Quot.sound]` |
 | `wieferich_kempner_nine_cubes` | `NineCubes` | `∀ n : ℕ, ∃ a₁ … a₉ : ℕ, n = a₁³ + ⋯ + a₉³` | `[propext, Classical.choice, Quot.sound]` |
 | `waring_g_three` | `NineCubes` | The least `k` such that every `n` is a sum of `k` cubes is `9` (stated with `sInf`) | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_five_1290741_5290741` | `EightCubesTable` | `1290741 ≤ n ≤ 5290741 → n` is a sum of 5 cubes | `[propext, Classical.choice, Quot.sound]` |
+| `not_isSumCubes_five_1290740` | `EightCubesTable` | `1290740` is not a sum of 5 cubes (sharp lower end of the table) | `[propext, Classical.choice, Quot.sound]` |
+| `exists_classPrime_le_Yk` | `EightCubesSieve` | Outside any `k ≥ 1` primes `≡ 5 (mod 6)` there is one `≤ 3(3k + 4)2^(k-1) + 1` | `[propext, Classical.choice, Quot.sound]` |
+| `sieve_bound` | `EightCubesSieve` | `n ≥ 12 · 83³ · 101⁶`, `g` least prime `≡ 5 (mod 6)` with `g ∤ n` ⟹ `12 · 83³ · g⁹ ≤ n` (`g < 23`), `12 · 83³ · g⁶ ≤ n` (`g ≥ 23`) | `[propext, Classical.choice, Quot.sound]` |
+| `exists_classProd_fill` | `EightCubesFill` | `x ≥ 83 → ∃ Q`, product of distinct primes `≡ 5 (mod 6)`, `x < Q ∧ 20Q ≤ 23x` | `[propext, Classical.choice, Quot.sound]` |
+| `exists_cube_root_mod_classProd` | `EightCubesLarge` | `g ≡ 5 (mod 6)` prime, `g ∤ n`, `Q` as above ⟹ `∃ d, d³ ≡ n [MOD g^a · Q]` | `[propext, Classical.choice, Quot.sound]` |
+| `eight_cubes_of_ge_B` | `EightCubesLarge` | `n ≥ 7283561068220327844 → n` is a sum of 8 cubes | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_eight` | `EightCubes` | `n ≠ 23, 239 → n` is a sum of 8 cubes | `[propext, Classical.choice, Quot.sound]` |
+| `dickson_eight_cubes` | `EightCubes` | `n ≠ 23 → n ≠ 239 → ∃ a₁ … a₈ : ℕ, n = a₁³ + ⋯ + a₈³` | `[propext, Classical.choice, Quot.sound]` |
+| `dickson_eight_cubes_iff` | `EightCubes` | `IsSumCubes 8 n ↔ n ≠ 23 ∧ n ≠ 239` | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -199,7 +226,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, an axiom audit requiring exactly `34` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `44` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 
@@ -208,6 +235,8 @@ See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the ful
 - N. C. Ankeny, *Sums of Three Squares*, Proc. Amer. Math. Soc. **8** (1957), 316–319.
 - M. B. Nathanson, *A Short Proof of Cauchy's Polygonal Number Theorem*, Proc. Amer. Math. Soc. **99** (1987), 22–24.
 - L. E. Dickson, *Modern Elementary Theory of Numbers*, Univ. of Chicago Press (1939).
+- L. E. Dickson, *All Integers except 23 and 239 Are Sums of Eight Cubes*, Bull. Amer. Math. Soc. **45** (1939), 588–591.
 - L. E. Dickson, *Simpler Proofs of Waring's Theorem on Cubes, with Various Generalizations*, Trans. Amer. Math. Soc. **30** (1928), 1–18.
 - A. Wieferich, *Beweis des Satzes, daß sich eine jede ganze Zahl als Summe von höchstens neun positiven Kuben darstellen läßt*, Math. Ann. **66** (1909), 95–101.
 - A. J. Kempner, *Bemerkungen zum Waringschen Problem*, Math. Ann. **72** (1912), 387–399.
+- W. S. Baer, *Über die Zerlegung der ganzen Zahlen in sieben Kuben*, Math. Ann. **74** (1913), 511–514.

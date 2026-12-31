@@ -36,3 +36,13 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_nine_of_large
 #print axioms ClassicalNumberTheory.wieferich_kempner_nine_cubes
 #print axioms ClassicalNumberTheory.waring_g_three
+#print axioms ClassicalNumberTheory.isSumCubes_five_1290741_5290741
+#print axioms ClassicalNumberTheory.not_isSumCubes_five_1290740
+#print axioms ClassicalNumberTheory.exists_classPrime_le_Yk
+#print axioms ClassicalNumberTheory.sieve_bound
+#print axioms ClassicalNumberTheory.exists_classProd_fill
+#print axioms ClassicalNumberTheory.exists_cube_root_mod_classProd
+#print axioms ClassicalNumberTheory.eight_cubes_of_ge_B
+#print axioms ClassicalNumberTheory.isSumCubes_eight
+#print axioms ClassicalNumberTheory.dickson_eight_cubes
+#print axioms ClassicalNumberTheory.dickson_eight_cubes_iff

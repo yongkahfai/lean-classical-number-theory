@@ -11,6 +11,11 @@ public import ClassicalNumberTheory.CubeTables
 public import ClassicalNumberTheory.CubeRootMod
 public import ClassicalNumberTheory.CubeIdentity
 public import ClassicalNumberTheory.NineCubes
+public import ClassicalNumberTheory.EightCubesTable
+public import ClassicalNumberTheory.EightCubesSieve
+public import ClassicalNumberTheory.EightCubesFill
+public import ClassicalNumberTheory.EightCubesLarge
+public import ClassicalNumberTheory.EightCubes
 
 /-!
 # ClassicalNumberTheory
@@ -40,4 +45,13 @@ Mathlib's Dirichlet theorem on primes in arithmetic progressions, which is analy
   modulo `96`.
 - `ClassicalNumberTheory.NineCubes`: Wieferich–Kempner nine-cube theorem (Dickson 1928, §3)
   and `g(3) = 9`.
+- `ClassicalNumberTheory.EightCubesTable`: kernel-checked table of sums of five cubes on
+  `[1290741, 5290741]`.
+- `ClassicalNumberTheory.EightCubesSieve`: Legendre-sieve bound for the least prime
+  `p ≡ 5 (mod 6)` not dividing `n`.
+- `ClassicalNumberTheory.EightCubesFill`: products of distinct primes `≡ 5 (mod 6)` in every
+  window `(x, 23x/20]`, `x ≥ 83`.
+- `ClassicalNumberTheory.EightCubesLarge`: eight cubes for `n ≥ 12 · 83³ · 101⁶`.
+- `ClassicalNumberTheory.EightCubes`: Dickson's eight-cube theorem (1939): every natural
+  number except `23` and `239` is a sum of eight cubes.
 -/
