@@ -1,5 +1,5 @@
 {
-  "title": "ClassicalNumberTheory: Lean 4 Formalizations of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, and Ternary Quadratic Form Representation Theorems (v0.2.1)",
+  "title": "ClassicalNumberTheory: Lean 4 Formalizations of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, Ternary Quadratic Form Representation, and Wieferich-Kempner Nine-Cube Theorems (v0.3.0)",
   "upload_type": "software",
   "license": "Apache-2.0",
   "creators": [
@@ -8,7 +8,7 @@
       "orcid": "0009-0004-6461-3938"
     }
   ],
-  "description": "Standalone Lean 4.36.0 / Mathlib v4.36.0 library containing deduplicated formalizations of Gauss's Eureka theorem, Legendre's complete three-square theorem, the Fermat-Cauchy polygonal number theorem for all k >= 3, and congruence-class representation theorems for 2X^2 + 5Y^2 + 10Z^2 (M = 7 mod 40) and X^2 + 2Y^2 + 3Z^2 (M = 11 mod 24 and 3 * odd non-radical). The reduction arguments are pure-integer and avoid Minkowski's theorem; the package still relies on Mathlib's Dirichlet theorem on primes in arithmetic progressions, which is proved with complex analysis. Extracted from https://github.com/yongkahfai/Conjecture-A160324.",
+  "description": "Standalone Lean 4.36.0 / Mathlib v4.36.0 library containing deduplicated formalizations of Gauss's Eureka theorem, Legendre's complete three-square theorem, the Fermat-Cauchy polygonal number theorem for all k >= 3, and congruence-class representation theorems for 2X^2 + 5Y^2 + 10Z^2 (M = 7 mod 40) and X^2 + 2Y^2 + 3Z^2 (M = 11 mod 24 and 3 * odd non-radical). Version 0.3.0 adds the Wieferich-Kempner theorem that every natural number is a sum of nine cubes, with 23 and 239 not sums of eight cubes, so g(3) = 9; the large-number argument follows Dickson (Trans. Amer. Math. Soc. 30, 1928, Section 3) with the fixed prime 5, and the small range uses kernel-checked tables up to 40000 (decide +kernel, no native_decide). The nine-cube proof uses the library's three-square theorem and therefore also depends on the Dirichlet theorem. The reduction arguments are pure-integer and avoid Minkowski's theorem; the package still relies on Mathlib's Dirichlet theorem on primes in arithmetic progressions, which is proved with complex analysis. Extracted from https://github.com/yongkahfai/Conjecture-A160324.",
   "keywords": [
     "Lean 4",
     "Mathlib4",
@@ -17,6 +17,9 @@
     "Gauss Eureka Theorem",
     "Legendre Three-Square Theorem",
     "Cauchy Polygonal Number Theorem",
-    "Ternary Quadratic Forms"
+    "Ternary Quadratic Forms",
+    "Sums of Cubes",
+    "Waring Problem",
+    "Wieferich-Kempner Theorem"
   ]
 }

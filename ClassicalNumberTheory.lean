@@ -6,6 +6,11 @@ public import ClassicalNumberTheory.SumThreeSquares
 public import ClassicalNumberTheory.CauchyPolygonal
 public import ClassicalNumberTheory.Dickson2510
 public import ClassicalNumberTheory.RegularForm123
+public import ClassicalNumberTheory.CubeAscent
+public import ClassicalNumberTheory.CubeTables
+public import ClassicalNumberTheory.CubeRootMod
+public import ClassicalNumberTheory.CubeIdentity
+public import ClassicalNumberTheory.NineCubes
 
 /-!
 # ClassicalNumberTheory
@@ -27,4 +32,12 @@ Mathlib's Dirichlet theorem on primes in arithmetic progressions, which is analy
   theorem for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)`.
 - `ClassicalNumberTheory.RegularForm123`: genus reduction and congruence-class representation
   theorems for `X² + 2Y² + 3Z²` on `M ≡ 11 (mod 24)` and `3 * m0` (`m0` odd, non-radical).
+- `ClassicalNumberTheory.CubeAscent`: sums of `k` cubes and Dickson's greedy cube ascent.
+- `ClassicalNumberTheory.CubeTables`: kernel-checked tables of sums of cubes up to `40000`,
+  and the lower bounds for `23` and `239` (not sums of eight cubes).
+- `ClassicalNumberTheory.CubeRootMod`: cube roots modulo `p ^ k` for primes `p ≡ 2 (mod 3)`.
+- `ClassicalNumberTheory.CubeIdentity`: six-cube identity and Dickson's residue lemma
+  modulo `96`.
+- `ClassicalNumberTheory.NineCubes`: Wieferich–Kempner nine-cube theorem (Dickson 1928, §3)
+  and `g(3) = 9`.
 -/

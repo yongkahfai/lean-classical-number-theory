@@ -2,7 +2,7 @@ name: Lean 4 Build & Audit CI
 
 on:
   push:
-    branches: [main, release-v0.2.0]
+    branches: [main, release-v0.2.0, feat-nine-cubes]
   pull_request:
     branches: [main]
 
@@ -106,7 +106,7 @@ jobs:
           lake env lean scripts/check_axioms.lean | tee axioms.log
           python3 - <<'PY'
           import re, sys
-          EXPECTED = 19
+          EXPECTED = 34
           ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
           log = open("axioms.log", encoding="utf-8").read()
           found = {name: set(re.findall(r"[^\s,]+", axioms))

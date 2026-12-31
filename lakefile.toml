@@ -1,7 +1,7 @@
 name = "ClassicalNumberTheory"
-version = "0.2.1"
-description = "Standalone Lean 4 formalizations, using pure-integer quadratic-form reduction, of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, and congruence-class representation theorems for 2X^2 + 5Y^2 + 10Z^2 and X^2 + 2Y^2 + 3Z^2."
-keywords = ["number-theory", "three-squares", "polygonal-numbers", "quadratic-forms"]
+version = "0.3.0"
+description = "Standalone Lean 4 formalizations, using pure-integer quadratic-form reduction, of Gauss's Eureka, Legendre's Three-Square, Cauchy's Polygonal Number, and congruence-class representation theorems for 2X^2 + 5Y^2 + 10Z^2 and X^2 + 2Y^2 + 3Z^2, and the Wieferich-Kempner nine-cube theorem (g(3) = 9)."
+keywords = ["number-theory", "three-squares", "polygonal-numbers", "quadratic-forms", "sums-of-cubes", "waring-problem"]
 homepage = "https://github.com/yongkahfai/lean-classical-number-theory"
 license = "Apache-2.0"
 defaultTargets = ["ClassicalNumberTheory"]
