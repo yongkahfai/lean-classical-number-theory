@@ -18,3 +18,6 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.cauchy_polygonal_number_theorem
 #print axioms ClassicalNumberTheory.genus_2_5_10_represents_diag
 #print axioms ClassicalNumberTheory.dickson_2_5_10_of_mod_40
+#print axioms ClassicalNumberTheory.genus_1_2_3_represents_diag
+#print axioms ClassicalNumberTheory.regular_1_2_3_of_mod_24
+#print axioms ClassicalNumberTheory.regular_1_2_3_of_three_mul_odd

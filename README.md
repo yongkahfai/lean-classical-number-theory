@@ -5,20 +5,36 @@
 [![Mathlib](https://img.shields.io/badge/Mathlib-v4.36.0-blue)](https://github.com/leanprover-community/mathlib4)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
-Standalone, deduplicated Lean 4 (`v4.36.0`) formalizations of four classical results in additive number theory and ternary quadratic forms, extracted from [Conjecture-A160324](https://github.com/yongkahfai/Conjecture-A160324) into a single self-contained package:
+Standalone, deduplicated Lean 4 (`v4.36.0`) formalizations of classical additive number-theory theorems and congruence-class representation results for ternary quadratic forms, extracted from [Conjecture-A160324](https://github.com/yongkahfai/Conjecture-A160324) into a single self-contained package:
 
 - **Gauss's Eureka Theorem** — every natural number is a sum of three triangular numbers (`gauss_eureka`).
 - **Legendre's Three-Square Theorem** — complete characterization of sums of three squares in `ℤ` and `ℕ` (`legendre_sum_three_squares_int_iff`, `legendre_sum_three_squares_iff`).
 - **Fermat–Cauchy Polygonal Number Theorem** — every natural number is a sum of `k` `k`-gonal numbers for all `k ≥ 3` (`cauchy_polygonal_number_theorem`, plus strong 4-summand form `cauchy_polygonal_strong` for `k ≥ 5`).
-- **Dickson Regularity for `2X² + 5Y² + 10Z²`** — every `M ≡ 7 (mod 40)` (`M % 8 = 7` and `M % 5 = 2`) is represented as `2X² + 5Y² + 10Z²` over `ℤ` (`dickson_2_5_10_of_mod_40`).
+- **Congruence-Class Representation Theorem for `2X² + 5Y² + 10Z²`** — representation of `M ≡ 7 (mod 40)` (`M % 8 = 7` and `M % 5 = 2`) over `ℤ` (`dickson_2_5_10_of_mod_40`), not a complete characterization of all integers represented by the form.
+- **Congruence-Class Representation Theorems for `X² + 2Y² + 3Z²`** — representation of `M ≡ 11 (mod 24)` over `ℤ` (`regular_1_2_3_of_mod_24`) and non-radical representation of all odd multiples of `3` (`M = 3 * m0`, `m0 % 2 = 1`, with `(U, W) ≢ (0, 0) mod 3`, `regular_1_2_3_of_three_mul_odd`), not a complete characterization of all integers represented by the form.
 
-Every module compiles under `-DwarningAsError=true` with default `maxHeartbeats`, uses the Lean 4 module system (`module` + `public import` + `@[expose] public section`), and avoids `sorry`, `admit`, `native_decide`, `decide +native`, `set_option`, `termination_by`, and custom `axiom`.
+Every module compiles under `-DwarningAsError=true` with default `maxHeartbeats` (`200000`), uses the Lean 4 module system (`module` + `public import` + `@[expose] public section`), and avoids `sorry`, `admit`, `native_decide`, `decide +native`, `set_option`, `termination_by`, and custom `axiom`.
+
+> **AI-Assistance Disclosure:** The Lean 4 formalizations, extraction, and refactoring in this repository were developed with assistance from AI coding agents (Gemini and Google Antigravity) alongside human design, review, and coordination. Every theorem statement and proof term is mechanically checked by the Lean `v4.36.0` kernel with `-DwarningAsError=true`, zero `sorry`, zero `native_decide`, and standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.
 
 **Author:** Jeff Yong Kah Fai (`yongkahfai`, ORCID: [`0009-0004-6461-3938`](https://orcid.org/0009-0004-6461-3938))  
 **Source Repository:** <https://github.com/yongkahfai/lean-classical-number-theory>  
 **Origin Project:** <https://github.com/yongkahfai/Conjecture-A160324>  
 **Zenodo DOI:** <https://doi.org/10.5281/zenodo.25778092>  
 **License:** Apache-2.0
+
+---
+
+## Related Formalizations & Prior Work
+
+These classical theorems have significant prior and concurrent formalizations in interactive theorem provers:
+
+- **Isabelle/HOL AFP `Three_Squares`** — <https://www.isa-afp.org/entries/Three_Squares.html> (established Archive of Formal Proofs entry formalizing Legendre's three-square theorem in Isabelle/HOL).
+- **Lean 4 `arclabs561/geometry-of-numbers`** — <https://github.com/arclabs561/geometry-of-numbers> (formalizes three-square and polygonal-number results using Minkowski's geometry of numbers and `native_decide` for Cauchy tables; by contrast, `ClassicalNumberTheory` focuses on a compact, reusable, real-free, Minkowski-free, `native_decide`-free design over `ℤ`).
+- **Meta `facebookresearch/atlas-lean`** — active Lean 4 formalizations of ternary quadratic form results (e.g. PR `#35989`).
+- **`lefttosolve2/open-math-agents`** — merged Lean 4 formalization of Legendre's three-square theorem.
+
+`ClassicalNumberTheory` is offered as a self-contained, deduplicated, zero-`native_decide` Lean 4 library package whose unimodular reduction and positive-definiteness layer avoids real analysis, Minkowski's convex body theorem, and `FreeModule.PID`.
 
 ---
 
@@ -44,6 +60,8 @@ open ClassicalNumberTheory
 #check legendre_sum_three_squares_iff
 #check cauchy_polygonal_number_theorem
 #check dickson_2_5_10_of_mod_40
+#check regular_1_2_3_of_mod_24
+#check regular_1_2_3_of_three_mul_odd
 ```
 
 All public declarations live under the single unified namespace `ClassicalNumberTheory`.
@@ -58,20 +76,21 @@ $$27 m_1^3 \le 64 \det H$$
 
 directly via 2D Gauss reduction on the scaled Schur complement (`hermite_three_bound`). For any positive-definite symmetric `3 × 3` integer matrix `G` with `det G = 1`, this immediately yields `m₁ = 1`, after which a single elementary shear matrix over `ℤ` clears row and column `0` and 2D Gauss reduction orthonormalizes the lower-right `2 × 2` block (`unimodular_three_exists_orthonormal`).
 
-All three Ankeny (1957) Gram matrices (`N ≡ 3 mod 8`, `2M` with `M` odd, and `N ≡ 1, 5 mod 8`) verify positive-definiteness via exact integer sum-of-squares identities, eliminating every dependency on `ℝ`, `Real.sqrt`, `MeasureTheory`, and `FreeModule.PID` across the entire package.
+All Ankeny (1957) Gram matrices (`N ≡ 3 mod 8`, `2M` with `M` odd, `N ≡ 1, 5 mod 8`, `2X² + 5Y² + 10Z²` on `M ≡ 7 mod 40`, and `X² + 2Y² + 3Z²` on `M ≡ 11 mod 24` and `3 * odd`) verify positive-definiteness via exact integer sum-of-squares identities, keeping the entire package free of `ℝ`, `Real.sqrt`, `MeasureTheory`, `Mathlib.Analysis`, and `FreeModule.PID` (note that the Ankeny prime-existence lemmas reuse Mathlib's Dirichlet primes-in-arithmetic-progressions theorem via `Mathlib.NumberTheory.LSeries.PrimesInAP`).
 
 ---
 
 ## Module Architecture
 
 ```text
-ClassicalNumberTheory.Unimodular       (574 lines)
- ├── ClassicalNumberTheory.GaussEureka      (517 lines)
+ClassicalNumberTheory.Unimodular        (574 lines)
+ ├── ClassicalNumberTheory.GaussEureka       (517 lines)
  │    └── ClassicalNumberTheory.SumThreeSquares (556 lines)
  │         └── ClassicalNumberTheory.CauchyPolygonal (715 lines)
- └── ClassicalNumberTheory.Dickson2510      (743 lines)
+ ├── ClassicalNumberTheory.Dickson2510       (743 lines)
+ └── ClassicalNumberTheory.RegularForm123  (1,147 lines)
             └────────────────────┬────────────────────┘
-                       ClassicalNumberTheory.lean (26 lines)
+                       ClassicalNumberTheory.lean (29 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -80,15 +99,16 @@ ClassicalNumberTheory.Unimodular       (574 lines)
 | `ClassicalNumberTheory/GaussEureka.lean` | `517` | `26,843` | Ankeny (1957) auxiliary prime construction for `N ≡ 3 (mod 8)` and `gauss_eureka` |
 | `ClassicalNumberTheory/SumThreeSquares.lean` | `556` | `27,875` | `2M` (`M` odd), `N ≡ 1, 5 (mod 8)`, `4^a(8b + 7)` necessity and descent, full Legendre iff |
 | `ClassicalNumberTheory/CauchyPolygonal.lean` | `715` | `37,341` | Standalone `tri` and 0-indexed `polygonalNumber`, Nathanson (1987) lemma, 291-node kernel-checked overlap chain, `∀ k ≥ 3, ∀ n : ℕ` |
-| `ClassicalNumberTheory/Dickson2510.lean` | `743` | `38,610` | `det = 100` genus reduction and Ankeny Gram construction for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)` |
-| `ClassicalNumberTheory.lean` | `26` | `1,313` | Umbrella `public import` re-exporting all 5 submodules |
-| **Total** | **`3,131`** | **`160,204`** | **6 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/Dickson2510.lean` | `743` | `38,610` | `det = 100` genus reduction and congruence-class representation for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)` |
+| `ClassicalNumberTheory/RegularForm123.lean` | `1,147` | `58,376` | `det = 6` genus reduction and congruence-class representation for `X² + 2Y² + 3Z²` on `M ≡ 11 (mod 24)` and `3 * odd` (non-radical) |
+| `ClassicalNumberTheory.lean` | `29` | `1,548` | Umbrella `public import` re-exporting all 6 submodules |
+| **Total** | **`4,281`** | **`218,815`** | **7 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package:
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`19` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -108,6 +128,9 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `cauchy_polygonal_number_theorem` | `CauchyPolygonal` | `∀ k ≥ 3, ∀ n, ∃ x : Fin k → ℕ, n = ∑ i, p_k(x i)` | `[propext, Classical.choice, Quot.sound]` |
 | `genus_2_5_10_represents_diag` | `Dickson2510` | Pos-def genus-`(2, 5, 10)` form (`det = 100`) is congruent to `diag(2, 5, 10)` | `[propext, Classical.choice, Quot.sound]` |
 | `dickson_2_5_10_of_mod_40` | `Dickson2510` | `M % 8 = 7 ∧ M % 5 = 2 → ∃ X Y Z : ℤ, 2X² + 5Y² + 10Z² = M` | `[propext, Classical.choice, Quot.sound]` |
+| `genus_1_2_3_represents_diag` | `RegularForm123` | Pos-def `det = 6` form (odd value + non-radical mod-3 isotropic vector) ≅ `diag(1, 2, 3)` | `[propext, Classical.choice, Quot.sound]` |
+| `regular_1_2_3_of_mod_24` | `RegularForm123` | `M % 24 = 11 → ∃ X Y Z : ℤ, X² + 2Y² + 3Z² = M` | `[propext, Classical.choice, Quot.sound]` |
+| `regular_1_2_3_of_three_mul_odd` | `RegularForm123` | `m0 % 2 = 1 → ∃ U W V : ℤ, U² + 2W² + 3V² = 3*m0 ∧ ¬(3 ∣ U ∧ 3 ∣ W)` | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -119,7 +142,7 @@ lake build
 lake env lean scripts/check_axioms.lean
 ```
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI check including the comment-stripped forbidden-token and zero-`ℝ`/`MeasureTheory`/`Real`/`FreeModule.PID` audit.
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, exact count check for the `19` audited theorems, comment-stripped forbidden-token scan, and zero-`ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID` audit).
 
 ---
 
@@ -128,9 +151,3 @@ See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the ful
 - N. C. Ankeny, *Sums of Three Squares*, Proc. Amer. Math. Soc. **8** (1957), 316–319.
 - M. B. Nathanson, *A Short Proof of Cauchy's Polygonal Number Theorem*, Proc. Amer. Math. Soc. **99** (1987), 22–24.
 - L. E. Dickson, *Modern Elementary Theory of Numbers*, Univ. of Chicago Press (1939).
-
----
-
-## AI-Assistance Disclosure
-
-The Lean 4 formalizations and extraction/refactoring in this repository were developed with assistance from AI coding agents (Google Antigravity / Gemini). Every theorem statement and proof term is mechanically checked by the Lean `v4.36.0` kernel with `-DwarningAsError=true`, zero `sorry`, zero `native_decide`, and standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.

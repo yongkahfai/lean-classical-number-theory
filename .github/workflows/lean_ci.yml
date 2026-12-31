@@ -2,9 +2,13 @@ name: Lean 4 Build & Audit CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, release-v0.2.0]
   pull_request:
     branches: [main]
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   verify:
@@ -17,15 +21,19 @@ jobs:
 
       - name: Install elan and Lean toolchain
         run: |
+          set -euo pipefail
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" default "$(cat lean-toolchain)"
 
       - name: Fetch prebuilt Mathlib cache
-        run: lake exe cache get
+        run: |
+          set -euo pipefail
+          lake exe cache get
 
       - name: Module header, forbidden-token, and pure-integer audit
         run: |
+          set -euo pipefail
           python3 - <<'PY'
           import pathlib, re, sys
           files = sorted(
@@ -58,7 +66,7 @@ jobs:
           pat = re.compile(
               r"\b(sorry|admit|native_decide|axiom|set_option|termination_by)\b"
               r"|\bdecide\s*\+native\b"
-              r"|MeasureTheory|Real\.sqrt|\bReal\b|ℝ|FreeModule\.PID"
+              r"|Mathlib\.Analysis|MeasureTheory|Real\.sqrt|\bReal\b|ℝ|FreeModule\.PID"
           )
           bad = []
           for p in files:
@@ -78,13 +86,21 @@ jobs:
           PY
 
       - name: Build ClassicalNumberTheory (-DwarningAsError=true)
-        run: lake build
+        run: |
+          set -euo pipefail
+          lake build
 
       - name: Run #print axioms audit
         run: |
+          set -euo pipefail
           lake env lean scripts/check_axioms.lean | tee axioms.log
+          count="$(grep -c 'depends on axioms:' axioms.log)"
+          if [ "$count" -ne 19 ]; then
+            echo "ERROR: expected 19 audited theorems, found $count!" >&2
+            exit 1
+          fi
           if grep -E 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler' axioms.log; then
             echo "ERROR: non-standard axiom detected!" >&2
             exit 1
           fi
-          echo "OK: all audited theorems depend only on standard Lean axioms."
+          echo "OK: all $count audited theorems depend only on standard Lean axioms."

@@ -5,6 +5,7 @@ public import ClassicalNumberTheory.GaussEureka
 public import ClassicalNumberTheory.SumThreeSquares
 public import ClassicalNumberTheory.CauchyPolygonal
 public import ClassicalNumberTheory.Dickson2510
+public import ClassicalNumberTheory.RegularForm123
 
 /-!
 # ClassicalNumberTheory
@@ -21,6 +22,8 @@ analysis, Minkowski's convex body theorem, or PID module splitting:
   `4^a * (8b + 7)` necessity, and Legendre's complete three-square theorem.
 - `ClassicalNumberTheory.CauchyPolygonal`: Fermat–Cauchy polygonal number theorem for
   all `k ≥ 3` and `n : ℕ` (Nathanson 1987 + 291-node pure-kernel small-`n` chain).
-- `ClassicalNumberTheory.Dickson2510`: genus reduction and Dickson regularity for the
-  ternary quadratic form `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)`.
+- `ClassicalNumberTheory.Dickson2510`: genus reduction and congruence-class representation
+  theorem for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)`.
+- `ClassicalNumberTheory.RegularForm123`: genus reduction and congruence-class representation
+  theorems for `X² + 2Y² + 3Z²` on `M ≡ 11 (mod 24)` and `3 * m0` (`m0` odd, non-radical).
 -/
