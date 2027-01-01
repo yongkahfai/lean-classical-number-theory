@@ -24,6 +24,7 @@ Every library module compiles under `-DwarningAsError=true` with default `maxHea
 **Source Repository:** <https://github.com/yongkahfai/lean-classical-number-theory>  
 **Origin Project:** <https://github.com/yongkahfai/Conjecture-A160324>  
 **Zenodo DOI:** <https://doi.org/10.5281/zenodo.25778091>  
+**Technical Whitepaper (eight-cube theorem, `v0.4.0`):** [PDF](docs/WHITEPAPER_EIGHT_CUBES.pdf) and [LaTeX source](docs/WHITEPAPER_EIGHT_CUBES.tex) (project documentation drafted with Claude Code; not peer reviewed)  
 **License:** Apache-2.0
 
 ---
@@ -43,8 +44,10 @@ These classical theorems have significant prior and concurrent formalizations in
 - **Meta `facebookresearch/atlas-lean` PR `#32032`** — <https://github.com/facebookresearch/atlas-lean/pull/32032> (merged December 2026; Lean 4 proof that `239` needs nine cubes, stated as `IsLeast {s | IsSumOfCubes s 239} 9`, with no claim about other exceptions).
 - **`yunyougu50-create/waring-lean4`** — <https://github.com/yunyougu50-create/waring-lean4> (Lean 4 Waring formalization whose README reports a proof that `23` needs nine cubes, `g(3) ≥ 9`, and states that the upper bound `g(3) ≤ 9` is not included; not independently checked here).
 - **`lean-eval` problem `wieferich_g_three`** — <https://lean-lang.org/eval/problems/wieferich_g_three/> (Lean benchmark statement of `g(3) = 9`; on 2026-12-31 the problem page showed the statement with `sorry` and no accepted proof, and the leaderboard was not checked). PR `#10002` above proves a statement adapted from this problem.
+- **`tomato414941/truth-mines` PR `#39`** — <https://github.com/tomato414941/truth-mines/pull/39> (merged 11 December 2026; Lean 4). It proves that `23` and `239` are not sums of eight cubes, that every integer in `[455, 8042]` is a sum of seven cubes and `454` is not (`siksek_seven_cubes_sharp_threshold_454`), that every integer in `[8043, 64336]` is a sum of six cubes (`isSumOfCubes_six_8043_to_64336`), and a cube ascent lemma (`dickson_cube_ascent`). It predates `v0.3.0` and overlaps with `CubeTables` and `CubeAscent`; its tables count representations with the digits of a large power, not with bitsets. Its range statements are finite. Read at the merge commit `a7e3292`, not rebuilt here; on 1 January 2027 these files were no longer at the same path on that repository's `main`.
+- **`lefttosolve2/open-math-agents` PR `#113220`** — <https://github.com/lefttosolve2/open-math-agents/pull/113220> (merged 9 December 2026; Lean 4). It reduces a question on partitions into cubes (OEIS A379399) to two hypotheses, one of which (`H1`) is Dickson's eight-cube theorem for `n > 239`. The theorem is assumed there, not proved.
 
-The cube entries above concern nine cubes or single exceptions; `dickson_eight_cubes` (every `n ∉ {23, 239}` is a sum of eight cubes) is not covered by any of them. This list may be incomplete, and no claim of priority is made.
+The cube entries above concern nine cubes, single exceptions, or finite ranges, or assume the eight-cube theorem; `dickson_eight_cubes` (every `n ∉ {23, 239}` is a sum of eight cubes) is not proved in any of them. This list may be incomplete, and no claim of priority is made.
 
 ### Ternary forms: earlier Lean 4 proofs
 

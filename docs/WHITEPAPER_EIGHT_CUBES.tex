@@ -1,0 +1,595 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!60!black,citecolor=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={Dickson's Eight-Cube Theorem in Lean 4},
+  pdfauthor={Jeff Yong Kah Fai},
+  pdfsubject={Technical whitepaper for lean-classical-number-theory},
+  pdfkeywords={Waring's problem, sums of cubes, Lean 4, formal proof}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\lstdefinelanguage{lean}{
+  morekeywords={theorem,lemma,def,inductive,by,where,fun,decide},
+  sensitive=true,
+  morecomment=[l]{--}}
+\lstset{
+  language=lean,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!55!black},
+  columns=fullflexible,
+  keepspaces=true,
+  frame=leftline,
+  framerule=1.2pt,
+  rulecolor=\color{blue!35!white},
+  xleftmargin=1em,
+  aboveskip=0.8em,
+  belowskip=0.8em,
+  literate={ℕ}{{$\mathbb{N}$}}1 {∃}{{$\exists$}}1 {∀}{{$\forall$}}1 {≠}{{$\neq$}}1
+           {≤}{{$\le$}}1 {≥}{{$\ge$}}1 {∧}{{$\land$}}1 {¬}{{$\neg$}}1 {↔}{{$\leftrightarrow$}}2
+           {→}{{$\to$}}2 {∣}{{$\mid$}}1 {∑}{{$\sum$}}1}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\repo}{https://github.com/yongkahfai/lean-classical-number-theory}
+\newcommand{\src}[2]{\href{\repo/blob/v0.4.0/ClassicalNumberTheory/#1.lean\##2}{\texttt{#1}}}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Dickson's eight-cube theorem in Lean 4}
+\rhead{\small Technical whitepaper, v0.4.0}
+\cfoot{\thepage}
+
+\title{\textbf{Dickson's Eight-Cube Theorem in Lean 4}\\[0.4em]
+\large Technical whitepaper for \texttt{lean-classical-number-theory}, release \texttt{v0.4.0}}
+\author{Jeff Yong Kah Fai\\[0.2em]
+\normalsize Independent researcher\\
+\normalsize ORCID \href{https://orcid.org/0009-0004-6461-3938}{0009-0004-6461-3938}}
+\date{January 1, 2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent
+In 1939 Dickson proved that every natural number except $23$ and $239$ is a sum of eight cubes of
+natural numbers. We describe a complete formal proof of this theorem in Lean~4 with Mathlib. Below
+$7.7\cdot 10^{18}$ the proof uses tables of sums of cubes, checked by the Lean kernel, and the greedy
+algorithm. Above $7.3\cdot 10^{18}$ it uses Dickson's identity with a modulus built from small
+primes: a sieve supplies one prime that does not divide $n$, and a covering argument in the style of
+Euclid supplies a product of further primes of the right size. This replaces the effective estimate of
+Baer (1913) on which Dickson relied. The theorem is not new, and a stronger one is known: Siksek
+proved in 2016 that seven cubes suffice above $454$.
+\end{abstract}
+
+\begin{center}
+\fcolorbox{blue!45!black}{blue!4!white}{\begin{minipage}{0.93\linewidth}
+\small\vspace{0.3em}
+\textbf{About this document.} This is project documentation, not a peer-reviewed paper. The text was
+drafted with Claude Code (Anthropic) from the Lean source, and the eight-cube proof modules were also
+written by Claude Code from the author's plan (Section~\ref{sec:ai}). The Lean code is the
+authority for every mathematical claim made about the formalization.
+\vspace{0.3em}
+\end{minipage}}
+\end{center}
+
+\section{Introduction}
+
+Waring stated in 1770 that every natural number is a sum of nine cubes. Wieferich published a proof in
+1909 \cite{wieferich}, and Kempner filled a gap in it in 1912 \cite{kempner}. Nine cubes are needed for
+$23$ and for $239$. Landau showed in 1909 that eight cubes suffice for all sufficiently large numbers
+\cite{landau}, and Baer made this explicit in 1913 \cite{baer}. Dickson then closed the gap.
+
+\begin{theorem}[Dickson 1939 \cite{dickson39}]\label{thm:main}
+Every natural number other than $23$ and $239$ is a sum of eight cubes of natural numbers.
+\end{theorem}
+
+The number $0$ counts as a natural number and as a cube. In Lean the theorem reads as follows
+(module \src{EightCubes}{L57}).
+
+\begin{lstlisting}
+theorem dickson_eight_cubes (n : ℕ) (h23 : n ≠ 23) (h239 : n ≠ 239) :
+    ∃ a b c d e f g h : ℕ,
+      n = a ^ 3 + b ^ 3 + c ^ 3 + d ^ 3 + e ^ 3 + f ^ 3 + g ^ 3 + h ^ 3
+
+theorem dickson_eight_cubes_iff (n : ℕ) : IsSumCubes 8 n ↔ n ≠ 23 ∧ n ≠ 239
+\end{lstlisting}
+
+The second form also states that $23$ and $239$ are real exceptions. Here \lean{IsSumCubes k n} is
+defined by recursion on \lean{k}: zero cubes give only $0$, and $n$ is a sum of $k+1$ cubes when
+$n=a^3+m$ with $m$ a sum of $k$ cubes.
+
+\paragraph{What is different from Dickson's proof.}
+Dickson took the large numbers from an estimate that is essentially Baer's, and extended tables computed by
+hand until they met it. The formal proof keeps his algebraic identity and his use of the greedy
+algorithm. It changes the large-number step (Sections~\ref{sec:large} and \ref{sec:modulus}) so that
+no estimate for primes in an arithmetic progression is needed there, and it uses a larger table.
+
+\paragraph{What is not claimed.}
+The theorem is classical. Siksek's theorem \cite{siksek} on seven cubes is stronger and is not formalized
+here. Kernel-checked tables of sums of cubes were used before this project (Section~\ref{sec:related}).
+We are not aware of an earlier formal proof of Theorem~\ref{thm:main}, but our search was not exhaustive,
+and we make no claim of priority.
+
+\section{Overview of the proof}
+
+The proof covers the natural numbers by five ranges (Table~\ref{tab:ranges}, Figure~\ref{fig:ranges}).
+Some ranges overlap. In particular, the table method reaches about $5.6\%$ beyond the point where the
+general construction starts.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}r@{ to }rl@{}}
+\toprule
+\multicolumn{2}{c}{Range of $n$} & Method \\
+\midrule
+$0$ & $454$ & table: eight cubes, except $23$ and $239$ \\
+$455$ & $8\,042$ & table: seven cubes \\
+$8\,043$ & $230\,353\,655$ & six-cube table to $40\,000$, then two ascents \\
+$1\,290\,741$ & $7\,688\,333\,280\,186\,658\,072$ & five-cube table to $5\,290\,741$, then three ascents \\
+$7\,283\,561\,068\,220\,327\,844$ & $\infty$ & general construction \\
+\bottomrule
+\end{tabular}
+\caption{The ranges used in the formal proof.}\label{tab:ranges}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm,>=Stealth]
+  % logarithmic axis, one unit per power of ten
+  \draw[->] (0,0) -- (22.3,0) node[right,font=\small] {$n$};
+  \foreach \e in {0,3,6,9,12,15,18,21} {
+    \draw (\e,0.12) -- (\e,-0.12) node[below,font=\scriptsize] {$10^{\e}$};
+  }
+  \fill[blue!25]  (0,0.45) rectangle (2.657,0.85);
+  \fill[blue!40]  (2.658,0.45) rectangle (3.905,0.85);
+  \fill[teal!35]  (3.905,1.05) rectangle (8.362,1.45);
+  \fill[teal!65]  (3.905,1.05) rectangle (4.602,1.45);
+  \fill[orange!35] (6.111,1.65) rectangle (18.886,2.05);
+  \fill[orange!80] (6.111,1.65) rectangle (6.724,2.05);
+  \fill[purple!35] (18.862,2.25) rectangle (22.0,2.65);
+  \node[font=\scriptsize,anchor=west] at (4.05,0.65) {8 and 7 cubes: table};
+  \node[font=\scriptsize,anchor=west] at (8.5,1.25) {$6\to7\to8$ cubes: table and ascent};
+  \node[font=\scriptsize] at (12.9,1.85) {$5\to6\to7\to8$ cubes: table and ascent};
+  \node[font=\scriptsize,anchor=east] at (18.7,2.45) {general construction};
+\end{tikzpicture}
+\caption{The ranges on a logarithmic scale. Dark segments are the parts of the six-cube and five-cube
+ranges that are read directly from a table.}\label{fig:ranges}
+\end{figure}
+
+\section{Small numbers: tables and ascent}\label{sec:small}
+
+\subsection{Tables as bitsets}
+
+Fix a bound $X$. A table for $k$ cubes is one natural number $r_k$ whose binary digits record which
+numbers up to $X$ are sums of $k$ cubes. The digits are stored in reverse: digit $i$ stands for the
+number $X-i$. Adding a cube $c^3$ is then a shift to the \emph{right} by $c^3$ places, so
+\[
+  r_0 = 2^X, \qquad r_{k+1} = \bigvee_{c=0}^{m} \left\lfloor r_k / 2^{c^3} \right\rfloor ,
+\]
+where $\bigvee$ is the bitwise ``or''. Numbers that would exceed $X$ fall off the end, so no value is ever
+longer than $X+1$ digits and no masking is needed.
+
+Two lemmas in \src{CubeTables}{L72} connect the digits with the mathematics. \emph{Soundness}: if digit $i$
+of $r_k$ is $1$, then $X-i$ is a sum of $k$ cubes. \emph{Completeness}: if $X<(m+1)^3$, then every sum of
+$k$ cubes up to $X$ has its digit set. Soundness gives the positive statements. Completeness gives the
+negative ones, such as the fact that $23$ and $239$ are not sums of eight cubes.
+
+The table with $X=40\,000$ and $m=34$ shows the following:
+\begin{itemize}\setlength\itemsep{0.1em}
+\item every number from $8\,043$ to $40\,000$ is a sum of six cubes;
+\item every number from $455$ to $8\,042$ is a sum of seven cubes;
+\item every number up to $454$ except $23$ and $239$ is a sum of eight cubes.
+\end{itemize}
+The table with $X=5\,290\,741$ and $m=174$ (module \src{EightCubesTable}{L26}) shows that every number from
+$1\,290\,741$ to $5\,290\,741$ is a sum of five cubes. It also shows that $1\,290\,740$ is not, so
+the lower end is sharp. Each level of this table is a number of about $661$ kilobytes. All checks use
+\lean{decide +kernel}: the Lean kernel itself evaluates them, and \lean{native\_decide} is not used.
+
+\subsection{The greedy ascent}
+
+\begin{lemma}[Ascent; Dickson 1928 \cite{dickson28}, Lemma 3, in integer form]\label{lem:ascent}
+Suppose every $n$ with $\ell\le n\le h$ is a sum of $k$ cubes, and let $c\ge0$ satisfy
+$(i+1)^3-i^3+\ell\le h+1$ for all $i<c$. Then every $n$ with $\ell\le n\le h+c^3$ is a sum of $k+1$
+cubes.
+\end{lemma}
+
+\begin{proof}
+Use induction on $c$. For the step, let $h+c^3<n\le h+(c+1)^3$. Then $n-(c+1)^3\le h$, and
+$n-(c+1)^3\ge h+1+c^3-(c+1)^3\ge \ell$. So $n-(c+1)^3$ is a sum of $k$ cubes.
+\end{proof}
+
+Starting from the six-cube table, $c=103$ and then $c=612$ give eight cubes up to $230\,353\,655$.
+Starting from the five-cube table, $c=1\,155$, $c=22\,692$ and $c=1\,973\,682$ give eight cubes up to
+$7\,688\,333\,280\,186\,658\,072$. Each $c$ is the largest that Lemma~\ref{lem:ascent} allows.
+
+\section{Large numbers: the construction}\label{sec:large}
+
+\subsection{The identity}
+
+Let $A\ge u,v,w\ge 0$. Since $(A+u)^3+(A-u)^3=2A^3+6Au^2$, we have
+\begin{equation}\label{eq:six}
+6A\,(A^2+u^2+v^2+w^2)=(A+u)^3+(A-u)^3+(A+v)^3+(A-v)^3+(A+w)^3+(A-w)^3 .
+\end{equation}
+So a number of the form $6A(A^2+k)$ is a sum of six cubes whenever $k\le A^2$ is a sum of three squares. The
+plan is to subtract two cubes from $n$ and reach this form. One cube makes the remainder divisible
+by $A$. The other makes the quotient right modulo $6$ and avoids the numbers
+$4^a(8b+7)$ that are not sums of three squares. That second part is Dickson's.
+
+\begin{lemma}[Dickson 1928 \cite{dickson28}, Lemma 2 and Theorem III]\label{lem:residue}
+Let $E$ be coprime to $6$ and let $N\ge 22^3E$. Then $N=E\gamma^3+6(u^2+v^2+w^2)$ for some
+$0\le\gamma\le22$ and some natural numbers $u,v,w$.
+\end{lemma}
+
+The formal proof (module \src{CubeIdentity}{L125}) checks all residues of $E$ and $N$ modulo $96$ in the
+kernel. In every case some $\gamma\le22$ makes $N-E\gamma^3$ divisible by $6$, with the quotient in a class
+modulo $16$ that contains no number $4^a(8b+7)$. Legendre's three-square theorem then finishes the proof.
+
+\subsection{Class primes and the modulus}
+
+\begin{definition}
+A \emph{class prime} is a prime $p\equiv5\pmod 6$. These are $5,11,17,23,29,41,47,\dots$
+\end{definition}
+
+If $p$ is a class prime, then $3$ does not divide $p-1$, so every number is a cube modulo $p$.
+Every number that is not divisible by $p$ is also a cube modulo each power of $p$.
+
+Dickson's 1928 argument uses a modulus $P^2$, where $P$ is a prime, or a product of primes, that is
+coprime to $n$. The formal proof uses a modulus with two factors that have different tasks:
+\begin{equation}\label{eq:A}
+A=g^{j}Q,\qquad E=g^{3-j}Q^2,\qquad\text{so that}\qquad AE=(gQ)^3 .
+\end{equation}
+\begin{itemize}\setlength\itemsep{0.1em}
+\item $g$ is the least class prime that does not divide $n$, and $j$ is $3$ if $g<23$ and $2$ if $g\ge23$.
+\item $Q$ is a product of \emph{distinct} class primes. It adjusts the size of $A$. It may share factors
+with $n$, because modulo a prime (to the first power) every number is a cube.
+\end{itemize}
+
+\begin{theorem}\label{thm:core}
+Let $g$ be a class prime that does not divide $n$, and let $j\le 3$ satisfy
+\begin{equation}\label{eq:window}
+\left(7+\frac{22^3}{g^{3j-3}}\right)\left(\frac{23}{20}\right)^3\le 12
+\qquad\text{and}\qquad 12\cdot83^3\cdot g^{3j}\le n .
+\end{equation}
+Then $n$ is a sum of eight cubes.
+\end{theorem}
+
+\begin{proof}
+Let $x$ be the largest integer with $12\,g^{3j}x^3\le n$. Then $x\ge83$. By the fill lemma
+(Lemma~\ref{lem:fill} below) there is a product $Q$ of distinct class primes with $x<Q\le\frac{23}{20}x$. Define $A$
+and $E$ by \eqref{eq:A}. All their prime factors are class primes, so $E$ is coprime to $6$.
+
+By the Chinese remainder theorem there is $\delta<A$ with $\delta^3\equiv n\pmod A$. If $g$
+divides $Q$, the relevant modulus is $g^{j+1}$, which causes no difficulty because $g\nmid n$.
+
+\emph{Size.} From $x<Q$ and the choice of $x$ we get $n<12\,g^{3j}(x+1)^3\le 12A^3$. In the other direction,
+$Q\le\frac{23}{20}x$ and the first part of \eqref{eq:window} give
+\[
+7A^3+22^3(gQ)^3=g^{3j}Q^3\left(7+\frac{22^3}{g^{3j-3}}\right)\le 12\,g^{3j}x^3\le n .
+\]
+Since $\delta^3<A^3$ and $(gQ)^3=AE$, we can write $n=\delta^3+A(6A^2+N)$ with
+\[
+22^3E\le N<6A^2 .
+\]
+
+\emph{Conclusion.} Lemma~\ref{lem:residue} gives $N=E\gamma^3+6(u^2+v^2+w^2)$. Here
+$u^2+v^2+w^2\le N/6<A^2$. Therefore
+\[
+n=\delta^3+AE\gamma^3+6A(A^2+u^2+v^2+w^2)=\delta^3+(gQ\gamma)^3+6A(A^2+u^2+v^2+w^2),
+\]
+and by \eqref{eq:six} the last term is a sum of six cubes.
+\end{proof}
+
+\begin{remark}[Why $j$ changes at $g=23$]
+For $j=3$ the left side of the first condition in \eqref{eq:window} is at most $11.69$, so $j=3$ always satisfies
+it. But $j=3$ needs $n\ge12\cdot83^3\cdot g^9$, which grows quickly with $g$. For $j=2$ the requirement on
+$n$ is much weaker, but the first condition fails for small $g$: the left side is about $13.94$ for $g=17$
+and about $11.98$ for $g=23$. So $23$ is the first class prime for which $j=2$ works. With $g\le 17$
+and $j=3$ the second condition needs only $n\ge 8.2\cdot10^{17}$.
+\end{remark}
+
+\begin{example}
+Let $n=10^{19}$. The least class prime that does not divide $n$ is $g=11$, so $j=3$. Then $x=707$, and
+$Q=745=5\cdot149$ is a suitable product. Note that $5$ divides $n$. This gives $A=991\,595$, $E=555\,025$,
+$\delta=320\,275$, $\gamma=3$ and $(u,v,w)=(831\,870,\ 1\,031,\ 8)$. The result is
+\[
+10^{19}=320275^3+24585^3+1823465^3+159725^3+992626^3+990564^3+991603^3+991587^3 .
+\]
+This example was computed outside Lean to illustrate the steps, and the sum was checked with
+exact arithmetic.
+\end{example}
+
+\section{Finding the modulus}\label{sec:modulus}
+
+Theorem~\ref{thm:core} needs two facts: the least class prime $g\nmid n$ is not too large, and products $Q$
+exist in every window. Estimates for primes in arithmetic progressions would give both. Here
+both have elementary proofs.
+
+\subsection{A sieve bound for \texorpdfstring{$g$}{g}}
+
+\begin{lemma}[\src{EightCubesSieve}{L520}]\label{lem:sieve}
+Let $n\ge B:=12\cdot83^3\cdot101^6=7\,283\,561\,068\,220\,327\,844$, and let $g$ be the least class prime that
+does not divide $n$. Then $12\cdot83^3\cdot g^{9}\le n$ if $g<23$, and $12\cdot83^3\cdot g^{6}\le n$ if
+$g\ge23$.
+\end{lemma}
+
+If $g\le101$, this is a direct comparison with $B$. For $g>101$, the key point is that every class prime below $g$
+divides $n$, so their product divides $n$ and
+\[
+n\ \ge\ \prod_{\substack{p<g\\ p\ \text{class prime}}}p .
+\]
+It remains to show that this product is at least $12\cdot83^3\cdot g^6$, that is, that class primes do not
+have very long gaps.
+
+\emph{Medium $g$.} For $101<g<522$ the kernel checks the inequality directly, with a running
+product over the class primes. There are $51$ class primes below $522$.
+
+\emph{Large $g$.} Let $F$ be a set of $k\ge1$ class primes. Legendre's sieve counts the $m\le Y$ with $m\equiv5\pmod6$
+and no prime factor in $F$. The count differs from $\frac{Y}{6}\prod_{p\in F}(1-\frac1p)$ by at most about
+$2^{k}$. The $i$-th smallest class prime is at least $3i+2$, which gives
+\[
+\prod_{p\in F}\left(1-\frac1p\right)\ \ge\ \prod_{i=1}^{k}\frac{3i+1}{3i+2}\ \ge\ \frac{4}{3k+4}.
+\]
+So the count is positive for $Y=Y_k:=3(3k+4)2^{k-1}+1$. A number $m\equiv5\pmod6$ always has a class prime
+factor, hence there is a class prime outside $F$ that is at most $Y_k$. Applied to the set of all $k$ class primes
+below $g$, this gives $g\le Y_k$.
+
+The bound $Y_k$ grows like $2^k$, but the product of the first $k$ class primes grows faster. The
+formal proof verifies $12\cdot83^3\cdot Y_{51}^6\le\prod_{p<522}p$ over class primes and then uses
+induction. When $k$ increases by $1$, the right side gains a factor of at least $3k+5$, and
+$Y_k^6$ gains at most
+\[
+\frac{64\,(3k+7)^6}{(3k+4)^6}\le 3k+5\qquad(k\ge51).
+\]
+
+\subsection{The fill lemma for \texorpdfstring{$Q$}{Q}}
+
+\begin{lemma}[Fill lemma, \src{EightCubesFill}{L273}]\label{lem:fill}
+For every $x\ge83$ there is a product $Q$ of distinct class primes with $x<Q\le\frac{23}{20}x$.
+\end{lemma}
+
+Say that $W$ \emph{covers} $[83,Y]$ if every integer $x$ in this interval has a divisor $Q$ of $W$ with
+$x<Q\le\frac{23}{20}x$. If $W$ is a product of distinct class primes, then so is each of its divisors. So it is
+enough to cover arbitrarily long intervals. The proof has three stages (Figure~\ref{fig:fill}).
+
+\emph{Stage 1: a chain.} Let $W_0=5\cdot11\cdots167$ be the product of the first $19$ class primes. The list
+\[
+89,\ 101,\ 115,\ 131,\ 149,\ 167,\ 187,\ 205,\ \dots,\ 11033,\ 12665,\ 14555
+\]
+has $42$ divisors of $W_0$. Each is at most $\frac{23}{20}$ times the one before it, starting from $83$.
+So $W_0$ covers $[83,\,14\,359]$.
+
+\emph{Stage 2: extension by a known prime.} Suppose $W$ covers $[83,Y]$ and $q$ is a class prime with
+$q\nmid W$ and $83q\le Y$. Then $qW$ covers $[83,qY]$. Indeed, for $x\le Y$ nothing changes. For $Y<x\le qY$
+we have $83\le\lfloor x/q\rfloor\le Y$. If $Q$ is the divisor for $\lfloor x/q\rfloor$, then
+$qQ$ is a divisor for $x$. This is applied to the next $13$ class primes, $173,\dots,293$. The first step is
+possible because $14\,359=83\cdot173$.
+
+\emph{Stage 3: extension without end.} Let $V$ be the product of the $15$ class primes from $89$ to $239$, and
+keep $V\mid W$. Consider
+\[
+M=6\cdot\frac{W}{V}+V .
+\]
+Since $V\equiv5\pmod6$, also $M\equiv5\pmod6$, so $M$ has a class prime factor $q$. As in
+Euclid's proof, $q\nmid W$: a class prime that divides $W$ divides exactly one of $V$ and $W/V$, and it does not
+divide $6$, so it cannot divide $M$. The point of splitting $W$ into two parts is that $M$ is much smaller than
+$W$. At the start, $W\approx5.9\cdot10^{63}$, but $M\approx7.6\cdot10^{32}$.
+This makes the condition $83M\le Y$ true at the start, where $Y\approx7.9\cdot10^{34}$. It is also preserved:
+replacing $W$ by $qW$ and $Y$ by $qY$ replaces $M$ by at most $qM$. So stage 2 applies to $q\le M$,
+and it can be repeated forever. Each step multiplies $Y$ by at least $5$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=0.55cm,
+  box/.style={draw,rounded corners=2pt,align=center,font=\small,inner sep=5pt,minimum height=1.45cm}]
+  \node[box,fill=teal!10] (a) {Stage 1\\ chain of 42 divisors\\ covers $[83,\,14\,359]$};
+  \node[box,fill=orange!12,right=of a] (b) {Stage 2\\ 13 known class primes\\ cover up to $7.9\cdot10^{34}$};
+  \node[box,fill=purple!10,right=of b] (c) {Stage 3\\ new prime $q\mid 6\,W/V+V$\\ $Y\mapsto qY$};
+  \draw[->] (a) -- (b);
+  \draw[->] (b) -- (c);
+  \draw[->] (c.south east) .. controls +(0.7,-0.9) and +(-0.7,-0.9) .. node[below,font=\scriptsize] {repeat} (c.south west);
+\end{tikzpicture}
+\caption{The three stages of the fill lemma.}\label{fig:fill}
+\end{figure}
+
+\subsection{End of the proof}
+
+For $n\ge B$, Lemma~\ref{lem:sieve} gives the second condition in \eqref{eq:window}, and the choice of $j$
+gives the first. Theorem~\ref{thm:core} then shows that $n$ is a sum of eight cubes. Together
+with Section~\ref{sec:small} this proves Theorem~\ref{thm:main}.
+
+\section{Comparison with Dickson's proof}\label{sec:comparison}
+
+Table~\ref{tab:compare} compares the two proofs.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+ & Dickson 1939 & Formal proof \\
+\midrule
+Large numbers start at & $14.0029682\cdot233^6\approx2.24\cdot10^{15}$ & $12\cdot83^3\cdot101^6\approx7.28\cdot10^{18}$ \\[0.3em]
+Source of this bound & a lemma with a proof ``essentially like'' Baer's & proved in the development \\[0.3em]
+Tables & least number of cubes up to $40\,000$; six cubes to $123\,000$; sums of at most four cubes to $560\,000$ & five cubes to $5\,290\,741$; six, seven and eight cubes to $40\,000$ \\[0.3em]
+Tables checked by & hand computation & the Lean kernel \\
+\bottomrule
+\end{tabular}
+\caption{Dickson's proof \cite{dickson39} and the formal proof.}\label{tab:compare}
+\end{table}
+
+The formal proof needs a larger starting point, about $3\,250$ times Dickson's. The larger five-cube table
+makes up for this. In exchange, every step is proved within the development and Mathlib.
+
+Products of primes as moduli are already in Dickson's work. In 1928 he used $5\cdot227$, $11\cdot101$,
+$11\cdot167$ and $23\cdot47$ where suitable primes were missing \cite[p.~17]{dickson28}. The
+formal proof makes this systematic: one small prime handles divisibility, and the remaining factor comes from a
+covering argument that works for every size.
+
+Dickson reports that his assistant, Evelyn Garbe, computed the table from $12\,000$ to
+$40\,000$ in four weeks \cite[p.~589]{dickson39}. In continuous integration, the
+build step that checks both tables of Section~\ref{sec:small} takes $7$ to $10$ seconds.
+
+\section{The formal development}\label{sec:formal}
+
+Table~\ref{tab:modules} lists the modules of the library \cite{lib} behind Theorem~\ref{thm:main}.
+
+\begin{table}[!ht]
+\centering\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Lines & Content \\
+\midrule
+\lean{CubeAscent} & 127 & sums of cubes, the ascent lemma \\
+\lean{CubeTables} & 196 & bitset tables up to $40\,000$ \\
+\lean{CubeRootMod} & 69 & cube roots modulo prime powers \\
+\lean{CubeIdentity} & 148 & identity \eqref{eq:six}, Lemma~\ref{lem:residue} \\
+\midrule
+\lean{EightCubesTable} & 45 & five-cube table \\
+\lean{EightCubesSieve} & 572 & Lemma~\ref{lem:sieve} \\
+\lean{EightCubesFill} & 284 & Lemma~\ref{lem:fill} \\
+\lean{EightCubesLarge} & 204 & Theorem~\ref{thm:core} \\
+\lean{EightCubes} & 74 & Theorem~\ref{thm:main} \\
+\midrule
+\lean{Unimodular}, \lean{GaussEureka}, \lean{SumThreeSquares} & 1\,647 & Legendre's three-square theorem \\
+\midrule
+Total & 3\,366 & \\
+\bottomrule
+\end{tabular}
+\caption{The modules on which Theorem~\ref{thm:main} depends, in addition to Mathlib. The first group is
+shared with the nine-cube theorem of the same library.}\label{tab:modules}
+\end{table}
+
+\paragraph{Trust.} The development uses Lean \lean{v4.36.0}. It contains no \lean{sorry}, no \lean{native\_decide} and no
+additional axioms. The command \lean{\#print axioms} reports \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}
+for Theorem~\ref{thm:main}, which are Lean's standard axioms. A reader has to trust the Lean kernel,
+including its built-in arithmetic for large natural numbers, and the statement shown in the introduction.
+
+\paragraph{Dependence on Dirichlet's theorem.} The sieve, the fill lemma and the five-cube table use no result on
+primes in arithmetic progressions. The complete theorem does. The library's proof of Legendre's three-square
+theorem uses Dirichlet's theorem from Mathlib, whose proof uses real and complex analysis, and
+Lemma~\ref{lem:residue} uses the three-square theorem.
+
+\paragraph{Cost.} In five runs on GitHub's standard Linux runners, the build of the five-cube table with the two
+modules it imports took $7$ to $10$ seconds. The rest of the library ($16$ or $17$ modules in total,
+depending on the commit) took $60$ to $103$ seconds. The
+five-cube table needs about $2.7$ gigabytes of memory, measured once. These times do not include
+Mathlib, which is downloaded in compiled form.
+
+\paragraph{Reproducing the result.} With Lean's version manager \lean{elan} installed:
+\begin{lstlisting}[language={}]
+git clone https://github.com/yongkahfai/lean-classical-number-theory
+cd lean-classical-number-theory
+git checkout v0.4.0
+lake exe cache get
+lake build
+lake env lean scripts/check_axioms.lean
+\end{lstlisting}
+
+\section{Related formal work}\label{sec:related}
+
+The following was found in a search on January 1, 2027. The list may be incomplete.
+
+\begin{itemize}\setlength\itemsep{0.25em}
+\item \textbf{Nine cubes.} Chen proved in Isabelle/HOL that nine cubes always suffice \cite{afp}. The
+Lean~4 library \lean{atlas-lean} contains the same theorem \cite{atlas}, merged in November 2026. Like this
+library, it uses shifted bitsets checked with \lean{decide +kernel} and a cube ascent. It is earlier than
+our tables.
+\item \textbf{Single exceptions.} Another contribution to \lean{atlas-lean} shows that $239$ needs nine cubes
+\cite{atlas239}.
+\item \textbf{Finite ranges.} A Lean~4 contribution to \lean{truth-mines} \cite{truthmines}, merged on December 11, 2026, shows that
+$23$ and $239$ are not sums of eight cubes, that $454$ is not a sum of seven, and that every number from $455$ to $8\,042$ is a sum of seven cubes and
+every number from $8\,043$ to $64\,336$ is a sum of six. It also has an ascent lemma. It is earlier than our
+tables and overlaps with them.
+\item \textbf{The theorem as an assumption.} A Lean~4 contribution to \lean{open-math-agents} \cite{oma} reduces a question on
+partitions into cubes to two hypotheses, one of which is Dickson's theorem for $n>239$. It does not prove that
+hypothesis.
+\end{itemize}
+
+\section{Limitations and possible next steps}
+
+\begin{itemize}\setlength\itemsep{0.25em}
+\item The stronger seven-cube theorem of Siksek is not formalized.
+\item The constants are not optimized. We do not know how far $B$ or the table could be reduced with the same
+method.
+\item The argument has not had an independent expert review. The Lean kernel checks the proofs, but it does not judge
+novelty or exposition.
+\item A proof of the three-square theorem without Dirichlet's theorem would remove the dependence
+described in Section~\ref{sec:formal}.
+\end{itemize}
+
+\section{Use of AI tools}\label{sec:ai}
+
+The author set the goal, the milestones and the sources for the eight-cube proof. Claude Code (Anthropic) wrote the five
+eight-cube modules from this plan and from Dickson's papers. It also wrote the four shared cube modules, from the
+author's plan and Dickson's 1928 paper. Gemini and Google Antigravity assisted with earlier parts
+of the library, including the three-square theorem. Claude Code drafted the text of this whitepaper, and it computed the
+worked example and the sizes quoted here. The AI tools are not authors. The author is responsible for the content.
+
+\begin{thebibliography}{99}\small\raggedright
+\setlength\itemsep{0pt}\setlength\parsep{1pt}
+
+\bibitem{baer} W.~S. Baer, \emph{Beiträge zum Waringschen Problem}, Dissertation, Göttingen, 1913. Cited after
+\cite{dickson39}; not consulted.
+
+\bibitem{dickson28} L.~E. Dickson, Simpler proofs of Waring's theorem on cubes, with various generalizations,
+\emph{Trans. Amer. Math. Soc.} \textbf{30} (1928), 1--18.
+
+\bibitem{dickson39} L.~E. Dickson, All integers except 23 and 239 are sums of eight cubes,
+\emph{Bull. Amer. Math. Soc.} \textbf{45} (1939), 588--591.
+\href{https://doi.org/10.1090/S0002-9904-1939-07041-9}{doi:10.1090/S0002-9904-1939-07041-9}.
+
+\bibitem{kempner} A.~J. Kempner, Über das Waringsche Problem und einige Verallgemeinerungen, Dissertation, Göttingen, 1912. Extract in \emph{Math. Ann.}
+\textbf{72} (1912), 387--399. Cited after \cite{dickson28}; not consulted.
+
+\bibitem{landau} E. Landau, \emph{Math. Ann.} \textbf{66} (1909), 102--105. Cited after \cite{dickson28}; not consulted.
+
+\bibitem{siksek} S. Siksek, Every integer greater than 454 is the sum of at most seven positive cubes,
+\emph{Algebra Number Theory} \textbf{10} (2016), no.~10, 2093--2119.
+\href{https://arxiv.org/abs/1505.00647}{arXiv:1505.00647}.
+
+\bibitem{wieferich} A. Wieferich, \emph{Math. Ann.} \textbf{66} (1909). Cited after \cite{dickson28}; not consulted.
+
+\bibitem{afp} J. Chen, Wieferich--Kempner Theorem, \emph{Archive of Formal Proofs}, 2024.
+\url{https://www.isa-afp.org/entries/Wieferich_Kempner.html}.
+
+\bibitem{atlas} \lean{facebookresearch/atlas-lean}, pull request 10002, November 2026.
+\url{https://github.com/facebookresearch/atlas-lean/pull/10002}.
+
+\bibitem{atlas239} \lean{facebookresearch/atlas-lean}, pull request 32032, December 2026.
+\url{https://github.com/facebookresearch/atlas-lean/pull/32032}.
+
+\bibitem{truthmines} \lean{tomato414941/truth-mines}, pull request 39, December 2026. Read at merge commit
+\lean{a7e3292}. \url{https://github.com/tomato414941/truth-mines/pull/39}.
+
+\bibitem{oma} \lean{lefttosolve2/open-math-agents}, pull request 113220, December 2026.
+\url{https://github.com/lefttosolve2/open-math-agents/pull/113220}.
+
+\bibitem{lib} Jeff Yong Kah Fai, \emph{ClassicalNumberTheory}, release \lean{v0.4.0}, 2026.
+\url{https://github.com/yongkahfai/lean-classical-number-theory}.
+\href{https://doi.org/10.5281/zenodo.25839184}{doi:10.5281/zenodo.25839184}.
+
+\end{thebibliography}
+
+\end{document}
