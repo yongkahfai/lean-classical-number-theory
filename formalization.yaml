@@ -83,7 +83,7 @@ related_formalizations:
     note: "Registered Lean 4 proof of the three-square theorem by Juan Pablo Traverso Gianini, using Minkowski's theorem. This library's own proof of that theorem is therefore not among the compared declarations."
   - id: "https://github.com/lefttosolve2/open-math-agents"
     relationship: "independent"
-    note: "Contains a Lean 4 proof of the three-square theorem."
+    note: "Pull request 211303 contains a Lean 4 proof of the harder, sufficiency direction of the three-square theorem."
   - id: "https://github.com/facebookresearch/atlas-lean/pull/35989"
     relationship: "independent"
     note: "Lean 4 pull request on the smallest natural numbers not represented by four diagonal ternary forms, a different question from the congruence classes proved here."
@@ -115,10 +115,12 @@ automation:
         - "Claude"
       tool_setup: "Lean v4.36.0 and Mathlib v4.36.0"
   notes: >-
-    The Lean proofs, their extraction into this library and later refactoring were developed
-    with Gemini and Google Antigravity under human direction. Claude Code assisted with a later
-    review, with documentation and CI changes, and with preparing these registry files. It did
-    not write the proofs.
+    The Lean proofs of the seven compared theorems, their extraction into this library and later
+    refactoring were developed with Gemini and Google Antigravity under human direction. Claude
+    Code assisted with a later review, with documentation and CI changes, and with preparing these
+    registry files. It did not write the proofs of the seven compared theorems. It did write the
+    library's sums-of-cubes modules (v0.3.0 and v0.4.0), which are not among the compared
+    declarations.
 
 fidelity:
   divergences: >-
