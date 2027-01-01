@@ -33,6 +33,10 @@ OpenAI Codex wrote and tested the seven-cube modules on this research branch.
 
 ---
 
+## Seven-cube research branch
+
+The finite theorem and the large-number criteria have different scopes. The exact classification ends at 11,686,266,487,504. For larger odd targets, `isSumCubes_seven_of_cover` implements [Siksek, Proposition 2.2](https://msp.org/ant/2016/10-10/ant-v10-n10-p03-p.pdf) using integer inequalities. A certificate must pass `SiksekCert.check L U M 0 (M-1)` for an admissible common modulus. Each window needs a single period, each rational neighborhood needs strict bounds, and each split covers two adjacent intervals. The small test cases in `scripts/check_seven.lean` exercise the verifier. Full-scale coverage certificates, the even case beyond the cutoff and the infinite tail remain open tasks in this library.
+
 ## Related Formalizations & Prior Work
 
 These classical theorems have significant prior and concurrent formalizations in interactive theorem provers:
@@ -155,7 +159,8 @@ ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
 ClassicalNumberTheory.SevenCubesIdentity (79 lines)
 ClassicalNumberTheory.SevenCubesRoot (83 lines)
 ClassicalNumberTheory.SevenCubesCriterion (86 lines)
-                       ClassicalNumberTheory.lean (69 lines)
+ClassicalNumberTheory.SevenCubesCertificates (88 lines)
+                       ClassicalNumberTheory.lean (71 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -181,14 +186,15 @@ ClassicalNumberTheory.SevenCubesCriterion (86 lines)
 | `ClassicalNumberTheory/SevenCubesIdentity.lean` | `79` | `3,235` | Watson's identity and Siksek's single-modulus criterion |
 | `ClassicalNumberTheory/SevenCubesRoot.lean` | `83` | `3,646` | Unique scaled cube roots for squarefree moduli and their restrictions |
 | `ClassicalNumberTheory/SevenCubesCriterion.lean` | `86` | `3,677` | Integer form of the multi-modulus criterion in Siksek (2016), Proposition 2.2 |
-| `ClassicalNumberTheory.lean` | `69` | `4,225` | Umbrella `public import` re-exporting all 21 submodules |
-| **Total** | **`6,716`** | **`328,042`** | **22 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesCertificates.lean` | `88` | `3,745` | Sound interval certificates and the one-tenth window of Siksek Lemma 2.3 |
+| `ClassicalNumberTheory.lean` | `71` | `4,408` | Umbrella `public import` re-exporting all 22 submodules |
+| **Total** | **`6,806`** | **`331,970`** | **23 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`58` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`61` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -250,6 +256,9 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `siksek_root_of_dvd` | `SevenCubesRoot` | The common root reduces to a root for every divisor | `[propext]` |
 | `siksek_cube_near_rational` | `SevenCubesCriterion` | The rational-neighborhood alternative forces a cube | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_of_cover` | `SevenCubesCriterion` | Coverage of all root residues implies seven cubes for odd targets in the interval | `[propext, Classical.choice, Quot.sound]` |
+| `SiksekCert.check_sound` | `SevenCubesCertificates` | Every accepted interval covers each residue between its endpoints | `[propext, Quot.sound]` |
+| `SiksekCert.cover` | `SevenCubesCertificates` | Checking the entire period yields the coverage hypothesis | `[propext, Quot.sound]` |
+| `siksek_tenth_window` | `SevenCubesCertificates` | Exact integer bounds for roots up to m/10 | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -278,7 +287,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `58` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `61` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

@@ -60,3 +60,6 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.siksek_root_of_dvd
 #print axioms ClassicalNumberTheory.siksek_cube_near_rational
 #print axioms ClassicalNumberTheory.isSumCubes_seven_of_cover
+#print axioms ClassicalNumberTheory.SiksekCert.check_sound
+#print axioms ClassicalNumberTheory.SiksekCert.cover
+#print axioms ClassicalNumberTheory.siksek_tenth_window

@@ -105,13 +105,16 @@ jobs:
           set -euo pipefail
           lake build
 
+      - name: Check seven-cube boundaries and certificate rejection
+        run: lake env lean -DwarningAsError=true scripts/check_seven.lean
+
       - name: "Run #print axioms audit"
         run: |
           set -euo pipefail
           lake env lean scripts/check_axioms.lean | tee axioms.log
           python3 - <<'PY'
           import re, sys
-          EXPECTED = 58
+          EXPECTED = 61
           ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
           log = open("axioms.log", encoding="utf-8").read()
           found = {name: set(re.findall(r"[^\s,]+", axioms))
