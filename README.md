@@ -11,13 +11,14 @@ Standalone, deduplicated Lean 4 (`v4.36.0`) formalizations of classical additive
 - **Legendre's Three-Square Theorem** — complete characterization of sums of three squares in `ℤ` and `ℕ` (`legendre_sum_three_squares_int_iff`, `legendre_sum_three_squares_iff`).
 - **Fermat–Cauchy Polygonal Number Theorem** — every natural number is a sum of `k` `k`-gonal numbers for all `k ≥ 3` (`cauchy_polygonal_number_theorem`, plus strong 4-summand form `cauchy_polygonal_strong` for `k ≥ 5`).
 - **Congruence-Class Representation Theorem for `2X² + 5Y² + 10Z²`** — representation of `M ≡ 7 (mod 40)` (`M % 8 = 7` and `M % 5 = 2`) over `ℤ` (`dickson_2_5_10_of_mod_40`), not a complete characterization of all integers represented by the form.
-- **Congruence-Class Representation Theorems for `X² + 2Y² + 3Z²`** — representation of `M ≡ 11 (mod 24)` over `ℤ` (`regular_1_2_3_of_mod_24`) and non-radical representation of all odd multiples of `3` (`M = 3 * m0`, `m0 % 2 = 1`, with `(U, W) ≢ (0, 0) mod 3`, `regular_1_2_3_of_three_mul_odd`), not a complete characterization of all integers represented by the form.
+- **Congruence-Class Representation Theorems for `X² + 2Y² + 3Z²`** — representation of `M ≡ 11 (mod 24)` over `ℤ` (`regular_1_2_3_of_mod_24`) and non-radical representation of all odd multiples of `3` (`M = 3 * m0`, `m0 % 2 = 1`, with `(U, W) ≢ (0, 0) mod 3`, `regular_1_2_3_of_three_mul_odd`). On their own these two do not characterize the represented integers; the next item does.
+- **Characterizations of `X² + Y² + 2Z²` and `X² + 2Y² + 3Z²` (on `main`, added after `v0.4.0`)** — a natural number `n` is represented over `ℤ` by `X² + Y² + 2Z²` iff `n ≠ 4^a(16b + 14)` (`regular_1_1_2_iff`), and by `X² + 2Y² + 3Z²` iff `n ≠ 4^a(16b + 10)` (`regular_1_2_3_iff`). Both are deduced from Legendre's three-square theorem; the second follows Kenta Kitamura's earlier Lean 4 reduction through `6n`. Earlier Lean 4 proofs of both results exist (see [Ternary forms](#ternary-forms-earlier-lean-4-proofs)).
 - **Wieferich–Kempner Nine-Cube Theorem (`v0.3.0`)** — every natural number is a sum of nine cubes of natural numbers (`wieferich_kempner_nine_cubes`), `23` and `239` are not sums of eight cubes (`not_sum_eight_cubes_23`, `not_sum_eight_cubes_239`), and hence `g(3) = 9` (`waring_g_three`). The large-number argument follows Dickson (1928, §3) with the fixed prime `5` and needs no result on primes in short intervals; the range up to `9 · 5¹²` is covered by kernel-checked tables up to `40000` and three greedy ascent steps.
 - **Dickson's Eight-Cube Theorem (`v0.4.0`)** — every natural number except `23` and `239` is a sum of eight cubes of natural numbers (`dickson_eight_cubes`, `dickson_eight_cubes_iff`). For `n ≥ 12 · 83³ · 101⁶` the proof uses an elementary products route: the modulus in Dickson's identity is `g^j · Q`, where `g` is the least prime `≡ 5 (mod 6)` not dividing `n` (bounded by a Legendre sieve) and `Q` is a product of distinct primes `≡ 5 (mod 6)` in a window `(x, 23x/20]` (a fill lemma proved with Euclid's argument), so this step needs no result on primes in short intervals or arithmetic progressions. The range below is covered by a kernel-checked table of sums of five cubes on `[1290741, 5290741]`, the tables up to `40000`, and greedy ascent steps.
 
 Every library module compiles under `-DwarningAsError=true` with default `maxHeartbeats` (`200000`), uses the Lean 4 module system (`module` + `public import` + `@[expose] public section`), and avoids `sorry`, `admit`, `native_decide`, `decide +native`, `set_option`, `termination_by`, and custom `axiom`.
 
-> **AI-Assistance Disclosure:** The Lean 4 formalizations, extraction, and refactoring in this repository were developed with assistance from AI coding agents (Gemini and Google Antigravity) alongside human design, review, and coordination. Claude Code assisted with a later review, with documentation and CI edits, and with the Palomar registry files. The `v0.3.0` cube modules (`CubeAscent`, `CubeTables`, `CubeRootMod`, `CubeIdentity`, `NineCubes`) were written by Claude Code (Anthropic) from the author's plan and Dickson's 1928 paper, and reviewed by the author. The `v0.4.0` eight-cube modules (`EightCubesTable`, `EightCubesSieve`, `EightCubesFill`, `EightCubesLarge`, `EightCubes`) were written by Claude Code (Anthropic) from the author's milestone plan and Dickson's papers. Every theorem statement and proof term is mechanically checked by the Lean `v4.36.0` kernel with `-DwarningAsError=true`, zero `sorry`, zero `native_decide`, and standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.
+> **AI-Assistance Disclosure:** The Lean 4 formalizations, extraction, and refactoring in this repository were developed with assistance from AI coding agents (Gemini and Google Antigravity) alongside human design, review, and coordination. Claude Code assisted with a later review, with documentation and CI edits, and with the Palomar registry files. The `v0.3.0` cube modules (`CubeAscent`, `CubeTables`, `CubeRootMod`, `CubeIdentity`, `NineCubes`) were written by Claude Code (Anthropic) from the author's plan and Dickson's 1928 paper, and reviewed by the author. The `v0.4.0` eight-cube modules (`EightCubesTable`, `EightCubesSieve`, `EightCubesFill`, `EightCubesLarge`, `EightCubes`) were written by Claude Code (Anthropic) from the author's milestone plan and Dickson's papers. The `RegularTernary` module was written by Claude Code (Anthropic) from the author's milestone plan, following Kenta Kitamura's published reduction. Every theorem statement and proof term is mechanically checked by the Lean `v4.36.0` kernel with `-DwarningAsError=true`, zero `sorry`, zero `native_decide`, and standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.
 
 **Author:** Jeff Yong Kah Fai (`yongkahfai`, ORCID: [`0009-0004-6461-3938`](https://orcid.org/0009-0004-6461-3938))  
 **Source Repository:** <https://github.com/yongkahfai/lean-classical-number-theory>  
@@ -33,7 +34,7 @@ These classical theorems have significant prior and concurrent formalizations in
 
 - **Isabelle/HOL AFP `Three_Squares`** — <https://www.isa-afp.org/entries/Three_Squares.html> (established Archive of Formal Proofs entry formalizing Legendre's three-square theorem in Isabelle/HOL).
 - **Isabelle/HOL AFP `Polygonal_Number_Theorem`** — <https://www.isa-afp.org/entries/Polygonal_Number_Theorem.html> (Archive of Formal Proofs entry formalizing the polygonal number theorem in Isabelle/HOL, covering the same result as `cauchy_polygonal_number_theorem`).
-- **Lean 4 `arclabs561/geometry-of-numbers`** — <https://github.com/arclabs561/geometry-of-numbers> (formalizes three-square and polygonal-number results using Minkowski's geometry of numbers and `native_decide` for Cauchy tables; by contrast, `ClassicalNumberTheory` focuses on a compact, reusable, Minkowski-free, `native_decide`-free design with pure-integer reduction over `ℤ`).
+- **Lean 4 `arclabs561/geometry-of-numbers`** — <https://github.com/arclabs561/geometry-of-numbers> (formalizes three-square and polygonal-number results using Minkowski's geometry of numbers and `native_decide` for Cauchy tables; by contrast, the 3D Hermite and genus-reduction lemmas of `ClassicalNumberTheory` use integer arithmetic instead of Minkowski's theorem, and its tables avoid `native_decide`; its representation theorems do use Mathlib's Dirichlet theorem).
 - **Lean 4 `jtraverso/three-squares-gauss-legendre`** — <https://github.com/jtraverso/three-squares-gauss-legendre> (three-square theorem using Minkowski's theorem, registered as [PALOMAR-2026-11-07-000011](https://palomar-registry.org/entry?id=PALOMAR-2026-11-07-000011&version=1)).
 - **Meta `facebookresearch/atlas-lean` PR `#35989`** — <https://github.com/facebookresearch/atlas-lean/pull/35989> (merged December 2026; Lean 4 proof of the smallest positive integer not represented by each of four diagonal ternary forms, including `X² + 2Y² + 3Z²`; a different question from the congruence classes proved here).
 - **`lefttosolve2/open-math-agents` PR `#211303`** — <https://github.com/lefttosolve2/open-math-agents/pull/211303> (merged December 2026; Lean 4 proof of the harder, sufficiency direction of Legendre's three-square theorem: every natural number not of the form `4^a(8b + 7)` is a sum of three squares).
@@ -45,9 +46,21 @@ These classical theorems have significant prior and concurrent formalizations in
 
 The cube entries above concern nine cubes or single exceptions; `dickson_eight_cubes` (every `n ∉ {23, 239}` is a sum of eight cubes) is not covered by any of them. This list may be incomplete, and no claim of priority is made.
 
+### Ternary forms: earlier Lean 4 proofs
+
+Full Lean 4 results for every ternary form treated in this library exist elsewhere, and they predate `RegularTernary`:
+
+- **`KitaKen1/lean-eval-conway-schneeberger-fifteen`** (Kenta Kitamura) — <https://github.com/KitaKen1/lean-eval-conway-schneeberger-fifteen> (August 2026; Lean 4 proof of the Conway–Schneeberger fifteen theorem). It contains the full characterization of `X² + 2Y² + 3Z²` (`represents_123_iff`) and the sufficiency direction for `X² + Y² + 2Z²` (`represents_112`), along with other ternary forms. `RegularTernary` follows its reduction of `X² + 2Y² + 3Z²` to three squares through `6n`.
+- **S. D. Kominers, *A Fibonacci Analogue of the Fifteen Theorem*** — [Hexagon 2611.00357](https://hexagonmath.org/2611.00357v1), with Lean 4 code at <https://github.com/scduko/Fibonacci-Universality-Criterion> (November 2026). It contains full characterizations of `X² + Y² + 3Z²`, `X² + 2Y² + 3Z²` (`regular123_criterion`), and `X² + 2Y² + 5Z²`.
+- **Meta `facebookresearch/atlas-lean` PR `#32145`** — <https://github.com/facebookresearch/atlas-lean/pull/32145> (merged December 2026). It contains full characterizations of `X² + Y² + 2Z²` (`dickson_one_one_two`) and `X² + 2Y² + 2Z²` (`dickson_one_two_two`).
+- **`lefttosolve2/open-math-agents` PR `#342411`** — <https://github.com/lefttosolve2/open-math-agents/pull/342411> (merged 23 December 2026). It proves regularity (`n` is represented whenever it is represented modulo every positive integer) for 95 diagonal ternary forms listed by Jones and Pall, including `X² + Y² + 2Z²`, `X² + 2Y² + 3Z²`, and `2X² + 5Y² + 10Z²`; its final statement uses 90 of them.
+- **`lefttosolve2/open-math-agents` PR `#334339`** — <https://github.com/lefttosolve2/open-math-agents/pull/334339> (merged 30 December 2026). It proves regularity of the same 95 forms by the same method, for a different final statement.
+
+The last two entries state regularity rather than explicit congruence conditions; no explicit condition for `2X² + 5Y² + 10Z²` was found in the sources checked. All five entries were read at source but not rebuilt here. What this library proved up to `v0.4.0` is narrower: genus-reduction lemmas at determinants `6` and `100`, representation of `M ≡ 7 (mod 40)` by `2X² + 5Y² + 10Z²`, and representation by `X² + 2Y² + 3Z²` of `M ≡ 11 (mod 24)` and of odd multiples of `3`, the latter with `X` and `Y` not both divisible by `3`. `RegularTernary` completes the last form and `X² + Y² + 2Z²` within this library; for `2X² + 5Y² + 10Z²` only the one class is proved here.
+
 **Mathematical background for eight cubes.** Baer (1913) proved that every integer from about `2.26 · 10¹⁵` on is a sum of eight cubes, and Dickson (1939) completed the theorem by extending a table to `123000` and reaching Baer's bound with the greedy algorithm. The products route used here takes the place of Baer's large-number argument, with a larger bound (about `7.28 · 10¹⁸`) and a larger table. A stronger theorem is known: Siksek (2016) proved that every integer greater than `454` is a sum of seven cubes. That result is not formalized here.
 
-`ClassicalNumberTheory` is offered as a self-contained, deduplicated, zero-`native_decide` Lean 4 library package whose unimodular reduction and positive-definiteness layer avoids Minkowski's convex body theorem and `FreeModule.PID`.
+`ClassicalNumberTheory` is offered as a self-contained, deduplicated, zero-`native_decide` Lean 4 library package. Its 3D Hermite and genus-reduction lemmas do not use real analysis, Minkowski's convex body theorem, or `FreeModule.PID`. Its representation theorems, including the three-square theorem, use Mathlib's Dirichlet theorem and so depend on real and complex analysis.
 
 ---
 
@@ -94,9 +107,14 @@ $$27 m_1^3 \le 64 \det H$$
 
 directly via 2D Gauss reduction on the scaled Schur complement (`hermite_three_bound`). For any positive-definite symmetric `3 × 3` integer matrix `G` with `det G = 1`, this immediately yields `m₁ = 1`, after which a single elementary shear matrix over `ℤ` clears row and column `0` and 2D Gauss reduction orthonormalizes the lower-right `2 × 2` block (`unimodular_three_exists_orthonormal`).
 
-All Ankeny (1957) Gram matrices (`N ≡ 3 mod 8`, `2M` with `M` odd, `N ≡ 1, 5 mod 8`, `2X² + 5Y² + 10Z²` on `M ≡ 7 mod 40`, and `X² + 2Y² + 3Z²` on `M ≡ 11 mod 24` and `3 * odd`) verify positive-definiteness via exact integer sum-of-squares identities, so the reduction arguments written in this package are pure-integer and avoid Minkowski's theorem.
+All Ankeny (1957) Gram matrices (`N ≡ 3 mod 8`, `2M` with `M` odd, `N ≡ 1, 5 mod 8`, `2X² + 5Y² + 10Z²` on `M ≡ 7 mod 40`, and `X² + 2Y² + 3Z²` on `M ≡ 11 mod 24` and `3 * odd`) verify positive-definiteness via exact integer sum-of-squares identities, so the reduction steps written in this package use integer arithmetic instead of Minkowski's theorem.
 
-**Analytic dependencies.** The package is not free of analysis as a whole. The Ankeny prime-existence lemmas use Mathlib's Dirichlet theorem on primes in arithmetic progressions (`Mathlib.NumberTheory.LSeries.PrimesInAP`), whose Mathlib proof uses complex analysis, so importing this package also loads `Mathlib.Analysis` and `Mathlib.MeasureTheory` modules. Some other Mathlib results and instances used here also depend on `ℝ` and `ℂ` internally. The narrower claim is that no code in this package refers directly to `ℝ`, `Real.sqrt`, `MeasureTheory`, `Mathlib.Analysis`, or `FreeModule.PID`, and CI enforces this.
+**Analytic dependencies.** The package as a whole is not free of real analysis. Two layers must be kept apart:
+
+- *Reduction lemmas.* `hermite_three_bound`, `unimodular_three_exists_orthonormal`, `genus_1_2_3_represents_diag`, and `genus_2_5_10_represents_diag` do not use real analysis or Minkowski's theorem. Tracing every constant their proofs use finds no `Real`, `Complex`, `LSeries`, or Dirichlet theorem. This is a statement about these proofs, not about the modules that contain them: `Dickson2510` and `RegularForm123` also import Dirichlet's theorem.
+- *Representation theorems.* The theorems on three squares, three triangular numbers, polygonal numbers, and ternary forms (`2X² + 5Y² + 10Z²`, `X² + 2Y² + 3Z²`, `X² + Y² + 2Z²`) use Mathlib's Dirichlet theorem on primes in arithmetic progressions (`Mathlib.NumberTheory.LSeries.PrimesInAP`), which transitively imports `LSeries`, `Real`, and `Complex`. Importing this package therefore also loads `Mathlib.Analysis` and `Mathlib.MeasureTheory` modules.
+
+CI enforces a narrower, textual rule: no code in this package refers directly to `ℝ`, `Real.sqrt`, `MeasureTheory`, `Mathlib.Analysis`, or `FreeModule.PID`.
 
 **Cube modules (`v0.3.0`).** `CubeAscent`, `CubeTables`, and `CubeRootMod` do not import `SumThreeSquares` and so do not depend on the Dirichlet theorem (they still load some `Mathlib.Analysis` modules through general Mathlib imports such as `Mathlib.Tactic`). `CubeIdentity` and `NineCubes` use `legendre_sum_three_squares_iff` from `SumThreeSquares`, so `wieferich_kempner_nine_cubes` and `waring_g_three` depend transitively on `Mathlib.NumberTheory.LSeries.PrimesInAP`. The new arguments themselves (Dickson's residue lemma modulo `96`, cube roots modulo `5 ^ n`, the integer cube bracket, and the greedy ascent) are elementary. The finite tables are evaluated by the Lean kernel with `decide +kernel` (no `native_decide`), using reversed bitsets so that adding a cube is a right shift.
 
@@ -110,7 +128,8 @@ All Ankeny (1957) Gram matrices (`N ≡ 3 mod 8`, `2M` with `M` odd, `N ≡ 1, 5
 ClassicalNumberTheory.Unimodular        (574 lines)
  ├── ClassicalNumberTheory.GaussEureka       (517 lines)
  │    └── ClassicalNumberTheory.SumThreeSquares (556 lines)
- │         └── ClassicalNumberTheory.CauchyPolygonal (715 lines)
+ │         ├── ClassicalNumberTheory.CauchyPolygonal (715 lines)
+ │         └── ClassicalNumberTheory.RegularTernary  (186 lines)
  ├── ClassicalNumberTheory.Dickson2510       (743 lines)
  └── ClassicalNumberTheory.RegularForm123  (1,145 lines)
 
@@ -125,17 +144,18 @@ ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
       └── ClassicalNumberTheory.EightCubesLarge (204 lines, + CubeIdentity + CubeRootMod)
            └── ClassicalNumberTheory.EightCubes (74 lines, + EightCubesTable)
             └────────────────────┬────────────────────┘
-                       ClassicalNumberTheory.lean (57 lines)
+                       ClassicalNumberTheory.lean (61 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
 | :--- | :---: | :---: | :--- |
-| `ClassicalNumberTheory/Unimodular.lean` | `574` | `28,222` | 2D Gauss reduction, Bézout `SL(3, ℤ)` extension, elementary 3D Hermite bound (`27 * m₁³ ≤ 64 * det H`), real-free `det = 1 ⟹ G ≅ I₃` |
+| `ClassicalNumberTheory/Unimodular.lean` | `574` | `28,222` | 2D Gauss reduction, Bézout `SL(3, ℤ)` extension, elementary 3D Hermite bound (`27 * m₁³ ≤ 64 * det H`), `det = 1 ⟹ G ≅ I₃` by integer arithmetic |
 | `ClassicalNumberTheory/GaussEureka.lean` | `517` | `26,839` | Ankeny (1957) auxiliary prime construction for `N ≡ 3 (mod 8)` and `gauss_eureka` |
 | `ClassicalNumberTheory/SumThreeSquares.lean` | `556` | `27,885` | `2M` (`M` odd), `N ≡ 1, 5 (mod 8)`, `4^a(8b + 7)` necessity and descent, full Legendre iff |
 | `ClassicalNumberTheory/CauchyPolygonal.lean` | `715` | `37,327` | Standalone `tri` and 0-indexed `polygonalNumber`, Nathanson (1987) lemma, 291-node kernel-checked overlap chain, `∀ k ≥ 3, ∀ n : ℕ` |
 | `ClassicalNumberTheory/Dickson2510.lean` | `743` | `38,625` | `det = 100` genus reduction and congruence-class representation for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)` |
 | `ClassicalNumberTheory/RegularForm123.lean` | `1,145` | `58,366` | `det = 6` genus reduction and congruence-class representation for `X² + 2Y² + 3Z²` on `M ≡ 11 (mod 24)` and `3 * odd` (non-radical) |
+| `ClassicalNumberTheory/RegularTernary.lean` | `186` | `8,650` | `X² + Y² + 2Z²` and `X² + 2Y² + 3Z²` characterized through three squares at `2n` and `6n` (after Kitamura) |
 | `ClassicalNumberTheory/CubeAscent.lean` | `127` | `5,927` | `IsSumCubes`, eight- and nine-cube unfolding, greedy cube ascent (Dickson 1928, Lemma 3, integer form), integer cube bracket |
 | `ClassicalNumberTheory/CubeTables.lean` | `196` | `7,891` | Reversed-bitset kernel tables up to `40000` (`decide +kernel`), soundness and completeness of the tables, `23` and `239` not sums of eight cubes |
 | `ClassicalNumberTheory/CubeRootMod.lean` | `69` | `3,217` | Cube roots modulo `M` when `3 ∤ φ M`, and modulo `p ^ k` for primes `p ≡ 2 (mod 3)` |
@@ -146,14 +166,14 @@ ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
 | `ClassicalNumberTheory/EightCubesFill.lean` | `284` | `12,052` | Products of distinct primes `≡ 5 (mod 6)`, 42-step divisor chain, doubling, Euclid's argument, fill lemma for `x ≥ 83` |
 | `ClassicalNumberTheory/EightCubesLarge.lean` | `204` | `9,877` | Cube roots modulo `g^j · Q` (Chinese remainder theorem), window inequality, eight cubes for `n ≥ 12 · 83³ · 101⁶` |
 | `ClassicalNumberTheory/EightCubes.lean` | `74` | `3,100` | Ascents `5 → 8` and `6 → 8` from the tables, `dickson_eight_cubes`, `dickson_eight_cubes_iff` |
-| `ClassicalNumberTheory.lean` | `57` | `3,292` | Umbrella `public import` re-exporting all 16 submodules |
-| **Total** | **`6,204`** | **`305,258`** | **17 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory.lean` | `61` | `3,574` | Umbrella `public import` re-exporting all 17 submodules |
+| **Total** | **`6,394`** | **`314,190`** | **18 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`44` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`46` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -176,6 +196,8 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `genus_1_2_3_represents_diag` | `RegularForm123` | Pos-def `det = 6` form (odd value + non-radical mod-3 isotropic vector) ≅ `diag(1, 2, 3)` | `[propext, Classical.choice, Quot.sound]` |
 | `regular_1_2_3_of_mod_24` | `RegularForm123` | `M % 24 = 11 → ∃ X Y Z : ℤ, X² + 2Y² + 3Z² = M` | `[propext, Classical.choice, Quot.sound]` |
 | `regular_1_2_3_of_three_mul_odd` | `RegularForm123` | `m0 % 2 = 1 → ∃ U W V : ℤ, U² + 2W² + 3V² = 3*m0 ∧ ¬(3 ∣ U ∧ 3 ∣ W)` | `[propext, Classical.choice, Quot.sound]` |
+| `regular_1_1_2_iff` | `RegularTernary` | `(∃ X Y Z : ℤ, X² + Y² + 2Z² = n) ↔ ¬∃ a b, n = 4^a(16b + 14)` | `[propext, Classical.choice, Quot.sound]` |
+| `regular_1_2_3_iff` | `RegularTernary` | `(∃ X Y Z : ℤ, X² + 2Y² + 3Z² = n) ↔ ¬∃ a b, n = 4^a(16b + 10)` | `[propext, Classical.choice, Quot.sound]` |
 | `IsSumCubes.ascent` | `CubeAscent` | `[lo, hi]` sums of `k` cubes and gaps `3i² + 3i + 1 ≤ hi + 1 - lo` (`i < c`) ⟹ `[lo, c³ + hi]` sums of `k + 1` cubes | `[propext, Quot.sound]` |
 | `isSumCubes_six_8043_40000` | `CubeTables` | `8043 ≤ n ≤ 40000 → n` is a sum of 6 cubes | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_455_8042` | `CubeTables` | `455 ≤ n ≤ 8042 → n` is a sum of 7 cubes | `[propext, Classical.choice, Quot.sound]` |
@@ -229,7 +251,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `44` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `46` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 
@@ -238,6 +260,7 @@ See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the ful
 - N. C. Ankeny, *Sums of Three Squares*, Proc. Amer. Math. Soc. **8** (1957), 316–319.
 - M. B. Nathanson, *A Short Proof of Cauchy's Polygonal Number Theorem*, Proc. Amer. Math. Soc. **99** (1987), 22–24.
 - L. E. Dickson, *Modern Elementary Theory of Numbers*, Univ. of Chicago Press (1939).
+- B. W. Jones and G. Pall, *Regular and Semi-Regular Positive Ternary Quadratic Forms*, Acta Math. **70** (1940), 165–191.
 - L. E. Dickson, *All Integers except 23 and 239 Are Sums of Eight Cubes*, Bull. Amer. Math. Soc. **45** (1939), 588–591.
 - L. E. Dickson, *Simpler Proofs of Waring's Theorem on Cubes, with Various Generalizations*, Trans. Amer. Math. Soc. **30** (1928), 1–18.
 - A. Wieferich, *Beweis des Satzes, daß sich eine jede ganze Zahl als Summe von höchstens neun positiven Kuben darstellen läßt*, Math. Ann. **66** (1909), 95–101.

@@ -6,6 +6,7 @@ public import ClassicalNumberTheory.SumThreeSquares
 public import ClassicalNumberTheory.CauchyPolygonal
 public import ClassicalNumberTheory.Dickson2510
 public import ClassicalNumberTheory.RegularForm123
+public import ClassicalNumberTheory.RegularTernary
 public import ClassicalNumberTheory.CubeAscent
 public import ClassicalNumberTheory.CubeTables
 public import ClassicalNumberTheory.CubeRootMod
@@ -21,12 +22,13 @@ public import ClassicalNumberTheory.EightCubes
 # ClassicalNumberTheory
 
 Standalone, deduplicated Lean 4 formalizations of classical additive number-theory
-theorems using a pure-integer 3D Hermite bound (`27 * m₁³ ≤ 64 * det G`) instead of
-Minkowski's convex body theorem or PID module splitting. The proofs still use
-Mathlib's Dirichlet theorem on primes in arithmetic progressions, which is analytic:
+theorems. The 3D Hermite bound (`27 * m₁³ ≤ 64 * det G`) and the genus-reduction lemmas do
+not use real analysis, Minkowski's convex body theorem, or PID module splitting. The
+representation theorems use Mathlib's Dirichlet theorem on primes in arithmetic progressions
+and so depend on real and complex analysis.
 
 - `ClassicalNumberTheory.Unimodular`: 2D Gauss reduction, Bézout `SL(3, ℤ)` extension,
-  elementary 3D Hermite bound, and real-free unimodular orthonormalization for `det = 1`.
+  elementary 3D Hermite bound, and unimodular orthonormalization for `det = 1`.
 - `ClassicalNumberTheory.GaussEureka`: Ankeny (1957) proof for `N ≡ 3 (mod 8)` and
   Gauss's Eureka theorem.
 - `ClassicalNumberTheory.SumThreeSquares`: `2 * M` (`M` odd), `N ≡ 1, 5 (mod 8)`,
@@ -37,6 +39,8 @@ Mathlib's Dirichlet theorem on primes in arithmetic progressions, which is analy
   theorem for `2X² + 5Y² + 10Z²` on `M ≡ 7 (mod 40)`.
 - `ClassicalNumberTheory.RegularForm123`: genus reduction and congruence-class representation
   theorems for `X² + 2Y² + 3Z²` on `M ≡ 11 (mod 24)` and `3 * m0` (`m0` odd, non-radical).
+- `ClassicalNumberTheory.RegularTernary`: characterizations of the natural numbers represented
+  by `X² + Y² + 2Z²` and `X² + 2Y² + 3Z²`, from the three-square theorem.
 - `ClassicalNumberTheory.CubeAscent`: sums of `k` cubes and Dickson's greedy cube ascent.
 - `ClassicalNumberTheory.CubeTables`: kernel-checked tables of sums of cubes up to `40000`,
   and the lower bounds for `23` and `239` (not sums of eight cubes).

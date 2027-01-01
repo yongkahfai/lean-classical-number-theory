@@ -14,10 +14,12 @@ project:
     proves Fermat's polygonal number theorem (Cauchy): for every k >= 3, every natural number
     is a sum of k k-gonal numbers, and for k >= 5 four k-gonal numbers and at most k - 4 ones
     are enough. The results are classical and no mathematical novelty is claimed. For the two
-    ternary forms only the stated congruence classes are proved, not the known full
-    characterizations of the integers they represent. The reduction step uses integer
-    arithmetic instead of Minkowski's convex body theorem; the representation theorems also
-    use Dirichlet's theorem on primes in arithmetic progressions, from Mathlib.
+    ternary forms the compared theorems cover only the stated congruence classes, not the
+    known full characterizations of the integers they represent. Full Lean 4 results for both
+    forms exist elsewhere and are listed below. The 3D Hermite and genus-reduction lemmas do
+    not use real analysis or Minkowski's convex body theorem. The representation theorems use
+    Dirichlet's theorem on primes in arithmetic progressions, from Mathlib, and through it
+    depend on real and complex analysis.
   authors:
     - "Jeff Yong Kah Fai"
   responsible_maintainers:
@@ -87,14 +89,30 @@ related_formalizations:
   - id: "https://github.com/facebookresearch/atlas-lean/pull/35989"
     relationship: "independent"
     note: "Lean 4 pull request on the smallest natural numbers not represented by four diagonal ternary forms, a different question from the congruence classes proved here."
+  - id: "https://github.com/KitaKen1/lean-eval-conway-schneeberger-fifteen"
+    relationship: "independent"
+    note: "Earlier Lean 4 proof by Kenta Kitamura (August 2026) of the fifteen theorem. It contains the full characterization of X^2 + 2Y^2 + 3Z^2 and the sufficiency direction for X^2 + Y^2 + 2Z^2. This library's module RegularTernary, which is not among the compared declarations, follows its reduction of X^2 + 2Y^2 + 3Z^2 to three squares; the seven compared theorems do not use it."
+  - id: "https://github.com/facebookresearch/atlas-lean/pull/32145"
+    relationship: "independent"
+    note: "Lean 4 pull request (December 2026) with full characterizations of X^2 + Y^2 + 2Z^2 and X^2 + 2Y^2 + 2Z^2."
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/334339"
+    relationship: "independent"
+    note: "Lean 4 pull request (December 2026) proving regularity of 95 diagonal ternary forms of Jones and Pall, including both forms treated here. It covers all integers represented by these forms, where the compared theorems cover only congruence classes."
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/342411"
+    relationship: "independent"
+    note: "Lean 4 pull request (December 2026) proving regularity of the same 95 forms by the same method; its final statement uses 90 of them."
+  - id: "https://github.com/scduko/Fibonacci-Universality-Criterion"
+    relationship: "independent"
+    note: "Lean 4 code (November 2026) for S. D. Kominers, A Fibonacci Analogue of the Fifteen Theorem, Hexagon 2611.00357. It contains full characterizations of X^2 + Y^2 + 3Z^2, X^2 + 2Y^2 + 3Z^2 and X^2 + 2Y^2 + 5Z^2."
 
 status:
   scope: >-
-    The seven compared theorems are fully proved. For 2X^2 + 5Y^2 + 10Z^2 only M congruent to
-    7 modulo 40 is covered. For X^2 + 2Y^2 + 3Z^2 only M congruent to 11 modulo 24 and odd
+    The seven compared theorems are fully proved. Among them, for
+    2X^2 + 5Y^2 + 10Z^2 only M congruent to 7 modulo 40 is covered. For X^2 + 2Y^2 + 3Z^2 only M congruent to 11 modulo 24 and odd
     multiples of 3 are covered. The polygonal number theorem is proved for all k >= 3 and all
     natural numbers n. The library also proves Legendre's three-square theorem and Gauss's
-    theorem on three triangular numbers, which are not among the compared declarations.
+    theorem on three triangular numbers, and the full characterizations of X^2 + Y^2 + 2Z^2 and
+    X^2 + 2Y^2 + 3Z^2, which are not among the compared declarations.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -119,8 +137,8 @@ automation:
     refactoring were developed with Gemini and Google Antigravity under human direction. Claude
     Code assisted with a later review, with documentation and CI changes, and with preparing these
     registry files. It did not write the proofs of the seven compared theorems. It did write the
-    library's sums-of-cubes modules (v0.3.0 and v0.4.0), which are not among the compared
-    declarations.
+    library's sums-of-cubes modules (v0.3.0 and v0.4.0) and the module RegularTernary, which are
+    not among the compared declarations.
 
 fidelity:
   divergences: >-

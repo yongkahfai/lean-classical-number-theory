@@ -21,6 +21,8 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.genus_1_2_3_represents_diag
 #print axioms ClassicalNumberTheory.regular_1_2_3_of_mod_24
 #print axioms ClassicalNumberTheory.regular_1_2_3_of_three_mul_odd
+#print axioms ClassicalNumberTheory.regular_1_1_2_iff
+#print axioms ClassicalNumberTheory.regular_1_2_3_iff
 #print axioms ClassicalNumberTheory.IsSumCubes.ascent
 #print axioms ClassicalNumberTheory.isSumCubes_six_8043_40000
 #print axioms ClassicalNumberTheory.isSumCubes_seven_455_8042
