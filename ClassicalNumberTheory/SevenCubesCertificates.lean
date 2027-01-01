@@ -21,21 +21,18 @@ inductive SiksekCert where
   | near (a q : ℕ)
   | split (k : ℕ) (left right : SiksekCert)
 
-/-- Boolean verifier with inclusive integer endpoints. -/
-def SiksekCert.check (L U M : ℕ) : SiksekCert → ℕ → ℕ → Bool
+/-- Boolean verifier with inclusive endpoints. Set b to 0 for odd targets, 1 for even targets. -/
+def SiksekCert.check (L U M b : ℕ) : SiksekCert → ℕ → ℕ → Bool
   | .window m, lo, hi => decide (m ∣ M ∧ m % 6 = 3 ∧ lo / m = hi / m ∧
-      m^3 + 27*m + 288*(hi % m)^3 ≤ 36*L ∧ 18*U ≤ m^3 + 9*m + 144*(lo % m)^3)
+      m^3 + 27*m + 36*(2*(hi % m)+b)^3 ≤ 36*L ∧ 18*U ≤ m^3 + 9*m + 18*(2*(lo % m)+b)^3)
   | .near a q, lo, hi => decide (0 < q ∧ 2*q^3*U ≤ M ∧
-      16*(q*hi - a*M)^3 < M ∧ 16*(a*M - q*lo)^3 < M)
+      2*(q*(2*hi+b) - a*M)^3 < M ∧ 2*(a*M - q*(2*lo+b))^3 < M)
   | .split k left right, lo, hi =>
-    decide (lo ≤ k ∧ k < hi) && left.check L U M lo k && right.check L U M (k+1) hi
+    decide (lo ≤ k ∧ k < hi) && left.check L U M b lo k && right.check L U M b (k+1) hi
 
-theorem SiksekCert.check_sound {L U M : ℕ} (c : SiksekCert) {lo hi : ℕ}
-    (hc : c.check L U M lo hi = true) (t : ℕ) (hl : lo ≤ t) (hh : t ≤ hi) :
-    (∃ m, m ∣ M ∧ m % 6 = 3 ∧
-      m^3 + 27*m + 288*(t % m)^3 ≤ 36*L ∧ 18*U ≤ m^3 + 9*m + 144*(t % m)^3) ∨
-    (∃ a q, 0 < q ∧ 2*q^3*U ≤ M ∧
-      16*(q*t - a*M)^3 < M ∧ 16*(a*M - q*t)^3 < M) := by
+theorem SiksekCert.check_sound {L U M b : ℕ} (c : SiksekCert) {lo hi : ℕ}
+    (hc : c.check L U M b lo hi = true) (t : ℕ) (hl : lo ≤ t) (hh : t ≤ hi) :
+    SiksekAt L U M b t := by
   induction c generalizing lo hi with
   | window m =>
     simp only [check, decide_eq_true_eq] at hc
@@ -49,25 +46,37 @@ theorem SiksekCert.check_sound {L U M : ℕ} (c : SiksekCert) {lo hi : ℕ}
       rw [Nat.mod_eq_sub_mul_div, Nat.mod_eq_sub_mul_div (x := hi), eq]
       omega
     exact .inl ⟨m, hd, hm,
-      le_trans (Nat.add_le_add_left (Nat.mul_le_mul_left 288 (Nat.pow_le_pow_left high 3)) _) h1,
-      le_trans h2 (Nat.add_le_add_left (Nat.mul_le_mul_left 144 (Nat.pow_le_pow_left low 3)) _)⟩
+      le_trans (Nat.add_le_add_left (Nat.mul_le_mul_left 36 (Nat.pow_le_pow_left (by omega) 3)) _) h1,
+      le_trans h2 (Nat.add_le_add_left (Nat.mul_le_mul_left 18 (Nat.pow_le_pow_left (by omega) 3)) _)⟩
   | near a q =>
     simp only [check, decide_eq_true_eq] at hc
     obtain ⟨hq, hu, hr, hx⟩ := hc
-    have h1 := Nat.mul_le_mul_left q hl
-    have h2 := Nat.mul_le_mul_left q hh
+    have h1 := Nat.mul_le_mul_left q (show 2*lo+b ≤ 2*t+b by omega)
+    have h2 := Nat.mul_le_mul_left q (show 2*t+b ≤ 2*hi+b by omega)
     exact .inr ⟨a, q, hq, hu,
-      lt_of_le_of_lt (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left (by omega) 3)) hr,
-      lt_of_le_of_lt (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left (by omega) 3)) hx⟩
+      lt_of_le_of_lt (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left (by omega) 3)) hr,
+      lt_of_le_of_lt (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left (by omega) 3)) hx⟩
   | split k left right ihl ihr =>
     simp only [check, Bool.and_eq_true] at hc
     by_cases h : t ≤ k
     · exact ihl hc.1.2 hl h
     · exact ihr hc.2 (by omega) hh
 
-theorem SiksekCert.cover {L U M : ℕ} (c : SiksekCert)
-    (hc : c.check L U M 0 (M-1) = true) : SiksekCover L U M :=
+theorem SiksekCert.cover {L U M b : ℕ} (c : SiksekCert)
+    (hc : c.check L U M b 0 (M-1) = true) : ∀ t < M, SiksekAt L U M b t :=
   fun t ht => c.check_sound hc t (Nat.zero_le t) (by omega)
+
+/-- A pair of certificates covers every integer in the target interval.
+Both offsets must be checked, even if the modulus is the same. -/
+theorem isSumCubes_seven_of_certificates {L U M n : ℕ} (hs : Squarefree M)
+    (hp : ∀ p : ℕ, p.Prime → p ∣ M → p = 3 ∨ p % 6 = 5)
+    (oddCert evenCert : SiksekCert)
+    (ho : oddCert.check L U M 0 0 (M-1) = true)
+    (he : evenCert.check L U M 1 0 (M-1) = true)
+    (hl : L ≤ n) (hu : n ≤ U) : IsSumCubes 7 n := by
+  rcases Nat.mod_two_eq_zero_or_one n with h | h
+  · exact isSumCubes_seven_of_offset_cover hs hp (evenCert.cover he) (by omega) hl hu
+  · exact isSumCubes_seven_of_offset_cover hs hp (oddCert.cover ho) (by omega) hl hu
 
 /-- Siksek Lemma 2.3 with the constants 2.63 and 2.92 cubed exactly.
 The upper root bound can be closed in the integer formulation. -/

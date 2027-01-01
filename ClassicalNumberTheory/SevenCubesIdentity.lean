@@ -33,28 +33,33 @@ theorem watson_siksek_identity (r x y z : ℕ) (hx : x ≤ r) (hy : y ≤ r) (hz
   zify [hx, hy, hz]
   ring
 
-theorem isSumCubes_watson (r t k : ℕ) (he : k % 2 = 0) (hk : k ≤ r^2 + r) :
-    IsSumCubes 7 ((6*r + 3) * (r^2 + r + 1 + k) + 8*t^3) := by
+theorem isSumCubes_watson_cube (r t k : ℕ) (he : k % 2 = 0) (hk : k ≤ r^2 + r) :
+    IsSumCubes 7 ((6*r + 3) * (r^2 + r + 1 + k) + t^3) := by
   obtain ⟨x, y, z, h⟩ := exists_three_pronic k he
   have bound (a : ℕ) (ha : a * (a + 1) ≤ k) : a ≤ r := by
     by_contra! hlt
     nlinarith
   rw [h, ← watson_siksek_identity r x y z (bound x (by omega))
-    (bound y (by omega)) (bound z (by omega)), show 8*t^3 = (2*t)^3 by ring]
+    (bound y (by omega)) (bound z (by omega))]
   exact ((((((isSumCubes_one_cube _).add (isSumCubes_one_cube _)).add (isSumCubes_one_cube _)).add
     (isSumCubes_one_cube _)).add (isSumCubes_one_cube _)).add (isSumCubes_one_cube _)).add
     (isSumCubes_one_cube _)
 
-/-- Integer version of Siksek's Lemma 2.1, allowing equality at both endpoints. -/
-theorem isSumCubes_seven_of_root {n m t : ℕ} (hn : n % 2 = 1) (hm : m % 6 = 3)
-    (ht : n ≡ 8*t^3 [MOD m])
-    (lo : m^3 + 27*m + 288*t^3 ≤ 36*n)
-    (hi : 18*n ≤ m^3 + 9*m + 144*t^3) : IsSumCubes 7 n := by
+theorem isSumCubes_watson (r t k : ℕ) (he : k % 2 = 0) (hk : k ≤ r^2 + r) :
+    IsSumCubes 7 ((6*r + 3) * (r^2 + r + 1 + k) + 8*t^3) := by
+  simpa only [mul_pow, show (2:ℕ)^3 = 8 by rfl] using isSumCubes_watson_cube r (2*t) k he hk
+
+/-- With a seventh cube of opposite parity the Watson construction also
+applies to even targets. -/
+theorem isSumCubes_seven_of_opposite_cube {n m t : ℕ} (hn : n % 2 ≠ t^3 % 2) (hm : m % 6 = 3)
+    (ht : n ≡ t^3 [MOD m])
+    (lo : m^3 + 27*m + 36*t^3 ≤ 36*n)
+    (hi : 18*n ≤ m^3 + 9*m + 18*t^3) : IsSumCubes 7 n := by
   let r := m / 6
   have hr : m = 6*r + 3 := by unfold r; omega
   have mp : 0 < m := by omega
-  obtain ⟨q, hq⟩ := (Nat.modEq_iff_dvd' (by omega : 8*t^3 ≤ n)).mp ht.symm
-  have eq : n = m*q + 8*t^3 := by omega
+  obtain ⟨q, hq⟩ := (Nat.modEq_iff_dvd' (by omega : t^3 ≤ n)).mp ht.symm
+  have eq : n = m*q + t^3 := by omega
   have low : r^2 + r + 1 ≤ q := by
     apply Nat.le_of_mul_le_mul_left _ mp
     rw [hr] at lo eq ⊢
@@ -74,6 +79,18 @@ theorem isSumCubes_seven_of_root {n m t : ℕ} (hn : n % 2 = 1) (hm : m % 6 = 3)
       rcases Nat.mod_two_eq_zero_or_one r with hr' | hr' <;> rw [hr']
     omega
   rw [eq, hr, hk]
-  exact isSumCubes_watson r t k even (by omega)
+  exact isSumCubes_watson_cube r t k even (by omega)
+
+/-- Integer version of Siksek's Lemma 2.1, allowing equality at both endpoints. -/
+theorem isSumCubes_seven_of_root {n m t : ℕ} (hn : n % 2 = 1) (hm : m % 6 = 3)
+    (ht : n ≡ 8*t^3 [MOD m])
+    (lo : m^3 + 27*m + 288*t^3 ≤ 36*n)
+    (hi : 18*n ≤ m^3 + 9*m + 144*t^3) : IsSumCubes 7 n := by
+  apply isSumCubes_seven_of_opposite_cube (m := m) (t := 2*t) _ hm
+  all_goals rw [mul_pow, show (2:ℕ)^3 = 8 by rfl]
+  · exact ht
+  · linarith
+  · linarith
+  · omega
 
 end ClassicalNumberTheory

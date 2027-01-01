@@ -63,3 +63,8 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.SiksekCert.check_sound
 #print axioms ClassicalNumberTheory.SiksekCert.cover
 #print axioms ClassicalNumberTheory.siksek_tenth_window
+#print axioms ClassicalNumberTheory.isSumCubes_watson_cube
+#print axioms ClassicalNumberTheory.isSumCubes_seven_of_opposite_cube
+#print axioms ClassicalNumberTheory.cube_near_rational
+#print axioms ClassicalNumberTheory.isSumCubes_seven_of_offset_cover
+#print axioms ClassicalNumberTheory.isSumCubes_seven_of_certificates
