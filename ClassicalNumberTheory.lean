@@ -13,6 +13,7 @@ public import ClassicalNumberTheory.CubeRootMod
 public import ClassicalNumberTheory.CubeIdentity
 public import ClassicalNumberTheory.NineCubes
 public import ClassicalNumberTheory.EightCubesTable
+public import ClassicalNumberTheory.SevenCubesTable
 public import ClassicalNumberTheory.EightCubesSieve
 public import ClassicalNumberTheory.EightCubesFill
 public import ClassicalNumberTheory.EightCubesLarge
@@ -58,4 +59,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.EightCubesLarge`: eight cubes for `n ≥ 12 · 83³ · 101⁶`.
 - `ClassicalNumberTheory.EightCubes`: Dickson's eight-cube theorem (1939): every natural
   number except `23` and `239` is a sum of eight cubes.
+- `ClassicalNumberTheory.SevenCubesTable`: exact seven-cube exceptions through 11686266487504.
 -/

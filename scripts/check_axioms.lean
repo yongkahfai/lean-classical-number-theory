@@ -48,3 +48,7 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_eight
 #print axioms ClassicalNumberTheory.dickson_eight_cubes
 #print axioms ClassicalNumberTheory.dickson_eight_cubes_iff
+#print axioms ClassicalNumberTheory.sevenCubeExceptions_card
+#print axioms ClassicalNumberTheory.isSumCubes_seven_iff_le_454
+#print axioms ClassicalNumberTheory.isSumCubes_seven_finite
+#print axioms ClassicalNumberTheory.isSumCubes_seven_iff_of_le
