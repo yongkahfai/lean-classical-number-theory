@@ -108,12 +108,23 @@ theorem CubeStage.checkedLift {L U M b D p : ℕ} {old new : List (ℕ × ℕ)}
   simp only [List.all_eq_true, List.mem_range] at ok
   exact (patch I k).sound (ok I hi k hk) hl hu
 
-/-- First explicit family beyond the finite cutoff. The candidate d can
+/-- First window beyond the original T1.3.1 cutoff. The candidate d can
 range from 0 through 17601. Both target parities are allowed. -/
 theorem isSumCubes_seven_window_60063 {n d : ℕ}
     (hl : 11686266487505 ≤ n) (hu : n ≤ 12037839703891)
     (hd : d ≤ 17601) (hp : n % 2 ≠ d^3 % 2)
     (hc : n ≡ d^3 [MOD 60063]) : IsSumCubes 7 n := by
+  apply isSumCubes_seven_of_opposite_cube hp (by decide) hc
+  · have := Nat.pow_le_pow_left hd 3
+    omega
+  · omega
+
+/-- First window beyond the wider finite cutoff. The candidate d can
+range from 0 through 27001. Both target parities are allowed. -/
+theorem isSumCubes_seven_window_90339 {n d : ℕ}
+    (hl : 40892468475485 ≤ n) (hu : n ≤ 40959375979345)
+    (hd : d ≤ 27001) (hp : n % 2 ≠ d^3 % 2)
+    (hc : n ≡ d^3 [MOD 90339]) : IsSumCubes 7 n := by
   apply isSumCubes_seven_of_opposite_cube hp (by decide) hc
   · have := Nat.pow_le_pow_left hd 3
     omega

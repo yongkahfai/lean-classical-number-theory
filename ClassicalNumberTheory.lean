@@ -23,6 +23,7 @@ public import ClassicalNumberTheory.SevenCubesRoot
 public import ClassicalNumberTheory.SevenCubesCriterion
 public import ClassicalNumberTheory.SevenCubesCertificates
 public import ClassicalNumberTheory.SevenCubesCoverage
+public import ClassicalNumberTheory.SevenCubesWide
 
 /-!
 # ClassicalNumberTheory
@@ -70,4 +71,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesCriterion`: Integer form of the multi-modulus criterion in Siksek (2016), Proposition 2.2.
 - `ClassicalNumberTheory.SevenCubesCertificates`: Sound interval certificates and the one-tenth window of Siksek Lemma 2.3.
 - `ClassicalNumberTheory.SevenCubesCoverage`: Periodic gap lifting, checked sieve steps and a family above the finite cutoff.
+- `ClassicalNumberTheory.SevenCubesWide`: Restricted five-cube table and exact seven-cube classification through 40892468475484.
 -/

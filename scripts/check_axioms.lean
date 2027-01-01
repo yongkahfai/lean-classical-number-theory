@@ -75,3 +75,8 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.CubeStage.checkedLift
 #print axioms ClassicalNumberTheory.isSumCubes_seven_window_60063
 #print axioms ClassicalNumberTheory.SiksekCert.window_sound
+#print axioms ClassicalNumberTheory.isSumCubes_five_1290741_8280057
+#print axioms ClassicalNumberTheory.isSumCubes_six_1290741_3561839633
+#print axioms ClassicalNumberTheory.isSumCubes_seven_wide
+#print axioms ClassicalNumberTheory.isSumCubes_seven_iff_wide
+#print axioms ClassicalNumberTheory.isSumCubes_seven_window_90339

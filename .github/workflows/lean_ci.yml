@@ -100,6 +100,9 @@ jobs:
           set -euo pipefail
           lake build ClassicalNumberTheory.EightCubesTable
 
+      - name: Build the wider five-cube table separately (about 5.2 GiB peak RSS)
+        run: lake build ClassicalNumberTheory.SevenCubesWide
+
       - name: Build ClassicalNumberTheory (-DwarningAsError=true)
         run: |
           set -euo pipefail
@@ -114,7 +117,7 @@ jobs:
           lake env lean scripts/check_axioms.lean | tee axioms.log
           python3 - <<'PY'
           import re, sys
-          EXPECTED = 73
+          EXPECTED = 78
           ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
           log = open("axioms.log", encoding="utf-8").read()
           found = {name: set(re.findall(r"[^\s,]+", axioms))

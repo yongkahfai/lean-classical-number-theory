@@ -1,7 +1,7 @@
 module
 
 import ClassicalNumberTheory.SevenCubesCoverage
-import ClassicalNumberTheory.SevenCubesTable
+import ClassicalNumberTheory.SevenCubesWide
 
 open ClassicalNumberTheory
 
@@ -12,7 +12,7 @@ example : ¬ IsSumCubes 7 454 := by
 example : IsSumCubes 7 455 := isSumCubes_seven_finite _ (by decide) (by decide)
 example : IsSumCubes 7 11686266487504 := isSumCubes_seven_finite _ (by decide) (by decide)
 
--- A single number outside the finite range, on the upper boundary of Lemma 2.1.
+-- A single number outside the original finite range, on the upper boundary of Lemma 2.1.
 example : IsSumCubes 7 12001800120003 :=
   isSumCubes_seven_of_root (m := 60003) (t := 0) (by decide) (by decide)
     (by decide) (by decide) (by decide)
@@ -65,13 +65,13 @@ example (n : ℕ) (h : n ≤ 1) : IsSumCubes 7 n := by
   exact fun p hp hd => .inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hd)
 
 -- An actual sieve step above the finite cutoff. In each of five translates,
--- 8801 residues have a window witness. The remaining gaps are explicit.
-example : CubeStage 11686266487505 12037839703891 300315 1 300315
-    [(8801,60062), (68864,120125), (128927,180188), (188990,240251), (249053,300314)] := by
-  have first : CubeStage 11686266487505 12037839703891 300315 1 60063 [(8801,60062)] :=
+-- 13501 residues have a window witness. The remaining gaps are explicit.
+example : CubeStage 40892468475485 40959375979345 451695 1 451695
+    [(13501,90338), (103840,180677), (194179,271016), (284518,361355), (374857,451694)] := by
+  have first : CubeStage 40892468475485 40959375979345 451695 1 90339 [(13501,90338)] :=
     CubeStage.checkedLift (p := 1)
-      (CubeStage.start _ _ _ _ 60063 (by decide)) (by decide) (by decide)
-      (fun _ _ => .split 8800 (.window 60063) .keep) (by decide +kernel)
+      (CubeStage.start _ _ _ _ 90339 (by decide)) (by decide) (by decide)
+      (fun _ _ => .split 13500 (.window 90339) .keep) (by decide +kernel)
   exact CubeStage.checkedLift (p := 5) first (by decide) (by decide)
     (fun _ _ => .keep) (by decide +kernel)
 
@@ -79,9 +79,12 @@ example : CubeStage 11686266487505 12037839703891 300315 1 300315
 example : CubePatch.keep.check 3 3 15 0 15 [(1,2)] 4 5 = false := by decide +kernel
 example : (CubePatch.window 3).check 3 3 15 0 5 [] 0 0 = false := by decide +kernel
 
-example : IsSumCubes 7 11686266489219 :=
-  isSumCubes_seven_window_60063 (d := 0) (by decide) (by decide) (by decide)
+example : IsSumCubes 7 40892468612301 :=
+  isSumCubes_seven_window_90339 (d := 0) (by decide) (by decide) (by decide)
     (by decide) (by decide)
-example : IsSumCubes 7 11686266606846 :=
-  isSumCubes_seven_window_60063 (d := 17601) (by decide) (by decide) (by decide)
+example : IsSumCubes 7 40892468515954 :=
+  isSumCubes_seven_window_90339 (d := 27001) (by decide) (by decide) (by decide)
     (by decide) (by decide)
+
+example : IsSumCubes 7 11686266487505 := isSumCubes_seven_wide _ (by decide) (by decide)
+example : IsSumCubes 7 40892468475484 := isSumCubes_seven_wide _ (by decide) (by decide)
