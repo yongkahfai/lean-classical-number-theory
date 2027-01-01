@@ -56,3 +56,5 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.watson_siksek_identity
 #print axioms ClassicalNumberTheory.isSumCubes_watson
 #print axioms ClassicalNumberTheory.isSumCubes_seven_of_root
+#print axioms ClassicalNumberTheory.existsUnique_siksek_root
+#print axioms ClassicalNumberTheory.siksek_root_of_dvd

@@ -19,6 +19,7 @@ public import ClassicalNumberTheory.EightCubesFill
 public import ClassicalNumberTheory.EightCubesLarge
 public import ClassicalNumberTheory.EightCubes
 public import ClassicalNumberTheory.SevenCubesIdentity
+public import ClassicalNumberTheory.SevenCubesRoot
 
 /-!
 # ClassicalNumberTheory
@@ -62,4 +63,5 @@ and so depend on real and complex analysis.
   number except `23` and `239` is a sum of eight cubes.
 - `ClassicalNumberTheory.SevenCubesTable`: exact seven-cube exceptions through 11686266487504.
 - `ClassicalNumberTheory.SevenCubesIdentity`: Watson's identity and Siksek's single-modulus criterion.
+- `ClassicalNumberTheory.SevenCubesRoot`: Unique scaled cube roots for squarefree moduli and their restrictions.
 -/
