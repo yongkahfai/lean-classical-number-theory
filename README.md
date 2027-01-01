@@ -154,7 +154,8 @@ ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
             └────────────────────┬────────────────────┘
 ClassicalNumberTheory.SevenCubesIdentity (79 lines)
 ClassicalNumberTheory.SevenCubesRoot (83 lines)
-                       ClassicalNumberTheory.lean (67 lines)
+ClassicalNumberTheory.SevenCubesCriterion (86 lines)
+                       ClassicalNumberTheory.lean (69 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -179,14 +180,15 @@ ClassicalNumberTheory.SevenCubesRoot (83 lines)
 | `ClassicalNumberTheory/SevenCubesTable.lean` | `66` | `2,643` | Checks all 455 small cases, extends the six-cube table to 50000 and joins the overlapping ascent intervals |
 | `ClassicalNumberTheory/SevenCubesIdentity.lean` | `79` | `3,235` | Watson's identity and Siksek's single-modulus criterion |
 | `ClassicalNumberTheory/SevenCubesRoot.lean` | `83` | `3,646` | Unique scaled cube roots for squarefree moduli and their restrictions |
-| `ClassicalNumberTheory.lean` | `67` | `4,043` | Umbrella `public import` re-exporting all 20 submodules |
-| **Total** | **`6,628`** | **`324,183`** | **21 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesCriterion.lean` | `86` | `3,677` | Integer form of the multi-modulus criterion in Siksek (2016), Proposition 2.2 |
+| `ClassicalNumberTheory.lean` | `69` | `4,225` | Umbrella `public import` re-exporting all 21 submodules |
+| **Total** | **`6,716`** | **`328,042`** | **22 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`56` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`58` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -246,6 +248,8 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `isSumCubes_seven_of_root` | `SevenCubesIdentity` | Lemma 2.1 with integer bounds on the root | `[propext, Classical.choice, Quot.sound]` |
 | `existsUnique_siksek_root` | `SevenCubesRoot` | Unique root of 8t³ ≡ n for squarefree M with primes 3 or 5 mod 6 | `[propext, Classical.choice, Quot.sound]` |
 | `siksek_root_of_dvd` | `SevenCubesRoot` | The common root reduces to a root for every divisor | `[propext]` |
+| `siksek_cube_near_rational` | `SevenCubesCriterion` | The rational-neighborhood alternative forces a cube | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_of_cover` | `SevenCubesCriterion` | Coverage of all root residues implies seven cubes for odd targets in the interval | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -274,7 +278,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `56` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `58` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

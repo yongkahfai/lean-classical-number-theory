@@ -20,6 +20,7 @@ public import ClassicalNumberTheory.EightCubesLarge
 public import ClassicalNumberTheory.EightCubes
 public import ClassicalNumberTheory.SevenCubesIdentity
 public import ClassicalNumberTheory.SevenCubesRoot
+public import ClassicalNumberTheory.SevenCubesCriterion
 
 /-!
 # ClassicalNumberTheory
@@ -64,4 +65,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesTable`: exact seven-cube exceptions through 11686266487504.
 - `ClassicalNumberTheory.SevenCubesIdentity`: Watson's identity and Siksek's single-modulus criterion.
 - `ClassicalNumberTheory.SevenCubesRoot`: Unique scaled cube roots for squarefree moduli and their restrictions.
+- `ClassicalNumberTheory.SevenCubesCriterion`: Integer form of the multi-modulus criterion in Siksek (2016), Proposition 2.2.
 -/
