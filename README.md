@@ -21,7 +21,7 @@ Every library module compiles under `-DwarningAsError=true` with default `maxHea
 
 > **AI-Assistance Disclosure:** The Lean 4 formalizations, extraction, and refactoring in this repository were developed with assistance from AI coding agents (Gemini and Google Antigravity) alongside human design, review, and coordination. Claude Code assisted with a later review, with documentation and CI edits, and with the Palomar registry files. The `v0.3.0` cube modules (`CubeAscent`, `CubeTables`, `CubeRootMod`, `CubeIdentity`, `NineCubes`) were written by Claude Code (Anthropic) from the author's plan and Dickson's 1928 paper, and reviewed by the author. The `v0.4.0` eight-cube modules (`EightCubesTable`, `EightCubesSieve`, `EightCubesFill`, `EightCubesLarge`, `EightCubes`) were written by Claude Code (Anthropic) from the author's milestone plan and Dickson's papers. The products route used there for large `n` (the modulus `g^j · Q`, the sieve bound for `g`, and the fill lemma) was proposed by Claude Code in a feasibility report on 31 December 2026; the author chose the theorem, set the rules and milestones, and decided to adopt this route. The `RegularTernary` module was written by Claude Code (Anthropic) from the author's milestone plan, following Kenta Kitamura's published reduction. Every theorem statement and proof term is mechanically checked by the Lean `v4.36.0` kernel with `-DwarningAsError=true`, zero `sorry`, zero `native_decide`, and standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only. No independent human expert has reviewed the formalization.
 
-OpenAI Codex wrote and tested the finite seven-cube module on this research branch.
+OpenAI Codex wrote and tested the seven-cube modules on this research branch.
 
 **Author:** Jeff Yong Kah Fai (`yongkahfai`, ORCID: [`0009-0004-6461-3938`](https://orcid.org/0009-0004-6461-3938))  
 **Source Repository:** <https://github.com/yongkahfai/lean-classical-number-theory>  
@@ -152,7 +152,8 @@ ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
       └── ClassicalNumberTheory.EightCubesLarge (204 lines, + CubeIdentity + CubeRootMod)
            └── ClassicalNumberTheory.EightCubes (74 lines, + EightCubesTable)
             └────────────────────┬────────────────────┘
-                       ClassicalNumberTheory.lean (63 lines)
+ClassicalNumberTheory.SevenCubesIdentity (79 lines)
+                       ClassicalNumberTheory.lean (65 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -175,14 +176,15 @@ ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
 | `ClassicalNumberTheory/EightCubesLarge.lean` | `204` | `9,877` | Cube roots modulo `g^j · Q` (Chinese remainder theorem), window inequality, eight cubes for `n ≥ 12 · 83³ · 101⁶` |
 | `ClassicalNumberTheory/EightCubes.lean` | `74` | `3,100` | Ascents `5 → 8` and `6 → 8` from the tables, `dickson_eight_cubes`, `dickson_eight_cubes_iff` |
 | `ClassicalNumberTheory/SevenCubesTable.lean` | `66` | `2,643` | Checks all 455 small cases, extends the six-cube table to 50000 and joins the overlapping ascent intervals |
-| `ClassicalNumberTheory.lean` | `63` | `3,721` | Umbrella `public import` re-exporting all 18 submodules |
-| **Total** | **`6,462`** | **`316,980`** | **19 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesIdentity.lean` | `79` | `3,235` | Watson's identity and Siksek's single-modulus criterion |
+| `ClassicalNumberTheory.lean` | `65` | `3,879` | Umbrella `public import` re-exporting all 20 submodules |
+| **Total** | **`6,621`** | **`323,763`** | **21 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`50` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`54` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -236,6 +238,10 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `isSumCubes_seven_iff_le_454` | `SevenCubesTable` | Exact classification on [0, 454] | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_finite` | `SevenCubesTable` | Seven cubes on [455, 11686266487504] | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_iff_of_le` | `SevenCubesTable` | Exact classification on [0, 11686266487504] | `[propext, Classical.choice, Quot.sound]` |
+| `exists_three_pronic` | `SevenCubesIdentity` | Every even natural number is a sum of three products x(x+1) | `[propext, Classical.choice, Quot.sound]` |
+| `watson_siksek_identity` | `SevenCubesIdentity` | Siksek (2016), equation (4) | `[propext, Quot.sound]` |
+| `isSumCubes_watson` | `SevenCubesIdentity` | Six paired cubes and a seventh even cube | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_of_root` | `SevenCubesIdentity` | Lemma 2.1 with integer bounds on the root | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -264,7 +270,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `50` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `54` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

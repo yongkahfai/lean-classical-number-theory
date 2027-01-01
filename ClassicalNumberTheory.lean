@@ -18,6 +18,7 @@ public import ClassicalNumberTheory.EightCubesSieve
 public import ClassicalNumberTheory.EightCubesFill
 public import ClassicalNumberTheory.EightCubesLarge
 public import ClassicalNumberTheory.EightCubes
+public import ClassicalNumberTheory.SevenCubesIdentity
 
 /-!
 # ClassicalNumberTheory
@@ -60,4 +61,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.EightCubes`: Dickson's eight-cube theorem (1939): every natural
   number except `23` and `239` is a sum of eight cubes.
 - `ClassicalNumberTheory.SevenCubesTable`: exact seven-cube exceptions through 11686266487504.
+- `ClassicalNumberTheory.SevenCubesIdentity`: Watson's identity and Siksek's single-modulus criterion.
 -/

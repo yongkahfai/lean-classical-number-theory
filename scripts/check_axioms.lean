@@ -52,3 +52,7 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_seven_iff_le_454
 #print axioms ClassicalNumberTheory.isSumCubes_seven_finite
 #print axioms ClassicalNumberTheory.isSumCubes_seven_iff_of_le
+#print axioms ClassicalNumberTheory.exists_three_pronic
+#print axioms ClassicalNumberTheory.watson_siksek_identity
+#print axioms ClassicalNumberTheory.isSumCubes_watson
+#print axioms ClassicalNumberTheory.isSumCubes_seven_of_root
