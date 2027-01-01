@@ -1,6 +1,6 @@
 module
 
-import ClassicalNumberTheory.SevenCubesCertificates
+import ClassicalNumberTheory.SevenCubesCoverage
 import ClassicalNumberTheory.SevenCubesTable
 
 open ClassicalNumberTheory
@@ -63,3 +63,25 @@ example (n : ℕ) (h : n ≤ 1) : IsSumCubes 7 n := by
     (.split 0 (.near 0 1) (.split 1 (.near 1 1) (.near 2 1)))
     (by decide +kernel) (by decide +kernel) (Nat.zero_le _) h
   exact fun p hp hd => .inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hd)
+
+-- An actual sieve step above the finite cutoff. In each of five translates,
+-- 8801 residues have a window witness. The remaining gaps are explicit.
+example : CubeStage 11686266487505 12037839703891 300315 1 300315
+    [(8801,60062), (68864,120125), (128927,180188), (188990,240251), (249053,300314)] := by
+  have first : CubeStage 11686266487505 12037839703891 300315 1 60063 [(8801,60062)] :=
+    CubeStage.checkedLift (p := 1)
+      (CubeStage.start _ _ _ _ 60063 (by decide)) (by decide) (by decide)
+      (fun _ _ => .split 8800 (.window 60063) .keep) (by decide +kernel)
+  exact CubeStage.checkedLift (p := 5) first (by decide) (by decide)
+    (fun _ _ => .keep) (by decide +kernel)
+
+-- Omitting a translate or using a nonperiodic window must fail.
+example : CubePatch.keep.check 3 3 15 0 15 [(1,2)] 4 5 = false := by decide +kernel
+example : (CubePatch.window 3).check 3 3 15 0 5 [] 0 0 = false := by decide +kernel
+
+example : IsSumCubes 7 11686266489219 :=
+  isSumCubes_seven_window_60063 (d := 0) (by decide) (by decide) (by decide)
+    (by decide) (by decide)
+example : IsSumCubes 7 11686266606846 :=
+  isSumCubes_seven_window_60063 (d := 17601) (by decide) (by decide) (by decide)
+    (by decide) (by decide)

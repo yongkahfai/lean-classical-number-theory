@@ -39,6 +39,10 @@ The finite theorem and the large-number criteria have different scopes. The exac
 
 For a full interval, `isSumCubes_seven_of_certificates` requires two checks of `SiksekCert.check L U M b 0 (M-1)`, one per offset. Each window must stay within one period. Rational neighborhoods have strict endpoints. Splits cover adjacent integer intervals. Run `lake env lean -DwarningAsError=true scripts/check_seven.lean` for small end-to-end tests and rejection cases. Full-scale coverage certificates and the infinite tail remain open tasks in this library.
 
+### First window beyond the cutoff
+
+For `11686266487505 ≤ n ≤ 12037839703891`, the theorem `isSumCubes_seven_window_60063` applies whenever some `0 ≤ d ≤ 17601` has opposite parity to `n` and satisfies `d³ ≡ n (mod 60063)`. This sufficient condition covers a subset of the interval. The test suite also verifies a tower step from period 60063 to 300315, with five remaining gaps. A tower may overestimate its gaps. Closing it requires checking every surviving interval.
+
 ## Related Formalizations & Prior Work
 
 These classical theorems have significant prior and concurrent formalizations in interactive theorem provers:
@@ -161,8 +165,9 @@ ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
 ClassicalNumberTheory.SevenCubesIdentity (96 lines)
 ClassicalNumberTheory.SevenCubesRoot (83 lines)
 ClassicalNumberTheory.SevenCubesCriterion (139 lines)
-ClassicalNumberTheory.SevenCubesCertificates (97 lines)
-                       ClassicalNumberTheory.lean (71 lines)
+ClassicalNumberTheory.SevenCubesCertificates (104 lines)
+ClassicalNumberTheory.SevenCubesCoverage (122 lines)
+                       ClassicalNumberTheory.lean (73 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -188,15 +193,16 @@ ClassicalNumberTheory.SevenCubesCertificates (97 lines)
 | `ClassicalNumberTheory/SevenCubesIdentity.lean` | `96` | `3,950` | Watson's identity and Siksek's single-modulus criterion |
 | `ClassicalNumberTheory/SevenCubesRoot.lean` | `83` | `3,646` | Unique scaled cube roots for squarefree moduli and their restrictions |
 | `ClassicalNumberTheory/SevenCubesCriterion.lean` | `139` | `6,117` | Integer form of the multi-modulus criterion in Siksek (2016), Proposition 2.2 |
-| `ClassicalNumberTheory/SevenCubesCertificates.lean` | `97` | `4,400` | Sound interval certificates and the one-tenth window of Siksek Lemma 2.3 |
-| `ClassicalNumberTheory.lean` | `71` | `4,408` | Umbrella `public import` re-exporting all 22 submodules |
-| **Total** | **`6,885`** | **`335,780`** | **23 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesCertificates.lean` | `104` | `4,714` | Sound interval certificates and the one-tenth window of Siksek Lemma 2.3 |
+| `ClassicalNumberTheory/SevenCubesCoverage.lean` | `122` | `5,080` | Periodic gap lifting, checked sieve steps and a family above the finite cutoff |
+| `ClassicalNumberTheory.lean` | `73` | `4,589` | Umbrella `public import` re-exporting all 23 submodules |
+| **Total** | **`7,016`** | **`341,355`** | **24 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`66` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`73` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -266,6 +272,13 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `cube_near_rational` | `SevenCubesCriterion` | Unscaled rational-neighborhood criterion | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_of_offset_cover` | `SevenCubesCriterion` | Cover of the appropriate offset gives a representation | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_of_certificates` | `SevenCubesCertificates` | Two verified certificates cover all targets in the interval | `[propext, Classical.choice, Quot.sound]` |
+| `SiksekCert.window_sound` | `SevenCubesCertificates` | Window witnesses transfer along congruent residues | `[propext, Quot.sound]` |
+| `CubeStage.start` | `SevenCubesCoverage` | Start with a full period of possible gaps | `[propext, Quot.sound]` |
+| `CubeStage.lift` | `SevenCubesCoverage` | Every still-uncovered residue lifts from a translated gap | `[propext, Quot.sound]` |
+| `CubeStage.finish` | `SevenCubesCoverage` | Check the final gaps to close a period | `[propext, Quot.sound]` |
+| `CubePatch.sound` | `SevenCubesCoverage` | Each accepted patch preserves the coverage invariant | `[propext, Quot.sound]` |
+| `CubeStage.checkedLift` | `SevenCubesCoverage` | Verify every translate by a finite list traversal | `[propext, Quot.sound]` |
+| `isSumCubes_seven_window_60063` | `SevenCubesCoverage` | Both parities in the explicit 60063 window, conditional on the root | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -294,7 +307,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `66` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, a separate build step for the five-cube table, an axiom audit requiring exactly `73` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

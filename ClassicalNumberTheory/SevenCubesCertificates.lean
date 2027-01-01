@@ -30,24 +30,31 @@ def SiksekCert.check (L U M b : ℕ) : SiksekCert → ℕ → ℕ → Bool
   | .split k left right, lo, hi =>
     decide (lo ≤ k ∧ k < hi) && left.check L U M b lo k && right.check L U M b (k+1) hi
 
+/-- A window at t also witnesses any root with the same residue modulo m. -/
+theorem SiksekCert.window_sound {L U M b lo hi m t x : ℕ}
+    (hc : (SiksekCert.window m).check L U M b lo hi = true)
+    (hl : lo ≤ t) (hh : t ≤ hi) (hx : t % m = x % m) : SiksekAt L U M b x := by
+  simp only [check, decide_eq_true_eq] at hc
+  obtain ⟨hd, hm, he, h1, h2⟩ := hc
+  have eq : t/m = hi/m := le_antisymm (Nat.div_le_div_right hh)
+    (he ▸ Nat.div_le_div_right hl : hi/m ≤ t/m)
+  have low : lo % m ≤ t % m := by
+    rw [Nat.mod_eq_sub_mul_div, Nat.mod_eq_sub_mul_div (x := t), he, eq]
+    omega
+  have high : t % m ≤ hi % m := by
+    rw [Nat.mod_eq_sub_mul_div, Nat.mod_eq_sub_mul_div (x := hi), eq]
+    omega
+  rw [hx] at low high
+  exact .inl ⟨m, hd, hm,
+    le_trans (Nat.add_le_add_left (Nat.mul_le_mul_left 36 (Nat.pow_le_pow_left (by omega) 3)) _) h1,
+    le_trans h2 (Nat.add_le_add_left (Nat.mul_le_mul_left 18 (Nat.pow_le_pow_left (by omega) 3)) _)⟩
+
 theorem SiksekCert.check_sound {L U M b : ℕ} (c : SiksekCert) {lo hi : ℕ}
     (hc : c.check L U M b lo hi = true) (t : ℕ) (hl : lo ≤ t) (hh : t ≤ hi) :
     SiksekAt L U M b t := by
   induction c generalizing lo hi with
   | window m =>
-    simp only [check, decide_eq_true_eq] at hc
-    obtain ⟨hd, hm, he, h1, h2⟩ := hc
-    have eq : t/m = hi/m := le_antisymm (Nat.div_le_div_right hh)
-      (he ▸ Nat.div_le_div_right hl : hi/m ≤ t/m)
-    have low : lo % m ≤ t % m := by
-      rw [Nat.mod_eq_sub_mul_div, Nat.mod_eq_sub_mul_div (x := t), he, eq]
-      omega
-    have high : t % m ≤ hi % m := by
-      rw [Nat.mod_eq_sub_mul_div, Nat.mod_eq_sub_mul_div (x := hi), eq]
-      omega
-    exact .inl ⟨m, hd, hm,
-      le_trans (Nat.add_le_add_left (Nat.mul_le_mul_left 36 (Nat.pow_le_pow_left (by omega) 3)) _) h1,
-      le_trans h2 (Nat.add_le_add_left (Nat.mul_le_mul_left 18 (Nat.pow_le_pow_left (by omega) 3)) _)⟩
+    exact window_sound hc hl hh rfl
   | near a q =>
     simp only [check, decide_eq_true_eq] at hc
     obtain ⟨hq, hu, hr, hx⟩ := hc

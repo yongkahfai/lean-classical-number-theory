@@ -22,6 +22,7 @@ public import ClassicalNumberTheory.SevenCubesIdentity
 public import ClassicalNumberTheory.SevenCubesRoot
 public import ClassicalNumberTheory.SevenCubesCriterion
 public import ClassicalNumberTheory.SevenCubesCertificates
+public import ClassicalNumberTheory.SevenCubesCoverage
 
 /-!
 # ClassicalNumberTheory
@@ -68,4 +69,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesRoot`: Unique scaled cube roots for squarefree moduli and their restrictions.
 - `ClassicalNumberTheory.SevenCubesCriterion`: Integer form of the multi-modulus criterion in Siksek (2016), Proposition 2.2.
 - `ClassicalNumberTheory.SevenCubesCertificates`: Sound interval certificates and the one-tenth window of Siksek Lemma 2.3.
+- `ClassicalNumberTheory.SevenCubesCoverage`: Periodic gap lifting, checked sieve steps and a family above the finite cutoff.
 -/

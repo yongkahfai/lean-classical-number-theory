@@ -68,3 +68,10 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.cube_near_rational
 #print axioms ClassicalNumberTheory.isSumCubes_seven_of_offset_cover
 #print axioms ClassicalNumberTheory.isSumCubes_seven_of_certificates
+#print axioms ClassicalNumberTheory.CubeStage.start
+#print axioms ClassicalNumberTheory.CubeStage.lift
+#print axioms ClassicalNumberTheory.CubeStage.finish
+#print axioms ClassicalNumberTheory.CubePatch.sound
+#print axioms ClassicalNumberTheory.CubeStage.checkedLift
+#print axioms ClassicalNumberTheory.isSumCubes_seven_window_60063
+#print axioms ClassicalNumberTheory.SiksekCert.window_sound
