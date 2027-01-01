@@ -5,6 +5,13 @@ version: "0.4.0"
 date-released: "2026-12-31"
 license: "Apache-2.0"
 doi: "10.5281/zenodo.25778091"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25778091"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25839184"
+    description: "Version DOI (v0.4.0)"
 repository-code: "https://github.com/yongkahfai/lean-classical-number-theory"
 authors:
   - family-names: "Yong"
