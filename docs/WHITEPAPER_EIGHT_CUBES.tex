@@ -89,7 +89,7 @@ proved in 2016 that seven cubes suffice above $454$.
 \small\vspace{0.3em}
 \textbf{About this document.} This is project documentation, not a peer-reviewed paper. The text was
 drafted with Claude Code (Anthropic) from the Lean source, and the eight-cube proof modules were also
-written by Claude Code from the author's plan (Section~\ref{sec:ai}). The Lean code is the
+written by Claude Code, which also proposed the argument for large numbers (Section~\ref{sec:ai}). The Lean code is the
 authority for every mathematical claim made about the formalization.
 \vspace{0.3em}
 \end{minipage}}
@@ -541,13 +541,15 @@ described in Section~\ref{sec:formal}.
 
 \section{Use of AI tools}\label{sec:ai}
 
-The author set the goal, the milestones and the sources for the eight-cube proof. Claude Code (Anthropic) wrote the five
-eight-cube modules from this plan and from Dickson's papers. It also wrote the four shared cube modules, from the
-author's plan and Dickson's 1928 paper. Gemini and Google Antigravity assisted with earlier parts
+The author chose the theorem, supplied Dickson's papers, set the rules and the milestones, and decided at each stage whether to
+continue. His first instructions asked for a theorem on primes in short intervals, as in Dickson's approach. Claude Code (Anthropic)
+proposed to avoid it. In a report of December 31, 2026, it suggested the modulus $g^jQ$, the sieve bound for $g$ and the Euclid-style
+covering argument, and at the author's request it then wrote out the proof. Claude Code wrote the five
+eight-cube modules and, from the author's plan and Dickson's 1928 paper, the four shared cube modules. Gemini and Google Antigravity assisted with earlier parts
 of the library, including the three-square theorem. Claude Code drafted the text of this whitepaper, and it computed the
 worked example and the sizes quoted here. The AI tools are not authors. The author is responsible for the content.
 
-\begin{thebibliography}{99}\small\raggedright
+\begin{thebibliography}{99}\footnotesize\raggedright
 \setlength\itemsep{0pt}\setlength\parsep{1pt}
 
 \bibitem{baer} W.~S. Baer, \emph{Beiträge zum Waringschen Problem}, Dissertation, Göttingen, 1913. Cited after
@@ -587,7 +589,6 @@ worked example and the sizes quoted here. The AI tools are not authors. The auth
 \url{https://github.com/lefttosolve2/open-math-agents/pull/113220}.
 
 \bibitem{lib} Jeff Yong Kah Fai, \emph{ClassicalNumberTheory}, release \lean{v0.4.0}, 2026.
-\url{https://github.com/yongkahfai/lean-classical-number-theory}.
 \href{https://doi.org/10.5281/zenodo.25839184}{doi:10.5281/zenodo.25839184}.
 
 \end{thebibliography}
