@@ -105,6 +105,19 @@ def SiksekAt (L U M b t : ℕ) : Prop :=
   (∃ a q, 0 < q ∧ 2*q^3*U ≤ M ∧
     2*(q*(2*t+b) - a*M)^3 < M ∧ 2*(a*M - q*(2*t+b))^3 < M)
 
+/-- A single covered root suffices, even without a global covering theorem. -/
+theorem SiksekAt.represent {n L U M b t : ℕ} (good : SiksekAt L U M b t)
+    (root : n ≡ (2*t+b)^3 [MOD M]) (hn : n % 2 + b = 1)
+    (hl : L ≤ n) (hu : n ≤ U) : IsSumCubes 7 n := by
+  rcases good with ⟨m, hd, hm, low, high⟩ | ⟨a, q, hq, hsize, hr, hx'⟩
+  · have reduced := (root.of_dvd hd).trans
+      ((((Nat.mod_modEq t m).mul_left 2).add_right b).pow 3).symm
+    apply isSumCubes_seven_of_opposite_cube _ hm reduced (by omega) (by omega)
+    rw [Nat.pow_mod, show (2*(t%m)+b)%2 = b by omega]
+    rcases show b = 0 ∨ b = 1 by omega with h | h <;> rw [h] <;> norm_num <;> omega
+  · exact (cube_near_rational root hq
+      ((Nat.mul_le_mul_left _ hu).trans hsize) hr hx').mono (by decide)
+
 /-- A common modulus suffices for either parity. The offset shifts the
 root by half a period before reduction to each divisor. -/
 theorem isSumCubes_seven_of_offset_cover {n L U M b : ℕ} (hs : Squarefree M)
@@ -127,13 +140,6 @@ theorem isSumCubes_seven_of_offset_cover {n L U M b : ℕ} (hs : Squarefree M)
     refine hroot.trans ?_
     rw [← show (2*x)^3 = 8*x^3 by ring]
     exact (he.pow 3).symm
-  rcases cover t ht with ⟨m, hd, hm, low, high⟩ | ⟨a, q, hq, hsize, hr, hx'⟩
-  · have reduced := (root.of_dvd hd).trans
-      ((((Nat.mod_modEq t m).mul_left 2).add_right b).pow 3).symm
-    apply isSumCubes_seven_of_opposite_cube _ hm reduced (by omega) (by omega)
-    rw [Nat.pow_mod, show (2*(t%m)+b)%2 = b by omega]
-    rcases show b = 0 ∨ b = 1 by omega with h | h <;> rw [h] <;> norm_num <;> omega
-  · exact (cube_near_rational root hq
-      ((Nat.mul_le_mul_left _ hu).trans hsize) hr hx').mono (by decide)
+  exact (cover t ht).represent root hn hl hu
 
 end ClassicalNumberTheory

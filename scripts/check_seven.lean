@@ -1,6 +1,6 @@
 module
 
-import ClassicalNumberTheory.SevenCubesCoverage
+import ClassicalNumberTheory.SevenCubesSweep
 import ClassicalNumberTheory.SevenCubesBands
 
 open ClassicalNumberTheory
@@ -105,3 +105,24 @@ example : IsSumCubes 5 9000001 := isSumCubes_five_bands _ (by decide) (by decide
 example : IsSumCubes 5 90000000 := isSumCubes_five_bands _ (by decide) (by decide)
 example : IsSumCubes 7 89198919315228 := isSumCubes_seven_bands _ (by decide) (by decide)
 example : IsSumCubes 7 20005961234702904 := isSumCubes_seven_bands _ (by decide) (by decide)
+
+-- Unchecked suffixes and invalid proposed windows must remain in the gaps.
+example : CubeSweep.gaps 1 2 3 3 [(3,0,2)] 0 0 2 = [(0,2)] := by decide +kernel
+example : CubeSweep.gaps 1 2 3 3 [(3,0,2)] 1 0 2 = [(0,2)] := by decide +kernel
+example : CubeSweep.lifted 1 2 6 3 2 [(1,2)] [] 1 = [(1,2),(4,5)] := by decide +kernel
+
+private theorem outsideSweep {t : ℕ}
+    (h : (CubeSweep.firstGaps.any fun I => decide (I.1 ≤ t ∧ t ≤ I.2)) = false) :
+    ¬ InCubeGaps CubeSweep.firstGaps t := by
+  rintro ⟨I, hi, hl, hu⟩
+  have h' : (CubeSweep.firstGaps.any fun I => decide (I.1 ≤ t ∧ t ≤ I.2)) = true :=
+    List.any_eq_true.mpr ⟨I, hi, decide_eq_true ⟨hl, hu⟩⟩
+  exact Bool.false_ne_true (h.symm.trans h')
+
+-- Right endpoints of windows for the two different moduli.
+example : IsSumCubes 7 20005961332526339 :=
+  isSumCubes_seven_of_sweep (t := 100000) (b := 0) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (outsideSweep (by decide +kernel))
+example : IsSumCubes 7 20005961254356610 :=
+  isSumCubes_seven_of_sweep (t := 876561) (b := 1) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (outsideSweep (by decide +kernel))

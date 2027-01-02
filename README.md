@@ -45,6 +45,12 @@ The two-step argument with 11 reached 89,198,919,315,227. To go further, `CubeTa
 
 With five cubes through 90,000,000, ordinary ascent reaches 160,901,687,672 for six cubes. Scaling by 17 extends the six-cube range to 442,170,000,000 away from multiples of 17. Two-step ascent with parameter 271468 gives `isSumCubes_seven_iff_bands`. Lake disables asynchronous elaboration inside library modules to keep the large kernel checks sequential. When checking SevenCubesBands directly, use `lake env lean -DElab.async=false ClassicalNumberTheory/SevenCubesBands.lean`.
 
+### Automatic scan beyond the classification
+
+[SevenCubesSweep](ClassicalNumberTheory/SevenCubesSweep.lean) implements a conservative version of Siksek’s Algorithm 1. It checks each proposed deletion for both offsets and retains any unchecked suffix. `CubeSweep.lift` applies the scan to translated gaps at the next period.
+
+For 20,005,961,234,702,905 through 22,478,000,000,000,000 the first scan uses moduli 739623 and 783561. Of 79,139,661 root residues, 18,821,769 are covered. The remaining 182 intervals have total length 60,317,892. The theorem `isSumCubes_seven_of_sweep` requires a matching root outside those intervals. The full target interval remains open.
+
 ### Historical test window inside the extended range
 
 For `40892468475485 ≤ n ≤ 40959375979345`, the theorem `isSumCubes_seven_window_90339` applies whenever some `0 ≤ d ≤ 27001` has opposite parity to `n` and satisfies `d³ ≡ n (mod 90339)`. This sufficient condition covers a subset of the interval. The test suite also verifies a tower step from period 90339 to 451695, with five remaining gaps. A tower may overestimate its gaps. Closing it requires checking every surviving interval.
@@ -170,13 +176,14 @@ ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
             └────────────────────┬────────────────────┘
 ClassicalNumberTheory.SevenCubesIdentity (96 lines)
 ClassicalNumberTheory.SevenCubesRoot (83 lines)
-ClassicalNumberTheory.SevenCubesCriterion (139 lines)
+ClassicalNumberTheory.SevenCubesCriterion (145 lines)
 ClassicalNumberTheory.SevenCubesCertificates (104 lines)
 ClassicalNumberTheory.SevenCubesCoverage (133 lines)
 ClassicalNumberTheory.SevenCubesWide (51 lines)
 ClassicalNumberTheory.SevenCubesAscent (105 lines)
 ClassicalNumberTheory.SevenCubesBands (269 lines)
-                       ClassicalNumberTheory.lean (79 lines)
+ClassicalNumberTheory.SevenCubesSweep (123 lines)
+                       ClassicalNumberTheory.lean (81 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -201,20 +208,21 @@ ClassicalNumberTheory.SevenCubesBands (269 lines)
 | `ClassicalNumberTheory/SevenCubesTable.lean` | `66` | `2,643` | Checks all 455 small cases, extends the six-cube table to 50000 and joins the overlapping ascent intervals |
 | `ClassicalNumberTheory/SevenCubesIdentity.lean` | `96` | `3,950` | Watson's identity and Siksek's single-modulus criterion |
 | `ClassicalNumberTheory/SevenCubesRoot.lean` | `83` | `3,646` | Unique scaled cube roots for squarefree moduli and their restrictions |
-| `ClassicalNumberTheory/SevenCubesCriterion.lean` | `139` | `6,117` | Integer form of the multi-modulus criterion in Siksek (2016), Proposition 2.2 |
+| `ClassicalNumberTheory/SevenCubesCriterion.lean` | `145` | `6,426` | Integer form of the multi-modulus criterion in Siksek (2016), Proposition 2.2 |
 | `ClassicalNumberTheory/SevenCubesCertificates.lean` | `104` | `4,714` | Sound interval certificates and the one-tenth window of Siksek Lemma 2.3 |
 | `ClassicalNumberTheory/SevenCubesCoverage.lean` | `133` | `5,548` | Periodic gap lifting, checked sieve steps and a test family modulo 90339 |
 | `ClassicalNumberTheory/SevenCubesWide.lean` | `51` | `1,890` | Restricted five-cube table and exact seven-cube classification through 40892468475484 |
 | `ClassicalNumberTheory/SevenCubesAscent.lean` | `105` | `4,748` | Prime scaling and a two-step ascent through 89198919315227 |
 | `ClassicalNumberTheory/SevenCubesBands.lean` | `269` | `68,653` | Translated three-cube tables and ascent modulo 17 |
-| `ClassicalNumberTheory.lean` | `79` | `5,066` | Umbrella `public import` re-exporting all 26 submodules |
-| **Total** | **`7,458`** | **`417,591`** | **27 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesSweep.lean` | `123` | `4,793` | Automatic periodic interval scan for both offsets |
+| `ClassicalNumberTheory.lean` | `81` | `5,212` | Umbrella `public import` re-exporting all 27 submodules |
+| **Total** | **`7,589`** | **`422,839`** | **28 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`92` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`98` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -310,6 +318,12 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `isSumCubes_six_away_seventeen` | `SevenCubesBands` | Extended six-cube range away from multiples of 17 | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_bands` | `SevenCubesBands` | Seven cubes throughout [455, 20005961234702904] | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_iff_bands` | `SevenCubesBands` | Exact classification through 20005961234702904 inclusive | `[propext, Classical.choice, Quot.sound]` |
+| `SiksekAt.represent` | `SevenCubesCriterion` | A covered root gives seven cubes | `[propext, Classical.choice, Quot.sound]` |
+| `CubeSweep.sound` | `SevenCubesSweep` | All deletions are witnessed for both offsets | `[propext, Quot.sound]` |
+| `CubeSweep.stage` | `SevenCubesSweep` | Scan one full period | `[propext, Quot.sound]` |
+| `CubeSweep.lift` | `SevenCubesSweep` | Rescan only translated gaps | `[propext, Quot.sound]` |
+| `CubeSweep.firstGaps_size` | `SevenCubesSweep` | 182 remaining intervals of total length 60317892 | `[propext]` |
+| `isSumCubes_seven_of_sweep` | `SevenCubesSweep` | Represent targets whose supplied root avoids the remaining gaps | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -341,7 +355,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `92` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `98` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

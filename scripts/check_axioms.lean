@@ -94,3 +94,9 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_six_away_seventeen
 #print axioms ClassicalNumberTheory.isSumCubes_seven_bands
 #print axioms ClassicalNumberTheory.isSumCubes_seven_iff_bands
+#print axioms ClassicalNumberTheory.SiksekAt.represent
+#print axioms ClassicalNumberTheory.CubeSweep.sound
+#print axioms ClassicalNumberTheory.CubeSweep.stage
+#print axioms ClassicalNumberTheory.CubeSweep.lift
+#print axioms ClassicalNumberTheory.CubeSweep.firstGaps_size
+#print axioms ClassicalNumberTheory.isSumCubes_seven_of_sweep
