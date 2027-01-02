@@ -225,3 +225,8 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_seven_unequal_band
 #print axioms ClassicalNumberTheory.seven_unequal_all_residues
 #print axioms ClassicalNumberTheory.seven_unequal_neighbors
+#print axioms ClassicalNumberTheory.seven_progression_band
+#print axioms ClassicalNumberTheory.seven_short_residue
+#print axioms ClassicalNumberTheory.seven_progression_hit
+#print axioms ClassicalNumberTheory.seven_nearby_pair
+#print axioms ClassicalNumberTheory.seven_pair_between_squares

@@ -9,6 +9,7 @@ import ClassicalNumberTheory.SevenCubesTail
 import ClassicalNumberTheory.SevenCubesWeighted
 import ClassicalNumberTheory.SevenCubesOverlap
 import ClassicalNumberTheory.SevenCubesUnequal
+import ClassicalNumberTheory.SevenCubesProgressions
 import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
@@ -507,3 +508,17 @@ example : IsSumCubes 7 2817992391406848197945264 ∧ IsSumCubes 7 28179923914068
 example : IsSumCubes 7 2817992391406848137969707 :=
   isSumCubes_seven_unequal_band (B := 9999991) (i := 29)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+
+-- Arbitrary steps, including one sharing every prime factor of 30.
+example : ∃ i : ℕ, i^3 < 10*(2818*300001^3) ∧
+    IsSumCubes 7 (2818*300001^3 + 30*i) :=
+  seven_progression_hit (by decide) (by decide)
+example : ∃ a, 10^27 ≤ a ∧ (a-10^27)^3 < 10*10^27*97^3 ∧
+    a ≡ 96 [MOD 97] ∧ IsSumCubes 7 a :=
+  seven_short_residue (by decide) (by decide) _
+example : ∃ a, 406045955126290740 ≤ a ∧ (a-406045955126290740)^3 < 10*406045955126290740 ∧
+    IsSumCubes 7 a ∧ IsSumCubes 7 (a+1) := seven_nearby_pair (by decide)
+example : ∃ a, 49 < a ∧ a+1 < 64 ∧ IsSumCubes 7 a ∧ IsSumCubes 7 (a+1) :=
+  seven_pair_between_squares (n := 7) (by decide)
+example : ∃ a, 484 < a ∧ a+1 < 529 ∧ IsSumCubes 7 a ∧ IsSumCubes 7 (a+1) :=
+  seven_pair_between_squares (n := 22) (by decide)

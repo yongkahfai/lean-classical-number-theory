@@ -46,6 +46,7 @@ public import ClassicalNumberTheory.SevenCubesTail
 public import ClassicalNumberTheory.SevenCubesWeighted
 public import ClassicalNumberTheory.SevenCubesOverlap
 public import ClassicalNumberTheory.SevenCubesUnequal
+public import ClassicalNumberTheory.SevenCubesProgressions
 
 /-!
 # ClassicalNumberTheory
@@ -116,4 +117,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesWeighted`: Three paired-cube constructions and a two-out-of-three guarantee.
 - `ClassicalNumberTheory.SevenCubesOverlap`: Two weighted representations aligned at one target.
 - `ClassicalNumberTheory.SevenCubesUnequal`: Progressions in every residue class modulo 90 and consecutive pairs.
+- `ClassicalNumberTheory.SevenCubesProgressions`: Explicit gaps in progressions and consecutive pairs between positive squares.
 -/
