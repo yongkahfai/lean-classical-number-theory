@@ -34,35 +34,31 @@ def valid (L U M D x y m : ℕ) : Bool :=
   (SiksekCert.window m).check L U M 0 x y &&
   (SiksekCert.window m).check L U M 1 x y
 
-/-- A single gap list works for both parities. -/
-def gaps (L U M D : ℕ) (ws : Windows) : ℕ → ℕ → ℕ → List (ℕ × ℕ)
+/-- Scan with a caller-supplied test for deleting an inclusive block. -/
+def scan (check : ℕ → ℕ → ℕ → Bool) (ws : Windows) : ℕ → ℕ → ℕ → List (ℕ × ℕ)
   | 0, x, y => if x ≤ y then [(x,y)] else []
   | fuel+1, x, y =>
     if x ≤ y then
       let j := jump x y ws
-      let rest := gaps L U M D ws fuel (j.1+1) y
-      if valid L U M D x j.1 j.2 then rest else (x,j.1) :: rest
+      let rest := scan check ws fuel (j.1+1) y
+      if check x j.1 j.2 then rest else (x,j.1) :: rest
     else []
 
-theorem sound {L U M D t b : ℕ} (hb : b ≤ 1) (ws : Windows) (fuel x y : ℕ)
-    (lo : x ≤ t % D) (hi : t % D ≤ y) :
-    SiksekAt L U M b t ∨ InCubeGaps (gaps L U M D ws fuel x y) (t % D) := by
+theorem scan_sound {P : Prop} {t : ℕ} {check : ℕ → ℕ → ℕ → Bool}
+    (safe : ∀ a b m, check a b m = true → a ≤ t → t ≤ b → P)
+    (ws : Windows) (fuel x y : ℕ) (lo : x ≤ t) (hi : t ≤ y) :
+    P ∨ InCubeGaps (scan check ws fuel x y) t := by
   induction fuel generalizing x with
   | zero =>
-    rw [gaps, ite_eq_left (lo.trans hi)]
+    rw [scan, ite_eq_left (lo.trans hi)]
     exact .inr ⟨_, List.mem_singleton.mpr rfl, lo, hi⟩
   | succ fuel ih =>
-    rw [gaps, ite_eq_left (lo.trans hi)]
+    rw [scan, ite_eq_left (lo.trans hi)]
     dsimp only
     let j := jump x y ws
-    by_cases h : t % D ≤ j.1
+    by_cases h : t ≤ j.1
     · split
-      next ok =>
-        simp only [valid, Bool.and_eq_true, decide_eq_true_eq] at ok
-        have hd := Nat.mod_mod_of_dvd t ok.1.1.2
-        rcases show b = 0 ∨ b = 1 by omega with rfl | rfl
-        · exact .inl (SiksekCert.window_sound ok.1.2 lo h hd)
-        · exact .inl (SiksekCert.window_sound ok.2 lo h hd)
+      next ok => exact .inl (safe _ _ _ ok lo h)
       next => exact .inr ⟨_, List.mem_cons_self, lo, h⟩
     · have tail := ih (j.1+1) (by omega)
       split
@@ -70,6 +66,20 @@ theorem sound {L U M D t b : ℕ} (hb : b ≤ 1) (ws : Windows) (fuel x y : ℕ)
       · rcases tail with done | ⟨I, mem, low, high⟩
         · exact .inl done
         exact .inr ⟨I, List.mem_cons_of_mem _ mem, low, high⟩
+
+/-- A single gap list works for both parities. -/
+def gaps (L U M D : ℕ) := scan (valid L U M D)
+
+theorem sound {L U M D t b : ℕ} (hb : b ≤ 1) (ws : Windows) (fuel x y : ℕ)
+    (lo : x ≤ t % D) (hi : t % D ≤ y) :
+    SiksekAt L U M b t ∨ InCubeGaps (gaps L U M D ws fuel x y) (t % D) := by
+  refine scan_sound (check := valid L U M D) ?_ ws fuel x y lo hi
+  intro a z m ok low high
+  simp only [valid, Bool.and_eq_true, decide_eq_true_eq] at ok
+  have hd := Nat.mod_mod_of_dvd t ok.1.1.2
+  rcases show b = 0 ∨ b = 1 by omega with rfl | rfl
+  · exact SiksekCert.window_sound ok.1.2 low high hd
+  · exact SiksekCert.window_sound ok.2 low high hd
 
 theorem stage (L U M D : ℕ) (hd : 0 < D) (ws : Windows) (fuel : ℕ)
     {b : ℕ} (hb : b ≤ 1) :

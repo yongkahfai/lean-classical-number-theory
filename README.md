@@ -66,6 +66,19 @@ The theorem `seven_classification_iff_remaining` further excludes targets covere
 
 The theorem `isSumCubes_seven_of_mixed_cover` permits each root to use either the even cube or the shifted Watson criterion. The tests apply both choices to 116,296,091,002,840,004. The band through 159,000,000,000,000,000 still requires a qualifying small root and does not extend the unconditional classification.
 
+### Mixed scan above the finite cutoff
+
+[SevenCubesMixedSweep](ClassicalNumberTheory/SevenCubesMixedSweep.lean) treats even targets from 115,128,164,368,392,425 through 124,000,000,000,000,000. The common period is 61,452,453. The control uses the shifted Watson window modulo 1,307,499. The mixed runs also use the eligible even windows modulo 690,477 and 740,391.
+
+| Scan | Remaining intervals | Sum of their lengths | Root residues covered at least |
+|---|---:|---:|---:|
+| Watson only | 48 | 52,623,080 | 8,829,373 |
+| Mixed, n mod 8 = 2 | 109 | 42,241,091 | 19,211,362 |
+| Mixed, n mod 8 = 4 | 144 | 31,639,385 | 29,813,068 |
+| Mixed, n mod 8 = 6 | 111 | 39,379,300 | 22,073,153 |
+
+The kernel checks the interval counts and summed lengths. Subtracting those lengths from the period gives conservative coverage bounds even without assuming disjointness. These are counts of root residues. The theorem `seven_even_failure_in_gaps` proves that any even failure in the band must have its unique scaled root in a surviving interval. No claim of complete coverage follows.
+
 ### Automatic scan inside the extended range
 
 [SevenCubesSweep](ClassicalNumberTheory/SevenCubesSweep.lean) implements a conservative version of Siksek’s Algorithm 1. It checks each proposed deletion for both offsets and retains any unchecked suffix. `CubeSweep.lift` applies the scan to translated gaps at the next period.
@@ -203,10 +216,11 @@ ClassicalNumberTheory.SevenCubesCoverage (133 lines)
 ClassicalNumberTheory.SevenCubesWide (51 lines)
 ClassicalNumberTheory.SevenCubesAscent (105 lines)
 ClassicalNumberTheory.SevenCubesBands (595 lines)
-ClassicalNumberTheory.SevenCubesSweep (123 lines)
+ClassicalNumberTheory.SevenCubesSweep (133 lines)
 ClassicalNumberTheory.SevenCubesDescent (120 lines)
 ClassicalNumberTheory.SevenCubesEven (132 lines)
-                       ClassicalNumberTheory.lean (85 lines)
+ClassicalNumberTheory.SevenCubesMixedSweep (112 lines)
+                       ClassicalNumberTheory.lean (87 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -237,17 +251,18 @@ ClassicalNumberTheory.SevenCubesEven (132 lines)
 | `ClassicalNumberTheory/SevenCubesWide.lean` | `51` | `1,890` | Restricted five-cube table and exact seven-cube classification through 40892468475484 |
 | `ClassicalNumberTheory/SevenCubesAscent.lean` | `105` | `4,748` | Prime scaling and a two-step ascent through 89198919315227 |
 | `ClassicalNumberTheory/SevenCubesBands.lean` | `595` | `185,777` | Translated three-cube tables and ascent modulo 17 |
-| `ClassicalNumberTheory/SevenCubesSweep.lean` | `123` | `4,795` | Automatic periodic interval scan for both offsets |
+| `ClassicalNumberTheory/SevenCubesSweep.lean` | `133` | `5,290` | Automatic periodic interval scan for both offsets |
 | `ClassicalNumberTheory/SevenCubesDescent.lean` | `120` | `5,025` | Least counterexamples and scaled exceptions |
 | `ClassicalNumberTheory/SevenCubesEven.lean` | `132` | `5,604` | Even seventh cubes and mixed root covers |
-| `ClassicalNumberTheory.lean` | `85` | `5,491` | Umbrella `public import` re-exporting all 29 submodules |
-| **Total** | **`8,171`** | **`550,873`** | **30 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesMixedSweep.lean` | `112` | `4,764` | Verified mixed scan for even targets |
+| `ClassicalNumberTheory.lean` | `87` | `5,634` | Umbrella `public import` re-exporting all 30 submodules |
+| **Total** | **`8,295`** | **`556,275`** | **31 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`111` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`117` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -362,6 +377,12 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `isSumCubes_seven_of_mixed_cover` | `SevenCubesEven` | Mixed root cover for even targets | `[propext, Classical.choice, Quot.sound]` |
 | `SevenTailCase.even_residues` | `SevenCubesEven` | Reduction to residues 2, 4 and 6 modulo 8 | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_even_band` | `SevenCubesEven` | Conditional band with even seventh cube beyond the finite cutoff | `[propext, Classical.choice, Quot.sound]` |
+| `CubeSweep.scan_sound` | `SevenCubesSweep` | Generic interval scan preserves unverified targets | `[propext, Quot.sound]` |
+| `CubeSweep.mixedCheck_sound` | `SevenCubesMixedSweep` | Each accepted block has a Watson or Legendre witness | `[propext, Classical.choice, Quot.sound]` |
+| `CubeSweep.mixedScan_sound` | `SevenCubesMixedSweep` | Mixed scan retains all roots without a witness | `[propext, Classical.choice, Quot.sound]` |
+| `CubeSweep.mixedGaps_stats` | `SevenCubesMixedSweep` | Counts and total interval lengths for four scans | `[propext]` |
+| `isSumCubes_seven_of_mixed_scan` | `SevenCubesMixedSweep` | Seven cubes for every even target with a covered root | `[propext, Classical.choice, Quot.sound]` |
+| `seven_even_failure_in_gaps` | `SevenCubesMixedSweep` | Unique scaled root in the surviving intervals for any even failure | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -393,7 +414,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `111` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `117` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

@@ -113,3 +113,9 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_seven_of_mixed_cover
 #print axioms ClassicalNumberTheory.SevenTailCase.even_residues
 #print axioms ClassicalNumberTheory.isSumCubes_seven_even_band
+#print axioms ClassicalNumberTheory.CubeSweep.scan_sound
+#print axioms ClassicalNumberTheory.CubeSweep.mixedCheck_sound
+#print axioms ClassicalNumberTheory.CubeSweep.mixedScan_sound
+#print axioms ClassicalNumberTheory.CubeSweep.mixedGaps_stats
+#print axioms ClassicalNumberTheory.isSumCubes_seven_of_mixed_scan
+#print axioms ClassicalNumberTheory.seven_even_failure_in_gaps

@@ -4,6 +4,7 @@ import ClassicalNumberTheory.SevenCubesSweep
 import ClassicalNumberTheory.SevenCubesBands
 import ClassicalNumberTheory.SevenCubesDescent
 import ClassicalNumberTheory.SevenCubesEven
+import ClassicalNumberTheory.SevenCubesMixedSweep
 
 open ClassicalNumberTheory
 
@@ -191,3 +192,33 @@ example : IsSumCubes 7 116296091002840004 :=
   mixedExample (.inl (.inl ⟨1386795, by decide, by decide, by decide, by decide⟩))
 example : IsSumCubes 7 116296091002840004 :=
   mixedExample (.inr ⟨710001, by decide, by decide, .inl rfl, by decide, by decide⟩)
+
+-- Inclusive endpoints of the three mixed windows beyond the finite cutoff.
+private theorem mixedOutside {r t : ℕ}
+    (ok : ((CubeSweep.mixedGaps r).any fun I => decide (I.1 ≤ t ∧ t ≤ I.2)) = false) :
+    ¬ InCubeGaps (CubeSweep.mixedGaps r) t := by
+  rintro ⟨I, hi, hl, hu⟩
+  have yes : ((CubeSweep.mixedGaps r).any fun I => decide (I.1 ≤ t ∧ t ≤ I.2)) = true :=
+    List.any_eq_true.mpr ⟨I, hi, decide_eq_true ⟨hl, hu⟩⟩
+  exact Bool.false_ne_true (ok.symm.trans yes)
+example : IsSumCubes 7 115128164765783722 :=
+  isSumCubes_seven_of_mixed_scan (t := 146075) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (mixedOutside (by decide +kernel))
+example : IsSumCubes 7 115128164648850756 :=
+  isSumCubes_seven_of_mixed_scan (t := 173766) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (mixedOutside (by decide +kernel))
+example : IsSumCubes 7 115128164771755662 :=
+  isSumCubes_seven_of_mixed_scan (t := 173766) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (mixedOutside (by decide +kernel))
+example : IsSumCubes 7 115128164393121778 :=
+  isSumCubes_seven_of_mixed_scan (t := 653750) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (mixedOutside (by decide +kernel))
+example : IsSumCubes 7 115128164811980484 :=
+  isSumCubes_seven_of_mixed_scan (t := 841608) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (mixedOutside (by decide +kernel))
+
+-- One step past the even window and the wrong residue class must both fail.
+example : CubeSweep.mixedCheck 115128164368392425 124000000000000000 61452453
+    2 0 146076 740391 = false := by decide +kernel
+example : CubeSweep.mixedCheck 115128164368392425 124000000000000000 61452453
+    6 0 146075 740391 = false := by decide +kernel

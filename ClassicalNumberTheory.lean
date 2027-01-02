@@ -29,6 +29,7 @@ public import ClassicalNumberTheory.SevenCubesBands
 public import ClassicalNumberTheory.SevenCubesSweep
 public import ClassicalNumberTheory.SevenCubesDescent
 public import ClassicalNumberTheory.SevenCubesEven
+public import ClassicalNumberTheory.SevenCubesMixedSweep
 
 /-!
 # ClassicalNumberTheory
@@ -82,4 +83,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesSweep`: Automatic periodic interval scan for both offsets.
 - `ClassicalNumberTheory.SevenCubesDescent`: Least counterexamples and scaled exceptions.
 - `ClassicalNumberTheory.SevenCubesEven`: Even seventh cubes and mixed root covers.
+- `ClassicalNumberTheory.SevenCubesMixedSweep`: Verified mixed scan for even targets.
 -/
