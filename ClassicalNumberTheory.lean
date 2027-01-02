@@ -41,6 +41,8 @@ public import ClassicalNumberTheory.SevenCubesLift
 public import ClassicalNumberTheory.SevenCubesGap
 public import ClassicalNumberTheory.SevenCubesGapTable
 public import ClassicalNumberTheory.SevenCubesShift17
+public import ClassicalNumberTheory.SevenCubes345
+public import ClassicalNumberTheory.SevenCubes345Sieve
 public import ClassicalNumberTheory.SevenCubesShiftTable
 public import ClassicalNumberTheory.SevenCubesScaled
 public import ClassicalNumberTheory.SevenCubesScaledTable
@@ -114,7 +116,9 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesGap`: Shifted prime sieve and checked arithmetic progressions.
 - `ClassicalNumberTheory.SevenCubesGapTable`: 100472 certified intervals with 161545 Watson witnesses.
 - `ClassicalNumberTheory.SevenCubesShift17`: Shifted inner searches modulo 17 and a two-remainder sieve.
-- `ClassicalNumberTheory.SevenCubesShiftTable`: 34500 certified intervals with 16077 Watson witnesses.
+- `ClassicalNumberTheory.SevenCubes345`: Five cubes through 345 million above the known threshold and two longer six-cube intervals.
+- `ClassicalNumberTheory.SevenCubes345Sieve`: Six outer primes and reconstructed congruence points.
+- `ClassicalNumberTheory.SevenCubesShiftTable`: 91500 certified intervals with 17815 Watson witnesses.
 - `ClassicalNumberTheory.SevenCubesScaled`: Small-divisor sieve and packed Watson checks for scaled exceptions.
 - `ClassicalNumberTheory.SevenCubesScaledTable`: 326343 multiplier and exception pairs between the 59 and 71 windows.
 - `ClassicalNumberTheory.SevenCubesTail`: Reduction of the full classification to the surviving targets.

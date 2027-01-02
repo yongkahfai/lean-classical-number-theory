@@ -120,22 +120,24 @@ namespace SevenGap
 
 /-- The last congruent point can precede both cubes. Check congruences
 directly so truncated natural subtraction does not lose information. -/
-def shifted (D low high fuel i w : ℕ) : Bool :=
+def shiftedWith (U V D low high fuel i w : ℕ) : Bool :=
   let z := w%1152921504606846976
   decide (low ≤ start i ∧ start (i+1) ≤ high+1 ∧
-    start (i+1) ≤ (i+2)^3+1893863000001 ∧
+    start (i+1) ≤ (i+2)^3+U+1 ∧
     (i+1)^3+1816413036043 ≤ (i+2)^3+1008726541952 ∧
-    start (i+1) ≤ (i+1)^3+3686601000001 ∧
+    start (i+1) ≤ (i+1)^3+V+1 ∧
     z ≤ (i+2)^3+1008726541952 ∧ D ∣ z ∧
     z ≡ (i+2)^3 [MOD 17] ∧ z ≡ (i+1)^3 [MOD 23]) &&
   scanStep (D*17*23) (start (i+1)) fuel z (w/1152921504606846976)
 
-theorem shifted_sound {D low high fuel i w n : ℕ}
+theorem shiftedWith_sound {U V D low high fuel i w n : ℕ}
+    (first : ∀ {a}, ¬ 17 ∣ a → 1290741 ≤ a → a ≤ U → IsSumCubes 6 a)
+    (second : ∀ {a}, ¬ 23 ∣ a → 1816413036043 ≤ a → a ≤ V → IsSumCubes 6 a)
     (rule : ∀ {x}, low ≤ x → x ≤ high → ¬ IsSumCubes 7 x → D ∣ x)
     (cp : Nat.Coprime D 17) (cq : Nat.Coprime (D*17) 23)
-    (ok : shifted D low high fuel i w = true)
+    (ok : shiftedWith U V D low high fuel i w = true)
     (lo : start i ≤ n) (hi : n < start (i+1)) : IsSumCubes 7 n := by
-  simp only [shifted,Bool.and_eq_true,decide_eq_true_eq] at ok
+  simp only [shiftedWith,Bool.and_eq_true,decide_eq_true_eq] at ok
   obtain ⟨⟨a,b,c,d,e,upper,mz,az,bz⟩,pass⟩ := ok
   by_contra bad
   have mult := rule (a.trans lo) (by omega) bad
@@ -152,8 +154,17 @@ theorem shifted_sound {D low high fuel i w n : ℕ}
         ((Nat.modEq_iff_dvd' gt.le).mp (az.trans x))
       exact scanStep_sound hi _ _ _ pass gt
         (cq.mul_dvd_of_dvd_of_dvd q ((Nat.modEq_iff_dvd' gt.le).mp (bz.trans y)))
-    exact ⟨i+1,n-(i+1)^3,by omega,isSumCubes_six_away_twenty_three hb (by omega) (by omega)⟩
-  exact ⟨i+2,n-(i+2)^3,by omega,isSumCubes_six_shift17 ha (by omega) (by omega)⟩
+    exact ⟨i+1,n-(i+1)^3,by omega,second hb (by omega) (by omega)⟩
+  exact ⟨i+2,n-(i+2)^3,by omega,first ha (by omega) (by omega)⟩
+
+abbrev shifted := shiftedWith 1893863000000 3686601000000
+
+theorem shifted_sound {D low high fuel i w n : ℕ}
+    (rule : ∀ {x}, low ≤ x → x ≤ high → ¬ IsSumCubes 7 x → D ∣ x)
+    (cp : Nat.Coprime D 17) (cq : Nat.Coprime (D*17) 23)
+    (ok : shifted D low high fuel i w = true)
+    (lo : start i ≤ n) (hi : n < start (i+1)) : IsSumCubes 7 n :=
+  shiftedWith_sound isSumCubes_six_shift17 isSumCubes_six_away_twenty_three rule cp cq ok lo hi
 
 abbrev before59 := shifted 77081860213 406045955126290741 423287814077000000 1
 abbrev between59 := shifted 1306472207 406045955126290741 465484375001290740 2

@@ -6,7 +6,8 @@ from generate_seven_gap import BATCH, STOP as FIRST, emit_batches, witness
 
 MIDDLE = 750798
 LATE = 761998
-STOP = 774998
+EXTENDED = 774998
+STOP = 831998
 OUTPUT = Path("ClassicalNumberTheory/SevenCubesShiftTable.lean")
 
 
@@ -26,6 +27,9 @@ def row(i, choices):
     word = z
     for j, n in enumerate(targets):
         word |= witness(n, choices) << (60 + 41*j)
+    # Lean reconstructs the preceding point for the 345M extension.
+    if i >= EXTENDED:
+        word >>= 60
     return word, len(targets)
 
 
@@ -33,10 +37,11 @@ def generate():
     bands = [
         (FIRST, MIDDLE, BATCH, "before59_sound", 690005),
         (MIDDLE, LATE, BATCH, "between59_sound", 690005),
-        (LATE, STOP, BATCH, "after59_sound", 690005),
+        (LATE, EXTENDED, BATCH, "after59_sound", 690005),
+        (EXTENDED, STOP, BATCH, "row345_sound", 690005),
     ]
     imports = """public import ClassicalNumberTheory.SevenCubesGapTable
-public import ClassicalNumberTheory.SevenCubesShift17"""
+public import ClassicalNumberTheory.SevenCubes345Sieve"""
     lines, total, proof = emit_batches(bands, row, imports, "scripts/generate_seven_shift17.py")
     previous = (FIRST+2)**3 + 1290740
     high = (STOP+2)**3 + 1290740

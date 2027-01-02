@@ -526,7 +526,7 @@ example : ∃ a, 484 < a ∧ a+1 < 529 ∧ IsSumCubes 7 a ∧ IsSumCubes 7 (a+1)
 
 -- Both ends of the extension and the two changes of divisor.
 example : IsSumCubes 7 406045955126290741 := seven_shift_table _ (by decide) (by decide)
-example : IsSumCubes 7 465484375001290740 := isSumCubes_seven_shift_table _ (by decide) le_rfl
+example : IsSumCubes 7 465484375001290740 := isSumCubes_seven_shift_table _ (by decide) (by decide)
 example : SevenGap.before59 750797 0x5df8ce0c1f3cd84 = true := by decide +kernel
 example : SevenGap.between59 750798 0x9800ff97555df9b0c2f4ee33f = true := by decide +kernel
 example : SevenGap.between59 761997 0xe6d6ffa0d3623e5d8c9a9b9b9 = true := by decide +kernel
@@ -539,3 +539,14 @@ example : SevenGap.between59 750800
     0x63a97f32be95329f98ab5df9dbdc6b49d14 = true := by decide +kernel
 example : SevenGap.between59 750800
     (0x63a97f32be95329f98ab5df9dbdc6b49d14 % 2^101) = false := by decide +kernel
+
+-- The extended five-cube table and the first and last new seventh bases.
+example : IsSumCubes 5 303000001 := isSumCubes_five_345M _ (by decide) (by decide)
+example : IsSumCubes 5 345000000 := isSumCubes_five_345M _ (by decide) le_rfl
+example : IsSumCubes 7 465484375001290741 := seven_shift_table _ (by decide) (by decide)
+example : IsSumCubes 7 575930368001290740 := isSumCubes_seven_shift_table _ (by decide) le_rfl
+example : SevenGap.row345 774998 0 = true := by decide +kernel
+example : SevenGap.row345 831997 0 = true := by decide +kernel
+example : SevenGap.row345 775008 0x10b8eff96a1 = true := by decide +kernel
+example : SevenGap.row345 775008 0 = false := by decide +kernel
+example : SevenGap.row345 775008 0x10b8eff96a2 = false := by decide +kernel

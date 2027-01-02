@@ -240,3 +240,9 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.seven_shift_table
 #print axioms ClassicalNumberTheory.isSumCubes_seven_shift_table
 #print axioms ClassicalNumberTheory.isSumCubes_seven_iff_shift_table
+#print axioms ClassicalNumberTheory.SevenGap.shiftedWith_sound
+#print axioms ClassicalNumberTheory.isSumCubes_five_345M
+#print axioms ClassicalNumberTheory.isSumCubes_six_345_17
+#print axioms ClassicalNumberTheory.isSumCubes_six_345_23
+#print axioms ClassicalNumberTheory.seven_345_multiple
+#print axioms ClassicalNumberTheory.SevenGap.row345_sound

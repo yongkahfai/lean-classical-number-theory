@@ -37,7 +37,7 @@ theorem isSumCubes_seven_scaled_divisor {e a d : ℕ} (he : e ∈ sevenCubeExcep
   exact h.scale c
 
 def SevenRemaining (n : ℕ) : Prop :=
-  465484375001290740 < n ∧ SevenLiftObstructions n ∧ ¬ HasSevenWindow n ∧
+  575930368001290740 < n ∧ SevenLiftObstructions n ∧ ¬ HasSevenWindow n ∧
     (SevenCubeFree n ∨ (1319475050511000000 < n ∧
       ∃ p e : ℕ, p.Prime ∧ 142709 ≤ p ∧ e ∈ sevenCubeExceptions ∧ n = p^3*e))
 
