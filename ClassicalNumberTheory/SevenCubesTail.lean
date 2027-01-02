@@ -1,6 +1,6 @@
 module
 
-public import ClassicalNumberTheory.SevenCubesGapTable
+public import ClassicalNumberTheory.SevenCubesShiftTable
 public import ClassicalNumberTheory.SevenCubesScaledTable
 
 /-! Reduction to cube-free targets and large prime multiples of exceptions. -/
@@ -37,7 +37,7 @@ theorem isSumCubes_seven_scaled_divisor {e a d : ℕ} (he : e ∈ sevenCubeExcep
   exact h.scale c
 
 def SevenRemaining (n : ℕ) : Prop :=
-  406045955126290740 < n ∧ SevenLiftObstructions n ∧ ¬ HasSevenWindow n ∧
+  465484375001290740 < n ∧ SevenLiftObstructions n ∧ ¬ HasSevenWindow n ∧
     (SevenCubeFree n ∨ (1319475050511000000 < n ∧
       ∃ p e : ℕ, p.Prime ∧ 142709 ≤ p ∧ e ∈ sevenCubeExceptions ∧ n = p^3*e))
 
@@ -46,7 +46,7 @@ theorem seven_least_failure_scaled {n : ℕ} (hn : 455 ≤ n) (bad : ¬ IsSumCub
   obtain ⟨_,obs,miss,kind⟩ := seven_least_failure_lift hn bad before
   refine ⟨?_,obs,miss,?_⟩
   · by_contra! small
-    exact bad (isSumCubes_seven_gap n hn small)
+    exact bad (isSumCubes_seven_shift_table n hn small)
   rcases kind with free | ⟨_,p,e,prime,lo,he,rfl⟩
   · exact .inl free
   refine .inr ⟨?_,p,e,prime,?_,he,rfl⟩

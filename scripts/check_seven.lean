@@ -5,6 +5,7 @@ import ClassicalNumberTheory.SevenCubesBands
 import ClassicalNumberTheory.SevenCubesDescent
 import ClassicalNumberTheory.SevenCubesLift
 import ClassicalNumberTheory.SevenCubesGapTable
+import ClassicalNumberTheory.SevenCubesShiftTable
 import ClassicalNumberTheory.SevenCubesTail
 import ClassicalNumberTheory.SevenCubesWeighted
 import ClassicalNumberTheory.SevenCubesOverlap
@@ -522,3 +523,19 @@ example : ∃ a, 49 < a ∧ a+1 < 64 ∧ IsSumCubes 7 a ∧ IsSumCubes 7 (a+1) :
   seven_pair_between_squares (n := 7) (by decide)
 example : ∃ a, 484 < a ∧ a+1 < 529 ∧ IsSumCubes 7 a ∧ IsSumCubes 7 (a+1) :=
   seven_pair_between_squares (n := 22) (by decide)
+
+-- Both ends of the extension and the two changes of divisor.
+example : IsSumCubes 7 406045955126290741 := seven_shift_table _ (by decide) (by decide)
+example : IsSumCubes 7 465484375001290740 := isSumCubes_seven_shift_table _ (by decide) le_rfl
+example : SevenGap.before59 750797 0x5df8ce0c1f3cd84 = true := by decide +kernel
+example : SevenGap.between59 750798 0x9800ff97555df9b0c2f4ee33f = true := by decide +kernel
+example : SevenGap.between59 761997 0xe6d6ffa0d3623e5d8c9a9b9b9 = true := by decide +kernel
+example : SevenGap.after59 761998 0x623e554298d942d = true := by decide +kernel
+-- The preceding point can lie below the seventh cube. Reject corruption
+-- of that point and truncation of the second witness.
+example : SevenGap.before59 740498 0x5a28e6914d76bdc = true := by decide +kernel
+example : SevenGap.before59 740498 0x5a28e6914d76bdd = false := by decide +kernel
+example : SevenGap.between59 750800
+    0x63a97f32be95329f98ab5df9dbdc6b49d14 = true := by decide +kernel
+example : SevenGap.between59 750800
+    (0x63a97f32be95329f98ab5df9dbdc6b49d14 % 2^101) = false := by decide +kernel

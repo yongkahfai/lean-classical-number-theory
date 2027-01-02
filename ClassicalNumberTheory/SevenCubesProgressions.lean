@@ -132,9 +132,9 @@ theorem seven_progression_hit {M N : ℕ} (pos : 0 < M)
 a consecutive pair starts within a distance whose cube is below 10N. -/
 theorem seven_nearby_pair {N : ℕ} (hn : 455 ≤ N) :
     ∃ a, N ≤ a ∧ (a-N)^3 < 10*N ∧ IsSumCubes 7 a ∧ IsSumCubes 7 (a+1) := by
-  by_cases finite : N < 406045955126290740
+  by_cases finite : N < 465484375001290740
   · exact ⟨N,le_rfl,by rw [Nat.sub_self]; norm_num; omega,
-      isSumCubes_seven_gap N hn finite.le,isSumCubes_seven_gap _ (by omega) finite⟩
+      isSumCubes_seven_shift_table N hn finite.le,isSumCubes_seven_shift_table _ (by omega) finite⟩
   obtain ⟨B,big,odd,unit,lo,hi⟩ := choose_scale (M := 5) (by decide)
     (le_trans (by decide) (Nat.le_of_not_lt finite))
   obtain ⟨a,low,lt,eq⟩ := next_residue N ((4*B)^3 + 2500*B^3) (p := 30*B) (by omega)

@@ -230,3 +230,13 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.seven_progression_hit
 #print axioms ClassicalNumberTheory.seven_nearby_pair
 #print axioms ClassicalNumberTheory.seven_pair_between_squares
+#print axioms ClassicalNumberTheory.isSumCubes_six_shift17
+#print axioms ClassicalNumberTheory.isSumCubes_seven_shift17
+#print axioms ClassicalNumberTheory.seven_shift17_multiple
+#print axioms ClassicalNumberTheory.SevenGap.shifted_sound
+#print axioms ClassicalNumberTheory.SevenGap.before59_sound
+#print axioms ClassicalNumberTheory.SevenGap.between59_sound
+#print axioms ClassicalNumberTheory.SevenGap.after59_sound
+#print axioms ClassicalNumberTheory.seven_shift_table
+#print axioms ClassicalNumberTheory.isSumCubes_seven_shift_table
+#print axioms ClassicalNumberTheory.isSumCubes_seven_iff_shift_table
