@@ -51,6 +51,16 @@ The final 21 bands extend five cubes to 303,000,000. With parameter 10028, ordin
 
 Lake disables asynchronous elaboration inside library modules to keep the large kernel checks sequential. When checking SevenCubesBands directly, use `lake env lean -DElab.async=false ClassicalNumberTheory/SevenCubesBands.lean`.
 
+### Arbitrarily long runs of seven-cube sums
+
+[SevenCubesClusters](ClassicalNumberTheory/SevenCubesClusters.lean) proves `seven_consecutive`. For every length r and cutoff A, there exists B > A such that every integer in [B,B+r) is a sum of seven nonnegative cubes. The theorem gives no upper bound on the next such B and leaves open the possibility of isolated exceptions.
+
+The argument uses only integer estimates.
+
+1. If every sufficiently large dyadic interval contained at most m primes congruent to 5 modulo 6, the number of such primes below X would grow by at most m at each doubling. The multiples of primes above the cutoff X would account for at most 2mY/X integers up to Y. For suitable X and Y this contradicts the finite sieve lower bound for integers congruent to 5 modulo 6 with no smaller class prime factor.
+2. Split a prime-rich interval into 100 equal parts. One part supplies as many distinct primes as needed with 1200k ≤ 101p and p < 12k for a common k. Choose a further class prime Q larger than their product P. The interval starting at 1800(kQ)³ of length 6PQ satisfies all the Watson inequalities.
+3. With 8s primes, `seven_dense_intervals` gives an uncovered fraction at most 2⁻ˢ. Taking s = r+1 and length greater than 2r leaves a valid starting point, since each missed integer spoils at most r starts.
+
 ### Unbounded counts for seven cubes
 
 [SevenCubesManyModuli](ClassicalNumberTheory/SevenCubesManyModuli.lean) proves two lower bounds for sums of seven nonnegative cubes.
@@ -259,7 +269,8 @@ ClassicalNumberTheory.SevenCubesThreeStep (251 lines)
 ClassicalNumberTheory.SevenCubesDensity (208 lines)
 ClassicalNumberTheory.SevenCubesFourModuli (274 lines)
 ClassicalNumberTheory.SevenCubesManyModuli (364 lines)
-                       ClassicalNumberTheory.lean (95 lines)
+ClassicalNumberTheory.SevenCubesClusters (267 lines)
+                       ClassicalNumberTheory.lean (97 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -298,14 +309,15 @@ ClassicalNumberTheory.SevenCubesManyModuli (364 lines)
 | `ClassicalNumberTheory/SevenCubesDensity.lean` | `208` | `8,883` | Unbounded counts in prefixes and short intervals |
 | `ClassicalNumberTheory/SevenCubesFourModuli.lean` | `274` | `12,291` | Four simultaneous Watson moduli and a 31 percent prefix bound |
 | `ClassicalNumberTheory/SevenCubesManyModuli.lean` | `364` | `16,620` | Large prefix and dyadic counts using 54 simultaneous moduli |
-| `ClassicalNumberTheory.lean` | `95` | `6,273` | Umbrella `public import` re-exporting all 34 submodules |
-| **Total** | **`9,405`** | **`648,219`** | **35 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesClusters.lean` | `267` | `11,774` | Prime clusters and arbitrarily long runs of seven-cube sums |
+| `ClassicalNumberTheory.lean` | `97` | `6,435` | Umbrella `public import` re-exporting all 35 submodules |
+| **Total** | **`9,674`** | **`660,155`** | **36 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`149` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`153` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -458,6 +470,10 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `seven_prefix_count_many` | `SevenCubesManyModuli` | Prefix count with a constant error term | `[propext, Classical.choice, Quot.sound]` |
 | `seven_prefix_count_99` | `SevenCubesManyModuli` | 99 percent for sufficiently large prefixes | `[propext, Classical.choice, Quot.sound]` |
 | `seven_dyadic_count_99` | `SevenCubesManyModuli` | 99 percent for sufficiently large dyadic intervals | `[propext, Classical.choice, Quot.sound]` |
+| `ClassCluster.dyadic` | `SevenCubesClusters` | Unbounded class prime counts in dyadic intervals | `[propext, Classical.choice, Quot.sound]` |
+| `ClassCluster.narrow` | `SevenCubesClusters` | Exactly m distinct class primes in a narrow window | `[propext, Classical.choice, Quot.sound]` |
+| `seven_dense_intervals` | `SevenCubesClusters` | Arbitrarily long intervals with arbitrarily small relative error | `[propext, Classical.choice, Quot.sound]` |
+| `seven_consecutive` | `SevenCubesClusters` | Arbitrarily long runs of seven-cube sums beyond any cutoff | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -489,7 +505,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `149` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `153` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

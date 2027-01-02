@@ -34,6 +34,7 @@ public import ClassicalNumberTheory.SevenCubesThreeStep
 public import ClassicalNumberTheory.SevenCubesDensity
 public import ClassicalNumberTheory.SevenCubesFourModuli
 public import ClassicalNumberTheory.SevenCubesManyModuli
+public import ClassicalNumberTheory.SevenCubesClusters
 
 /-!
 # ClassicalNumberTheory
@@ -92,4 +93,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesDensity`: Unbounded counts in prefixes and short intervals.
 - `ClassicalNumberTheory.SevenCubesFourModuli`: Four simultaneous Watson moduli and a 31 percent prefix bound.
 - `ClassicalNumberTheory.SevenCubesManyModuli`: Large prefix and dyadic counts using 54 simultaneous moduli.
+- `ClassicalNumberTheory.SevenCubesClusters`: Prime clusters and arbitrarily long runs of seven-cube sums.
 -/

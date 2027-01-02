@@ -151,3 +151,7 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.ManyModuli.geometric
 #print axioms ClassicalNumberTheory.ManyModuli.count_geometric
 #print axioms ClassicalNumberTheory.ManyModuli.count_halving
+#print axioms ClassicalNumberTheory.ClassCluster.dyadic
+#print axioms ClassicalNumberTheory.ClassCluster.narrow
+#print axioms ClassicalNumberTheory.seven_dense_intervals
+#print axioms ClassicalNumberTheory.seven_consecutive

@@ -6,6 +6,7 @@ import ClassicalNumberTheory.SevenCubesDescent
 import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
+import ClassicalNumberTheory.SevenCubesClusters
 import ClassicalNumberTheory.SevenCubesEven
 import ClassicalNumberTheory.SevenCubesMixedSweep
 
@@ -299,3 +300,11 @@ example : ∃ S : Finset ℕ, 2*(sampleLength-S.card) ≤ sampleLength ∧
   exact ManyModuli.count_halving sampleFactors 60 sampleB 1 hc (by decide)
     (by decide) (by decide +kernel) (by decide +kernel)
 end
+
+-- The cutoff and run length are independent. Check both ends of a run
+-- beyond the range of the finite classification.
+example : ∃ B > 10^100, IsSumCubes 7 B ∧ IsSumCubes 7 (B+999999) := by
+  obtain ⟨B,gt,run⟩ := seven_consecutive 1000000 (10^100)
+  exact ⟨B,gt,by simpa using run 0 (by decide),run 999999 (by decide)⟩
+
+example : ∃ B > 0, ∀ i < 0, IsSumCubes 7 (B+i) := seven_consecutive 0 0
