@@ -155,3 +155,9 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.ClassCluster.narrow
 #print axioms ClassicalNumberTheory.seven_dense_intervals
 #print axioms ClassicalNumberTheory.seven_consecutive
+#print axioms ClassicalNumberTheory.SevenCover.reserve
+#print axioms ClassicalNumberTheory.SevenCover.terminal
+#print axioms ClassicalNumberTheory.mem_sevenMissing
+#print axioms ClassicalNumberTheory.seven_missing_bound
+#print axioms ClassicalNumberTheory.seven_density_one
+#print axioms ClassicalNumberTheory.seven_interval_density_one

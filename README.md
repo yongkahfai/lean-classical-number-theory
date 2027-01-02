@@ -51,6 +51,14 @@ The final 21 bands extend five cubes to 303,000,000. With parameter 10028, ordin
 
 Lake disables asynchronous elaboration inside library modules to keep the large kernel checks sequential. When checking SevenCubesBands directly, use `lake env lean -DElab.async=false ClassicalNumberTheory/SevenCubesBands.lean`.
 
+### Natural density one
+
+[SevenCubesAsymptotic](ClassicalNumberTheory/SevenCubesAsymptotic.lean) proves `seven_density_one`. Write E(N) for the number of integers in [0,N) that are not sums of seven nonnegative cubes. For every positive integer d there is a threshold T such that **d E(N) < N for every N ≥ T**. This integer formulation permits a sparse infinite exceptional set. It does not settle the exact classification beyond the finite cutoff.
+
+The interval version `seven_interval_density_one` bounds the number of exceptions in [B,B+L) by less than L/d for all sufficiently large L, uniformly for B ≤ aL with any fixed natural number a. Taking a = 1 and B = L includes every sufficiently large dyadic interval.
+
+The key is to reuse the same prime cluster at every scale. Starting with the divisor cover, each extension multiplies its reach by at least five. For n ≥ 12 the sieve bound satisfies Yk(n+2) ≤ 5 Yk(n), so the extension pays for one new prime and one additional reserved prime. After preparing 8r slots, choose a narrow cluster above the starting product. Further extensions avoid the entire cluster. This gives a terminal block with at most a 2⁻ʳ fraction of exceptions at every sufficiently large endpoint. Strong induction then gives 2ʳ E(N) ≤ N + C for a constant C depending only on r.
+
 ### Arbitrarily long runs of seven-cube sums
 
 [SevenCubesClusters](ClassicalNumberTheory/SevenCubesClusters.lean) proves `seven_consecutive`. For every length r and cutoff A, there exists B > A such that every integer in [B,B+r) is a sum of seven nonnegative cubes. The theorem gives no upper bound on the next such B and leaves open the possibility of isolated exceptions.
@@ -76,7 +84,7 @@ The proof reserves 54 primes from 41039 to 42023. The Chinese remainder theorem 
 
 Let P be the product of m factors p, and let PQ be a squarefree product of class primes. Suppose every factor satisfies the two Watson inequalities in `ManyModuli.count_window` for the same B, Q and residue cutoff k. In the interval [B,B+6PQ), at most 6Q × ∏ max(p−k,0) integers remain uncovered.
 
-If each p ≤ 12k, the uncovered fraction is at most (11/12)ᵐ. Since 2 × 11⁸ ≤ 12⁸, `ManyModuli.count_halving` bounds it by 1/2ʳ whenever m ≥ 8r. The result applies to a supplied block. A density-one proof would also need a construction covering all sufficiently large targets with arbitrarily small error.
+If each p ≤ 12k, the uncovered fraction is at most (11/12)ᵐ. Since 2 × 11⁸ ≤ 12⁸, `ManyModuli.count_halving` bounds it by 1/2ʳ whenever m ≥ 8r. The result applies to a supplied block. The density-one argument above constructs such a block at every sufficiently large endpoint.
 
 #### Four moduli for all prefixes
 
@@ -270,7 +278,8 @@ ClassicalNumberTheory.SevenCubesDensity (208 lines)
 ClassicalNumberTheory.SevenCubesFourModuli (274 lines)
 ClassicalNumberTheory.SevenCubesManyModuli (364 lines)
 ClassicalNumberTheory.SevenCubesClusters (267 lines)
-                       ClassicalNumberTheory.lean (97 lines)
+ClassicalNumberTheory.SevenCubesAsymptotic (266 lines)
+                       ClassicalNumberTheory.lean (99 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -310,14 +319,15 @@ ClassicalNumberTheory.SevenCubesClusters (267 lines)
 | `ClassicalNumberTheory/SevenCubesFourModuli.lean` | `274` | `12,291` | Four simultaneous Watson moduli and a 31 percent prefix bound |
 | `ClassicalNumberTheory/SevenCubesManyModuli.lean` | `364` | `16,620` | Large prefix and dyadic counts using 54 simultaneous moduli |
 | `ClassicalNumberTheory/SevenCubesClusters.lean` | `267` | `11,774` | Prime clusters and arbitrarily long runs of seven-cube sums |
-| `ClassicalNumberTheory.lean` | `97` | `6,435` | Umbrella `public import` re-exporting all 35 submodules |
-| **Total** | **`9,674`** | **`660,155`** | **36 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesAsymptotic.lean` | `266` | `11,422` | Natural density one for sums of seven nonnegative cubes |
+| `ClassicalNumberTheory.lean` | `99` | `6,597` | Umbrella `public import` re-exporting all 36 submodules |
+| **Total** | **`9,942`** | **`671,739`** | **37 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`153` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`159` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -474,6 +484,12 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `ClassCluster.narrow` | `SevenCubesClusters` | Exactly m distinct class primes in a narrow window | `[propext, Classical.choice, Quot.sound]` |
 | `seven_dense_intervals` | `SevenCubesClusters` | Arbitrarily long intervals with arbitrarily small relative error | `[propext, Classical.choice, Quot.sound]` |
 | `seven_consecutive` | `SevenCubesClusters` | Arbitrarily long runs of seven-cube sums beyond any cutoff | `[propext, Classical.choice, Quot.sound]` |
+| `SevenCover.reserve` | `SevenCubesAsymptotic` | Reserve an arbitrary fixed cluster at every scale | `[propext, Classical.choice, Quot.sound]` |
+| `SevenCover.terminal` | `SevenCubesAsymptotic` | High coverage in a block ending at any large endpoint | `[propext, Classical.choice, Quot.sound]` |
+| `mem_sevenMissing` | `SevenCubesAsymptotic` | Exact membership in the exceptional set below N | `[propext, Classical.choice, Quot.sound]` |
+| `seven_missing_bound` | `SevenCubesAsymptotic` | Global exception bound with fixed additive error | `[propext, Classical.choice, Quot.sound]` |
+| `seven_density_one` | `SevenCubesAsymptotic` | Natural density one for seven-cube sums | `[propext, Classical.choice, Quot.sound]` |
+| `seven_interval_density_one` | `SevenCubesAsymptotic` | Uniform density one for intervals with bounded start-to-length ratio | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -505,7 +521,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `153` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `159` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

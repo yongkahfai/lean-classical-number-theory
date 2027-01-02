@@ -7,6 +7,7 @@ import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
 import ClassicalNumberTheory.SevenCubesClusters
+import ClassicalNumberTheory.SevenCubesAsymptotic
 import ClassicalNumberTheory.SevenCubesEven
 import ClassicalNumberTheory.SevenCubesMixedSweep
 
@@ -308,3 +309,22 @@ example : ∃ B > 10^100, IsSumCubes 7 B ∧ IsSumCubes 7 (B+999999) := by
   exact ⟨B,gt,by simpa using run 0 (by decide),run 999999 (by decide)⟩
 
 example : ∃ B > 0, ∀ i < 0, IsSumCubes 7 (B+i) := seven_consecutive 0 0
+
+-- Exact exception membership respects the open right endpoint.
+example : 454 ∉ sevenMissing 454 ∧ 454 ∈ sevenMissing 455 ∧ 455 ∉ sevenMissing 456 := by
+  have miss : ¬ IsSumCubes 7 454 := by
+    rw [isSumCubes_seven_iff_le_454 _ (by decide)]
+    decide +kernel
+  have hit : IsSumCubes 7 455 := isSumCubes_seven_finite _ (by decide) (by decide)
+  simp [mem_sevenMissing, miss, hit]
+
+example : ∃ T, ∀ N ≥ T, 1000000*(sevenMissing N).card < N := seven_density_one 1000000
+
+-- In every sufficiently large dyadic interval, fewer than one in a million fail.
+example : ∃ T, ∀ N ≥ T, ∀ E : Finset ℕ,
+    (∀ n ∈ E, N ≤ n ∧ n < 2*N ∧ ¬ IsSumCubes 7 n) → 1000000*E.card < N := by
+  obtain ⟨T,h⟩ := seven_interval_density_one 1000000 1
+  refine ⟨T,?_⟩
+  intro N hn E he
+  apply h N hn N (by omega) E
+  simpa only [two_mul] using he
