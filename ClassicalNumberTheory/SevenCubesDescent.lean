@@ -1,6 +1,6 @@
 module
 
-public import ClassicalNumberTheory.SevenCubesBands
+public import ClassicalNumberTheory.SevenCubesThreeStep
 public import ClassicalNumberTheory.SevenCubesIdentity
 
 /-!
@@ -9,7 +9,7 @@ public import ClassicalNumberTheory.SevenCubesIdentity
 A least counterexample above 454 either has no prime cube divisor or is
 a prime cube times one of the 17 exceptions. The second case matters:
 scaling gives a representation of the product only if the quotient is
-representable. The verified initial interval forces that prime above 63295.
+representable. The verified initial interval forces that prime above 83273.
 -/
 
 @[expose] public section
@@ -22,7 +22,7 @@ def SevenCubeFree (n : ℕ) : Prop := ∀ p : ℕ, p.Prime → ¬ p^3 ∣ n
 /-- The two remaining types of targets for a proof by descent. -/
 def SevenTailCase (n : ℕ) : Prop :=
   SevenCubeFree n ∨
-    ∃ p e : ℕ, p.Prime ∧ 63296 ≤ p ∧ e ∈ sevenCubeExceptions ∧ n = p^3 * e
+    ∃ p e : ℕ, p.Prime ∧ 83274 ≤ p ∧ e ∈ sevenCubeExceptions ∧ n = p^3 * e
 
 private theorem exception_bound {e : ℕ} (he : e ∈ sevenCubeExceptions) : e ≤ 454 := by
   simp only [sevenCubeExceptions, Finset.mem_insert, Finset.mem_singleton] at he
@@ -31,10 +31,10 @@ private theorem exception_bound {e : ℕ} (he : e ∈ sevenCubeExceptions) : e �
 /-- A proper cube factor reduces a least failure to an actual small exception. -/
 theorem seven_least_failure {n : ℕ} (hn : 455 ≤ n) (bad : ¬ IsSumCubes 7 n)
     (before : ∀ m < n, 455 ≤ m → IsSumCubes 7 m) :
-    115128164368392424 < n ∧ SevenTailCase n := by
-  have large : 115128164368392424 < n := by
+    262167127748627784 < n ∧ SevenTailCase n := by
+  have large : 262167127748627784 < n := by
     by_contra! h
-    exact bad (isSumCubes_seven_extended n hn h)
+    exact bad (isSumCubes_seven_three_step n hn h)
   refine ⟨large, ?_⟩
   by_cases free : SevenCubeFree n
   · exact .inl free
@@ -53,14 +53,14 @@ theorem seven_least_failure {n : ℕ} (hn : 455 ≤ n) (bad : ¬ IsSumCubes 7 n)
     exact fail ((isSumCubes_seven_iff_le_454 e small).mpr h)
   refine .inr ⟨p, e, hp, ?_, he, rfl⟩
   by_contra! h
-  have := Nat.mul_le_mul (Nat.pow_le_pow_left (show p ≤ 63295 by omega) 3) small
+  have := Nat.mul_le_mul (Nat.pow_le_pow_left (show p ≤ 83273 by omega) 3) small
   omega
 
 /-- The complete classification is equivalent to covering just the two
 tail cases beyond the computed interval. -/
 theorem seven_classification_iff_tail :
     (∀ n, IsSumCubes 7 n ↔ n ∉ sevenCubeExceptions) ↔
-    (∀ n, 115128164368392424 < n → SevenTailCase n → IsSumCubes 7 n) := by
+    (∀ n, 262167127748627784 < n → SevenTailCase n → IsSumCubes 7 n) := by
   constructor
   · intro all n large _
     exact (all n).mpr fun he => by have := exception_bound he; omega
@@ -77,12 +77,12 @@ theorem seven_classification_iff_tail :
     exact bad (tail n large kind)
 
 /-- Every exception becomes representable when scaled by the cube of
-a number with a divisor in [2,63295]. There is no bound on the multiplier. -/
+a number with a divisor in [2,83273]. There is no bound on the multiplier. -/
 theorem isSumCubes_seven_exception_scale {e a d : ℕ} (he : e ∈ sevenCubeExceptions)
-    (hd : d ∣ a) (low : 2 ≤ d) (high : d ≤ 63295) : IsSumCubes 7 (a^3 * e) := by
+    (hd : d ∣ a) (low : 2 ≤ d) (high : d ≤ 83273) : IsSumCubes 7 (a^3 * e) := by
   have upper := Nat.mul_le_mul (Nat.pow_le_pow_left high 3) (exception_bound he)
   have good : IsSumCubes 7 (d^3 * e) := by
-    apply (isSumCubes_seven_iff_extended _ (by omega)).mpr
+    apply (isSumCubes_seven_iff_three_step _ (by omega)).mpr
     by_cases big : 4 ≤ d
     · have emin : 15 ≤ e := by
         simp only [sevenCubeExceptions, Finset.mem_insert, Finset.mem_singleton] at he
@@ -106,7 +106,7 @@ def HasSevenWindow (n : ℕ) : Prop :=
 /-- It suffices to treat the two tail cases missed by every Watson window. -/
 theorem seven_classification_iff_remaining :
     (∀ n, IsSumCubes 7 n ↔ n ∉ sevenCubeExceptions) ↔
-    (∀ n, 115128164368392424 < n → SevenTailCase n → ¬ HasSevenWindow n →
+    (∀ n, 262167127748627784 < n → SevenTailCase n → ¬ HasSevenWindow n →
       IsSumCubes 7 n) := by
   rw [seven_classification_iff_tail]
   constructor

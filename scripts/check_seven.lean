@@ -156,14 +156,14 @@ example : ¬ IsSumCubes 7 15 := by
   decide +kernel
 example : IsSumCubes 7 (2^3 * 15) :=
   isSumCubes_seven_exception_scale (d := 2) (by decide +kernel) (dvd_refl _) (by decide) (by decide)
-example (k : ℕ) : IsSumCubes 7 ((63295*k)^3 * 454) :=
-  isSumCubes_seven_exception_scale (d := 63295) (by decide +kernel)
+example (k : ℕ) : IsSumCubes 7 ((83273*k)^3 * 454) :=
+  isSumCubes_seven_exception_scale (d := 83273) (by decide +kernel)
     (dvd_mul_right _ _) (by decide) (by decide)
 example : IsSumCubes 7 ((3*10^100)^3 * 239) :=
   isSumCubes_seven_exception_scale (d := 3) (by decide +kernel)
     (dvd_mul_right _ _) (by decide) (by decide)
-example : 63295^3 * 454 ≤ 115128164368392424 ∧
-    115128164368392424 < 63296^3 * 454 := by decide +kernel
+example : 83273^3 * 454 ≤ 262167127748627784 ∧
+    262167127748627784 < 83274^3 * 454 := by decide +kernel
 
 -- All three possible even tail residues, at the inclusive upper root bound.
 example : IsSumCubes 7 116296781004260042 :=
@@ -193,7 +193,7 @@ example : IsSumCubes 7 116296091002840004 :=
 example : IsSumCubes 7 116296091002840004 :=
   mixedExample (.inr ⟨710001, by decide, by decide, .inl rfl, by decide, by decide⟩)
 
--- Inclusive endpoints of the three mixed windows beyond the finite cutoff.
+-- Inclusive endpoints of the three mixed windows beyond the previous cutoff.
 private theorem mixedOutside {r t : ℕ}
     (ok : ((CubeSweep.mixedGaps r).any fun I => decide (I.1 ≤ t ∧ t ≤ I.2)) = false) :
     ¬ InCubeGaps (CubeSweep.mixedGaps r) t := by
@@ -222,3 +222,19 @@ example : CubeSweep.mixedCheck 115128164368392425 124000000000000000 61452453
     2 0 146076 740391 = false := by decide +kernel
 example : CubeSweep.mixedCheck 115128164368392425 124000000000000000 61452453
     6 0 146075 740391 = false := by decide +kernel
+
+-- Both earlier scan ranges, including every surviving root and both parities.
+example (n : ℕ) (lo : 115128164368392425 ≤ n) (hi : n ≤ 159000000000000000) :
+    IsSumCubes 7 n := isSumCubes_seven_three_step n (by omega) (by omega)
+example : IsSumCubes 5 240000001 := isSumCubes_five_303M _ (by decide) (by decide)
+example : IsSumCubes 5 303000000 := isSumCubes_five_303M _ (by decide) (by decide)
+example : IsSumCubes 7 262167127748627784 :=
+  isSumCubes_seven_three_step _ (by decide) (by decide)
+
+-- The first remainder is in the gap, the next is divisible by 23.
+example : 262165898881426872 = 640017^3 + 1008726541959 ∧
+    1008726541952 < 1008726541959 ∧ 1008726541959 < 1816413036043 ∧
+    262165898881426872 = 640016^3 + 2237589902776 ∧ 23 ∣ 2237589902776 := by decide
+example : IsSumCubes 7 262165898881426872 :=
+  ⟨640015, 3466449423497, by decide,
+    isSumCubes_six_away_twenty_three (by decide) (by decide) (by decide)⟩

@@ -114,7 +114,7 @@ theorem SevenTailCase.even_residues {n : ℕ} (kind : SevenTailCase n) (hn : n%2
     exact fun h => check e he (c.dvd_of_dvd_mul_left h)
   omega
 
-/-- A band beyond the finite cutoff. For example, m = 710007 works for
+/-- A band beyond the previous cutoff. For example, m = 710007 works for
 residues 2 and 4, and m = 710001 for residues 4 and 6. A small root
 modulo the chosen m is still required. -/
 theorem isSumCubes_seven_even_band {n m t : ℕ}

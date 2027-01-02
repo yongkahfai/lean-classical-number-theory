@@ -1,4 +1,4 @@
-"""Print the private band proofs in SevenCubesBands.lean (Python 3.10+).
+"""Print the private band proofs in SevenCubesBands and SevenCubesThreeStep (Python 3.10+).
 
 The generated numbers are untrusted witnesses. Lean verifies coverage and
 does not require this script at build time.
@@ -54,4 +54,4 @@ def bands(start, stop, limit, base):
 
 if __name__ == "__main__":
     bands(12_000_000, 90_000_000, 4_000_000, 158)
-    bands(93_000_000, 240_000_000, 5_000_000, 170)
+    bands(93_000_000, 303_000_000, 5_000_000, 170)

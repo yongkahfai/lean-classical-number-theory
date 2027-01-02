@@ -30,6 +30,7 @@ public import ClassicalNumberTheory.SevenCubesSweep
 public import ClassicalNumberTheory.SevenCubesDescent
 public import ClassicalNumberTheory.SevenCubesEven
 public import ClassicalNumberTheory.SevenCubesMixedSweep
+public import ClassicalNumberTheory.SevenCubesThreeStep
 
 /-!
 # ClassicalNumberTheory
@@ -84,4 +85,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesDescent`: Least counterexamples and scaled exceptions.
 - `ClassicalNumberTheory.SevenCubesEven`: Even seventh cubes and mixed root covers.
 - `ClassicalNumberTheory.SevenCubesMixedSweep`: Verified mixed scan for even targets.
+- `ClassicalNumberTheory.SevenCubesThreeStep`: Three-step ascent across a gap by scaling modulo 23.
 -/

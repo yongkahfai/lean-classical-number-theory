@@ -119,3 +119,9 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.CubeSweep.mixedGaps_stats
 #print axioms ClassicalNumberTheory.isSumCubes_seven_of_mixed_scan
 #print axioms ClassicalNumberTheory.seven_even_failure_in_gaps
+#print axioms ClassicalNumberTheory.IsSumCubes.three_step_ascent
+#print axioms ClassicalNumberTheory.isSumCubes_five_303M
+#print axioms ClassicalNumberTheory.isSumCubes_six_three_step
+#print axioms ClassicalNumberTheory.isSumCubes_six_away_twenty_three
+#print axioms ClassicalNumberTheory.isSumCubes_seven_three_step
+#print axioms ClassicalNumberTheory.isSumCubes_seven_iff_three_step
