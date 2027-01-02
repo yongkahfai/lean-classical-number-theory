@@ -196,3 +196,7 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.SevenGap.rowFor_sound
 #print axioms ClassicalNumberTheory.SevenGap.outerRow_sound
 #print axioms ClassicalNumberTheory.SevenGap.packed_sound
+#print axioms ClassicalNumberTheory.seven_six_prime_multiple
+#print axioms ClassicalNumberTheory.SevenGap.wideRow_sound
+#print axioms ClassicalNumberTheory.SevenGap.transition_sound
+#print axioms ClassicalNumberTheory.SevenGap.sixPrime_sound

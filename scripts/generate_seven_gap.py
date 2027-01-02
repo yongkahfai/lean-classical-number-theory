@@ -5,7 +5,9 @@ from pathlib import Path
 
 FIRST = 640026
 SWITCH = 676890
-STOP = 704422
+WIDE = 704422
+SIX = 704967
+STOP = 717998
 ROWS = STOP - FIRST
 BATCH = 128
 OUTPUT = Path("ClassicalNumberTheory/SevenCubesGapTable.lean")
@@ -29,10 +31,15 @@ def witness(n, choices):
 
 
 def row(i, choices):
-    stride = (669992849 if i < SWITCH else 601857983) * 17 * 23
+    divisor = 669992849 if i < SWITCH else (601857983 if i < SIX else 53565360487)
+    stride = divisor * 23
+    conditions = [(23, (i+1)**3)]
+    if i < WIDE:
+        stride *= 17
+        conditions.append((17, (i+2)**3))
     # Solve the simultaneous congruences for the final point before the gap.
     residue = 0
-    for modulus, target in [(17, (i+2)**3), (23, (i+1)**3)]:
+    for modulus, target in conditions:
         scale = stride // modulus
         residue += target * scale * pow(scale, -1, modulus)
     bound = i**3 + 3686601000000
@@ -40,15 +47,20 @@ def row(i, choices):
     assert 0 <= z < 2**60
     word = z
     targets = range(z + stride, (i+3)**3 + 1290741, stride)
-    assert len(targets) <= (2 if i < SWITCH else 4)
+    limit = (2 if i < SWITCH else 4) if i < WIDE else (60 if i < SIX else 1)
+    assert len(targets) <= limit
     for j, n in enumerate(targets):
         word |= witness(n, choices) << (60 + 41*j)
     return word, len(targets)
 
 
 def generate():
-    early = list(moduli(560003))
-    late = list(moduli(620003))
+    bands = [
+        (FIRST, SWITCH, BATCH, "row_sound", 560003),
+        (SWITCH, WIDE, BATCH, "outerRow_sound", 620003),
+        (WIDE, SIX, 4, "transition_sound", 650003),
+        (SIX, STOP, BATCH, "sixPrime_sound", 650003),
+    ]
     lines = ["""module
 
 public import ClassicalNumberTheory.SevenCubesGap
@@ -71,22 +83,24 @@ private theorem joinGap {a b c : ℕ}
 """]
     total = 0
     proofs = []
-    for a in range(FIRST, FIRST + ROWS, BATCH):
-        b = min(a + BATCH, FIRST + ROWS)
-        assert not a < SWITCH < b
-        choices, rule = (early, "row_sound") if a < SWITCH else (late, "outerRow_sound")
-        words = []
-        for i in range(a, b):
-            word, count = row(i, choices)
-            total += count
-            words.append(word)
-        bits = max(w.bit_length() for w in words)
-        packed = sum(word << (bits * j) for j, word in enumerate(words))
-        lines.append(f"""private theorem batch{a} :
+    for start, stop, batch, rule, first_prime in bands:
+        choices = list(moduli(first_prime))
+        before = total
+        for a in range(start, stop, batch):
+            b = min(a + batch, stop)
+            words = []
+            for i in range(a, b):
+                word, count = row(i, choices)
+                total += count
+                words.append(word)
+            bits = max(w.bit_length() for w in words)
+            packed = sum(word << (bits * j) for j, word in enumerate(words))
+            lines.append(f"""private theorem batch{a} :
     ∀ n, start {a} ≤ n → n < start {b} → IsSumCubes 7 n :=
   packed_sound (test := {rule.removesuffix("_sound")}) {rule} {1 << bits} {len(words)} {a}
     {hex(packed)} (by decide +kernel)\n""")
-        proofs.append(f"batch{a}")
+            proofs.append(f"batch{a}")
+        print(rule, stop - start, total - before)
     while len(proofs) > 1:
         proofs = [f"(joinGap {proofs[j]} {proofs[j+1]})" if j+1 < len(proofs)
                   else proofs[j] for j in range(0, len(proofs), 2)]

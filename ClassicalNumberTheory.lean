@@ -103,5 +103,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesShort`: Uniform short-interval bounds and runs between consecutive squares.
 - `ClassicalNumberTheory.SevenCubesLift`: Two lifts, sparse gap checks and stronger least-failure constraints.
 - `ClassicalNumberTheory.SevenCubesGap`: Shifted prime sieve and checked arithmetic progressions.
-- `ClassicalNumberTheory.SevenCubesGapTable`: 64396 certified intervals with 101482 Watson witnesses.
+- `ClassicalNumberTheory.SevenCubesGapTable`: 77972 certified intervals with 141450 Watson witnesses.
 -/

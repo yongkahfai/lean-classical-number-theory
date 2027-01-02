@@ -394,7 +394,7 @@ example : IsSumCubes 7 310994248459559808 := by
 
 -- The first new row uses the 53 progression. Both endpoints are included.
 example : IsSumCubes 7 310140258093615029 := seven_gap_table _ (by decide) (by decide)
-example : IsSumCubes 7 349544467316427764 := isSumCubes_seven_gap _ (by decide) le_rfl
+example : IsSumCubes 7 349544467316427764 := isSumCubes_seven_gap _ (by decide) (by decide)
 example : SevenGap.outerRow 676890 0x14bc78c6fa73999c62ff44dd792fa2860ca = true :=
   by decide +kernel
 example : SevenGap.outerRow 698650
@@ -410,3 +410,17 @@ example : SevenGap.packed SevenGap.outerRow (2^144) 1 676890
     (2^144 + 0x14bc78c6fa73999c62ff44dd792fa2860ca) = false := by decide +kernel
 example : SevenGap.packed SevenGap.outerRow (2^144) 2 676890
     0x14bc78c6fa73999c62ff44dd792fa2860ca = false := by decide +kernel
+
+-- First target beyond the 17 window, and both sides of the 89 threshold.
+example : IsSumCubes 7 349544467316427765 := seven_gap_table _ (by decide) (by decide)
+example : IsSumCubes 7 350356403708775949 := seven_gap_table _ (by decide) (by decide)
+example : IsSumCubes 7 350356403708775950 := seven_gap_table _ (by decide) (by decide)
+example : IsSumCubes 7 370146232001290740 := isSumCubes_seven_gap _ (by decide) le_rfl
+
+-- A preceding point alone cannot cover a nonempty gap. The first row of
+-- the six-prime scan is outside the range of the previous four-witness test.
+example : SevenGap.transition 704422 349545167865785992 = false := by decide +kernel
+example : SevenGap.sixPrime 704967 0x8eb93dc3554dcb77bea0ad93d = true := by decide +kernel
+example : SevenGap.sixPrime 704967 350356613863495997 = false := by decide +kernel
+example : SevenGap.outerRow 704967 0x8eb93dc3554dcb77bea0ad93d = false := by decide +kernel
+example : SevenGap.sixPrime 717997 0x5810fdc25952304dd767304ad = true := by decide +kernel
