@@ -108,3 +108,8 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.seven_classification_iff_tail
 #print axioms ClassicalNumberTheory.isSumCubes_seven_exception_scale
 #print axioms ClassicalNumberTheory.seven_classification_iff_remaining
+#print axioms ClassicalNumberTheory.isSumCubes_seven_even_window
+#print axioms ClassicalNumberTheory.SevenMixedAt.represent
+#print axioms ClassicalNumberTheory.isSumCubes_seven_of_mixed_cover
+#print axioms ClassicalNumberTheory.SevenTailCase.even_residues
+#print axioms ClassicalNumberTheory.isSumCubes_seven_even_band

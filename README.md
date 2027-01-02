@@ -60,6 +60,12 @@ Indeed, if a prime cube divides a least failure, a representation of the smaller
 
 The theorem `seven_classification_iff_remaining` further excludes targets covered by any Watson window. Both remaining cases are open. Independently, `isSumCubes_seven_exception_scale` covers every `a³ e` where `e` is an exception and `a` has any divisor from 2 through 63295. This applies to arbitrarily large multipliers.
 
+### Even targets with either parity of the seventh cube
+
+[SevenCubesEven](ClassicalNumberTheory/SevenCubesEven.lean) proves that an even target in the two descent cases has residue 2, 4 or 6 modulo 8. Write `n = 8t³ + m q` with `m = 3A` odd. For residue 4 any such modulus works in the residue test. For residue 2 require `m ≡ 3 (mod 4)`, and for residue 6 require `m ≡ 1 (mod 4)`. Then `q/2 − A²` is 1 or 2 modulo 4. When the remainder is between `6A³` and `12A³`, Legendre’s theorem supplies three squares with bases at most A, giving six paired cubes.
+
+The theorem `isSumCubes_seven_of_mixed_cover` permits each root to use either the even cube or the shifted Watson criterion. The tests apply both choices to 116,296,091,002,840,004. The band through 159,000,000,000,000,000 still requires a qualifying small root and does not extend the unconditional classification.
+
 ### Automatic scan inside the extended range
 
 [SevenCubesSweep](ClassicalNumberTheory/SevenCubesSweep.lean) implements a conservative version of Siksek’s Algorithm 1. It checks each proposed deletion for both offsets and retains any unchecked suffix. `CubeSweep.lift` applies the scan to translated gaps at the next period.
@@ -199,7 +205,8 @@ ClassicalNumberTheory.SevenCubesAscent (105 lines)
 ClassicalNumberTheory.SevenCubesBands (595 lines)
 ClassicalNumberTheory.SevenCubesSweep (123 lines)
 ClassicalNumberTheory.SevenCubesDescent (120 lines)
-                       ClassicalNumberTheory.lean (83 lines)
+ClassicalNumberTheory.SevenCubesEven (132 lines)
+                       ClassicalNumberTheory.lean (85 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -232,14 +239,15 @@ ClassicalNumberTheory.SevenCubesDescent (120 lines)
 | `ClassicalNumberTheory/SevenCubesBands.lean` | `595` | `185,777` | Translated three-cube tables and ascent modulo 17 |
 | `ClassicalNumberTheory/SevenCubesSweep.lean` | `123` | `4,795` | Automatic periodic interval scan for both offsets |
 | `ClassicalNumberTheory/SevenCubesDescent.lean` | `120` | `5,025` | Least counterexamples and scaled exceptions |
-| `ClassicalNumberTheory.lean` | `83` | `5,356` | Umbrella `public import` re-exporting all 28 submodules |
-| **Total** | **`8,037`** | **`545,134`** | **29 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesEven.lean` | `132` | `5,604` | Even seventh cubes and mixed root covers |
+| `ClassicalNumberTheory.lean` | `85` | `5,491` | Umbrella `public import` re-exporting all 29 submodules |
+| **Total** | **`8,171`** | **`550,873`** | **30 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`106` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`111` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -349,6 +357,11 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `seven_classification_iff_tail` | `SevenCubesDescent` | Reduction to cube-free targets and prime cubes times exceptions | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_exception_scale` | `SevenCubesDescent` | Scaled exceptions with a divisor of the multiplier in [2, 63295] | `[propext, Classical.choice, Quot.sound]` |
 | `seven_classification_iff_remaining` | `SevenCubesDescent` | Further restrict the tail to targets missed by Watson windows | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_even_window` | `SevenCubesEven` | Even-cube criterion from three squares | `[propext, Classical.choice, Quot.sound]` |
+| `SevenMixedAt.represent` | `SevenCubesEven` | Use either parity at a given root | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_of_mixed_cover` | `SevenCubesEven` | Mixed root cover for even targets | `[propext, Classical.choice, Quot.sound]` |
+| `SevenTailCase.even_residues` | `SevenCubesEven` | Reduction to residues 2, 4 and 6 modulo 8 | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_even_band` | `SevenCubesEven` | Conditional band with even seventh cube beyond the finite cutoff | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -380,7 +393,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `106` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `111` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

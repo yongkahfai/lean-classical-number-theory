@@ -3,6 +3,7 @@ module
 import ClassicalNumberTheory.SevenCubesSweep
 import ClassicalNumberTheory.SevenCubesBands
 import ClassicalNumberTheory.SevenCubesDescent
+import ClassicalNumberTheory.SevenCubesEven
 
 open ClassicalNumberTheory
 
@@ -162,3 +163,31 @@ example : IsSumCubes 7 ((3*10^100)^3 * 239) :=
     (dvd_mul_right _ _) (by decide) (by decide)
 example : 63295^3 * 454 ≤ 115128164368392424 ∧
     115128164368392424 < 63296^3 * 454 := by decide +kernel
+
+-- All three possible even tail residues, at the inclusive upper root bound.
+example : IsSumCubes 7 116296781004260042 :=
+  isSumCubes_seven_even_band (m := 710007) (t := 163000) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (.inr (.inl ⟨by decide, by decide⟩))
+    (by decide) (by decide)
+example : IsSumCubes 7 116296091002840004 :=
+  isSumCubes_seven_even_band (m := 710001) (t := 163000) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (.inl (by decide)) (by decide) (by decide)
+example : IsSumCubes 7 116296091004260006 :=
+  isSumCubes_seven_even_band (m := 710001) (t := 163000) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (.inr (.inr ⟨by decide, by decide⟩))
+    (by decide) (by decide)
+example : ¬ EvenCubeResidue 2 710001 ∧ ¬ EvenCubeResidue 6 710007 := by
+  unfold EvenCubeResidue
+  decide
+
+-- One common scaled root yields both an odd final base (89) and an even one (326000).
+private theorem mixedExample (h : SevenMixedAt 116296091002840004 116296091002840004
+    328208612265 4 158448956167) : IsSumCubes 7 116296091002840004 :=
+  SevenMixedAt.represent (n := 116296091002840004) (M := 328208612265)
+    (t := 158448956167) (L := 116296091002840004) (U := 116296091002840004)
+    h (by decide) (by decide) (by decide) (by decide) (by decide)
+
+example : IsSumCubes 7 116296091002840004 :=
+  mixedExample (.inl (.inl ⟨1386795, by decide, by decide, by decide, by decide⟩))
+example : IsSumCubes 7 116296091002840004 :=
+  mixedExample (.inr ⟨710001, by decide, by decide, .inl rfl, by decide, by decide⟩)
