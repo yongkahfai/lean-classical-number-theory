@@ -27,6 +27,7 @@ public import ClassicalNumberTheory.SevenCubesWide
 public import ClassicalNumberTheory.SevenCubesAscent
 public import ClassicalNumberTheory.SevenCubesBands
 public import ClassicalNumberTheory.SevenCubesSweep
+public import ClassicalNumberTheory.SevenCubesDescent
 
 /-!
 # ClassicalNumberTheory
@@ -78,4 +79,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesAscent`: Prime scaling and a two-step ascent through 89198919315227.
 - `ClassicalNumberTheory.SevenCubesBands`: Translated three-cube tables and ascent modulo 17.
 - `ClassicalNumberTheory.SevenCubesSweep`: Automatic periodic interval scan for both offsets.
+- `ClassicalNumberTheory.SevenCubesDescent`: Least counterexamples and scaled exceptions.
 -/

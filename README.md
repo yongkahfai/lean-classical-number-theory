@@ -49,6 +49,17 @@ The extended five-cube interval [1,290,741, 240,000,000] allows two ordinary asc
 
 Lake disables asynchronous elaboration inside library modules to keep the large kernel checks sequential. When checking SevenCubesBands directly, use `lake env lean -DElab.async=false ClassicalNumberTheory/SevenCubesBands.lean`.
 
+### Descent beyond the verified interval
+
+[SevenCubesDescent](ClassicalNumberTheory/SevenCubesDescent.lean) proves that the least failure above 454, if one exists, must exceed 115,128,164,368,392,424 and satisfy one of two conditions.
+
+- No prime cube divides it.
+- It equals `p³ e` for a prime `p ≥ 63296` and one of the 17 known exceptions `e`.
+
+Indeed, if a prime cube divides a least failure, a representation of the smaller quotient would scale to one of the original target. The quotient must therefore be a known exception. The bound follows from `63295³ × 454 ≤ 115128164368392424`.
+
+The theorem `seven_classification_iff_remaining` further excludes targets covered by any Watson window. Both remaining cases are open. Independently, `isSumCubes_seven_exception_scale` covers every `a³ e` where `e` is an exception and `a` has any divisor from 2 through 63295. This applies to arbitrarily large multipliers.
+
 ### Automatic scan inside the extended range
 
 [SevenCubesSweep](ClassicalNumberTheory/SevenCubesSweep.lean) implements a conservative version of Siksek’s Algorithm 1. It checks each proposed deletion for both offsets and retains any unchecked suffix. `CubeSweep.lift` applies the scan to translated gaps at the next period.
@@ -187,7 +198,8 @@ ClassicalNumberTheory.SevenCubesWide (51 lines)
 ClassicalNumberTheory.SevenCubesAscent (105 lines)
 ClassicalNumberTheory.SevenCubesBands (595 lines)
 ClassicalNumberTheory.SevenCubesSweep (123 lines)
-                       ClassicalNumberTheory.lean (81 lines)
+ClassicalNumberTheory.SevenCubesDescent (120 lines)
+                       ClassicalNumberTheory.lean (83 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -219,14 +231,15 @@ ClassicalNumberTheory.SevenCubesSweep (123 lines)
 | `ClassicalNumberTheory/SevenCubesAscent.lean` | `105` | `4,748` | Prime scaling and a two-step ascent through 89198919315227 |
 | `ClassicalNumberTheory/SevenCubesBands.lean` | `595` | `185,777` | Translated three-cube tables and ascent modulo 17 |
 | `ClassicalNumberTheory/SevenCubesSweep.lean` | `123` | `4,795` | Automatic periodic interval scan for both offsets |
-| `ClassicalNumberTheory.lean` | `81` | `5,212` | Umbrella `public import` re-exporting all 27 submodules |
-| **Total** | **`7,915`** | **`539,965`** | **28 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesDescent.lean` | `120` | `5,025` | Least counterexamples and scaled exceptions |
+| `ClassicalNumberTheory.lean` | `83` | `5,356` | Umbrella `public import` re-exporting all 28 submodules |
+| **Total** | **`8,037`** | **`545,134`** | **29 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`102` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`106` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -332,6 +345,10 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `CubeSweep.lift` | `SevenCubesSweep` | Rescan only translated gaps | `[propext, Quot.sound]` |
 | `CubeSweep.firstGaps_size` | `SevenCubesSweep` | 182 remaining intervals of total length 60317892 | `[propext]` |
 | `isSumCubes_seven_of_sweep` | `SevenCubesSweep` | Represent targets whose supplied root avoids the remaining gaps | `[propext, Classical.choice, Quot.sound]` |
+| `seven_least_failure` | `SevenCubesDescent` | Two possible forms of a least failure above 454 | `[propext, Classical.choice, Quot.sound]` |
+| `seven_classification_iff_tail` | `SevenCubesDescent` | Reduction to cube-free targets and prime cubes times exceptions | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_exception_scale` | `SevenCubesDescent` | Scaled exceptions with a divisor of the multiplier in [2, 63295] | `[propext, Classical.choice, Quot.sound]` |
+| `seven_classification_iff_remaining` | `SevenCubesDescent` | Further restrict the tail to targets missed by Watson windows | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -363,7 +380,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `102` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `106` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

@@ -2,6 +2,7 @@ module
 
 import ClassicalNumberTheory.SevenCubesSweep
 import ClassicalNumberTheory.SevenCubesBands
+import ClassicalNumberTheory.SevenCubesDescent
 
 open ClassicalNumberTheory
 
@@ -146,3 +147,18 @@ example : IsSumCubes 7 115128164368392424 :=
 example : ¬ IsSumCubes 7 454 := by
   rw [isSumCubes_seven_iff_extended _ (by decide)]
   decide +kernel
+
+-- A cube divisor must not be discarded when the quotient is exceptional.
+example : ¬ IsSumCubes 7 15 := by
+  rw [isSumCubes_seven_iff_le_454 _ (by decide)]
+  decide +kernel
+example : IsSumCubes 7 (2^3 * 15) :=
+  isSumCubes_seven_exception_scale (d := 2) (by decide +kernel) (dvd_refl _) (by decide) (by decide)
+example (k : ℕ) : IsSumCubes 7 ((63295*k)^3 * 454) :=
+  isSumCubes_seven_exception_scale (d := 63295) (by decide +kernel)
+    (dvd_mul_right _ _) (by decide) (by decide)
+example : IsSumCubes 7 ((3*10^100)^3 * 239) :=
+  isSumCubes_seven_exception_scale (d := 3) (by decide +kernel)
+    (dvd_mul_right _ _) (by decide) (by decide)
+example : 63295^3 * 454 ≤ 115128164368392424 ∧
+    115128164368392424 < 63296^3 * 454 := by decide +kernel

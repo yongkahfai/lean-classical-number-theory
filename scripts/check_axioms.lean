@@ -104,3 +104,7 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_six_extended
 #print axioms ClassicalNumberTheory.isSumCubes_seven_extended
 #print axioms ClassicalNumberTheory.isSumCubes_seven_iff_extended
+#print axioms ClassicalNumberTheory.seven_least_failure
+#print axioms ClassicalNumberTheory.seven_classification_iff_tail
+#print axioms ClassicalNumberTheory.isSumCubes_seven_exception_scale
+#print axioms ClassicalNumberTheory.seven_classification_iff_remaining
