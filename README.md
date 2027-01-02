@@ -174,6 +174,15 @@ The two quotients k and ℓ satisfy k − ℓ = (t + 3B)² − 3(5B)². If both 
 
 For 11B ≤ 2t and 4t ≤ 23B, `isSumCubes_seven_overlap_band` covers **every n ≡ t³ (mod 18B)** from 2163B³ through 2222B³. No parity condition is needed. With B = 4 and t = 22, the targets 139240 and 138664 have quotient pairs (58,102) and (50,94) respectively. Both pairs are even. In the first pair the 72 construction fails, and in the second the 20 construction fails. The congruence remains essential to the proof, so this does not give full interval coverage.
 
+### Progressions in all 90 residue classes
+
+The congruence modulo 18B above forces n modulo 9 to be 0, 1 or 8. [SevenCubesUnequal](ClassicalNumberTheory/SevenCubesUnequal.lean) removes that restriction by using the 20 form at scale 5B with seventh base t and the 72 form at scale B with seventh base t + 10B. The quotients satisfy 5k − ℓ = 5(t + 5B)² − 363B². If both forms failed, the left side modulo 8 would be 0, 4 or 6. For odd B the right side is 1, 2 or 5.
+
+For odd B ≥ 10000, choose t from 4B through 4B + 29. Every n in [2818B³, 2822B³] with n ≡ t³ + 2500B³ modulo 30B is a sum of seven nonnegative cubes. Two consequences are formalized.
+
+- When B ≡ 1 modulo 90, `seven_unequal_all_residues` supplies a progression of step 90B in **each** residue class modulo 90. The first term is in the first 90B integers of the band. Other members of the same residue class modulo 90 may still be uncovered.
+- When B ≡ 1 modulo 5, `seven_unequal_neighbors` pairs the choices 4B and 4B + 1. For B = 9999991 this proves representability of 2817992391406848197945264 and its successor. Their residues modulo 9 are 2 and 3, so neither can use the earlier congruence modulo 18B.
+
 ### Even targets with either parity of the seventh cube
 
 [SevenCubesEven](ClassicalNumberTheory/SevenCubesEven.lean) proves that an even target in the two descent cases has residue 2, 4 or 6 modulo 8. Write `n = 8t³ + m q` with `m = 3A` odd. For residue 4 any such modulus works in the residue test. For residue 2 require `m ≡ 3 (mod 4)`, and for residue 6 require `m ≡ 1 (mod 4)`. Then `q/2 − A²` is 1 or 2 modulo 4. When the remainder is between `6A³` and `12A³`, Legendre’s theorem supplies three squares with bases at most A, giving six paired cubes.
@@ -349,6 +358,7 @@ ClassicalNumberTheory.SevenCubesScaledTable (3931 lines)
 ClassicalNumberTheory.SevenCubesTail (75 lines)
 ClassicalNumberTheory.SevenCubesWeighted (147 lines)
 ClassicalNumberTheory.SevenCubesOverlap (122 lines)
+ClassicalNumberTheory.SevenCubesUnequal (146 lines)
                        ClassicalNumberTheory.lean (107 lines)
 ```
 
@@ -399,14 +409,15 @@ ClassicalNumberTheory.SevenCubesOverlap (122 lines)
 | `ClassicalNumberTheory/SevenCubesTail.lean` | `75` | `3,297` | Reduction of the full classification to the surviving targets |
 | `ClassicalNumberTheory/SevenCubesWeighted.lean` | `147` | `6,297` | Three paired-cube constructions and a two-out-of-three guarantee |
 | `ClassicalNumberTheory/SevenCubesOverlap.lean` | `122` | `4,780` | Two weighted representations aligned at one target |
-| `ClassicalNumberTheory.lean` | `117` | `8,043` | Umbrella `public import` re-exporting all 45 submodules |
-| **Total** | **`19,896`** | **`5,513,822`** | **46 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesUnequal.lean` | `146` | `6,627` | Progressions in all classes modulo 90 and consecutive pairs |
+| `ClassicalNumberTheory.lean` | `119` | `8,211` | Umbrella `public import` re-exporting all 46 submodules |
+| **Total** | **`20,044`** | **`5,520,617`** | **47 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`217` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`223` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -627,6 +638,12 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `weightedForm_overlap` | `SevenCubesOverlap` | Exclude simultaneous obstructions by descent modulo four | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_overlap` | `SevenCubesOverlap` | Cover one progression in the overlap of two weighted intervals | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_overlap_band` | `SevenCubesOverlap` | Uniform progression bound from 2163B³ through 2222B³ | `[propext, Classical.choice, Quot.sound]` |
+| `seven_overlap_mod_nine` | `SevenCubesUnequal` | Necessary residues for the overlap modulo 18B | `[propext]` |
+| `weightedForm_five` | `SevenCubesUnequal` | Incompatible obstructions at scales 5B and B | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_unequal` | `SevenCubesUnequal` | Representation in the unequal-scale overlap | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_unequal_band` | `SevenCubesUnequal` | Common band for thirty consecutive roots | `[propext, Classical.choice, Quot.sound]` |
+| `seven_unequal_all_residues` | `SevenCubesUnequal` | A progression in every residue class modulo 90 | `[propext, Classical.choice, Quot.sound]` |
+| `seven_unequal_neighbors` | `SevenCubesUnequal` | Consecutive represented targets from adjacent roots | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -658,7 +675,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `217` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `223` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

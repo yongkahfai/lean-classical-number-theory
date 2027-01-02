@@ -219,3 +219,9 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.weightedForm_overlap
 #print axioms ClassicalNumberTheory.isSumCubes_seven_overlap
 #print axioms ClassicalNumberTheory.isSumCubes_seven_overlap_band
+#print axioms ClassicalNumberTheory.seven_overlap_mod_nine
+#print axioms ClassicalNumberTheory.weightedForm_five
+#print axioms ClassicalNumberTheory.isSumCubes_seven_unequal
+#print axioms ClassicalNumberTheory.isSumCubes_seven_unequal_band
+#print axioms ClassicalNumberTheory.seven_unequal_all_residues
+#print axioms ClassicalNumberTheory.seven_unequal_neighbors

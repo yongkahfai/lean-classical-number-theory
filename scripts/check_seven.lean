@@ -8,6 +8,7 @@ import ClassicalNumberTheory.SevenCubesGapTable
 import ClassicalNumberTheory.SevenCubesTail
 import ClassicalNumberTheory.SevenCubesWeighted
 import ClassicalNumberTheory.SevenCubesOverlap
+import ClassicalNumberTheory.SevenCubesUnequal
 import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
@@ -495,3 +496,14 @@ example : IsSumCubes 7 138664 :=
 -- Test the opposite endpoint of the root interval beyond the finite cutoff.
 example : IsSumCubes 7 140800000000004000000 := by
   apply isSumCubes_seven_overlap_band (B := 400000) (t := 2300000) <;> decide +kernel
+
+-- Neither member of this consecutive pair can use the 18B congruence.
+example (B t : ℕ) : ¬ t^3 ≡ 2817992391406848197945264 [MOD 18*B] ∧
+    ¬ t^3 ≡ 2817992391406848197945265 [MOD 18*B] := by
+  constructor <;> intro h <;> have := seven_overlap_mod_nine h <;> norm_num at this
+example : IsSumCubes 7 2817992391406848197945264 ∧ IsSumCubes 7 2817992391406848197945265 :=
+  seven_unequal_neighbors (B := 9999991) (n := 2817992391406848197945264)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+example : IsSumCubes 7 2817992391406848137969707 :=
+  isSumCubes_seven_unequal_band (B := 9999991) (i := 29)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
