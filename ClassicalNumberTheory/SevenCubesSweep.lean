@@ -95,7 +95,7 @@ theorem lift {L U M b D p : ℕ} {old : List (ℕ × ℕ)}
   exact ⟨J, List.mem_flatMap.mpr ⟨I, hi, List.mem_flatMap.mpr
     ⟨k, List.mem_range.mpr hk, hj⟩⟩, a, c⟩
 
-/-- First two moduli above the finite classification, with common factor 7323. -/
+/-- First two moduli above the original 27-band cutoff, with common factor 7323. -/
 def firstGaps : List (ℕ × ℕ) :=
   gaps 20005961234702905 22478000000000000 79139661 79139661
     [(739623,0,100000), (783561,0,93000)] 420 0 79139660

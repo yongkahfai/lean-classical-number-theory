@@ -126,3 +126,23 @@ example : IsSumCubes 7 20005961332526339 :=
 example : IsSumCubes 7 20005961254356610 :=
   isSumCubes_seven_of_sweep (t := 876561) (b := 1) (by decide) (by decide)
     (by decide) (by decide) (by decide) (outsideSweep (by decide +kernel))
+
+-- The first root missed by the two-window scan still gives a representable target.
+example : InCubeGaps CubeSweep.firstGaps 100001 := by
+  have mem : (100001,739622) ∈ CubeSweep.firstGaps := by decide +kernel
+  exact ⟨_, mem, by decide, by decide⟩
+example : 20005961383474195 ≡ (2*100001)^3 [MOD 79139661] := by decide
+example : IsSumCubes 7 20005961383474195 :=
+  isSumCubes_seven_extended _ (by decide) (by decide)
+
+-- Band join, inclusive endpoints, and the entire earlier scan interval.
+example : IsSumCubes 5 90000001 := isSumCubes_five_extended _ (by decide) (by decide)
+example : IsSumCubes 5 240000000 := isSumCubes_five_extended _ (by decide) (by decide)
+example : IsSumCubes 6 709972288000 := isSumCubes_six_extended _ (by decide) (by decide)
+example (n : ℕ) (lo : 20005961234702905 ≤ n) (hi : n ≤ 22478000000000000) :
+    IsSumCubes 7 n := isSumCubes_seven_extended n (by omega) (by omega)
+example : IsSumCubes 7 115128164368392424 :=
+  isSumCubes_seven_extended _ (by decide) (by decide)
+example : ¬ IsSumCubes 7 454 := by
+  rw [isSumCubes_seven_iff_extended _ (by decide)]
+  decide +kernel

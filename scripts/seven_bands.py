@@ -8,20 +8,28 @@ from functools import reduce
 from operator import or_
 
 
-X = 4_000_000
 WIDTH = 3_000_000
 
 
-def certificate(table, high):
+def certificate(table, high, limit):
     # Use pairs spanning the whole band first, then partial overlaps.
-    pairs = [(a**3 + b**3, a + 1024*b)
-             for a in range(450) for b in range(a + 1)
-             if high - X <= a**3 + b**3 < high]
+    # Each packed base has ten bits. Stop when even (a, 0) is too large.
+    pairs = []
+    for a in range(1024):
+        cube = a**3
+        if cube >= high:
+            break
+        for b in range(a + 1):
+            shift = cube + b**3
+            if shift >= high:
+                break
+            if shift >= high - limit:
+                pairs.append((shift, a + 1024*b))
     pairs.sort(key=lambda p: (p[0] > high - WIDTH, p[0]))
     missing = (1 << WIDTH) - 1
     count = packed = 0
     for shift, word in pairs:
-        rest = missing & ~(table >> (X + shift - high))
+        rest = missing & ~(table >> (limit + shift - high))
         if rest != missing:
             packed |= word << (20 * count)
             count += 1
@@ -31,18 +39,19 @@ def certificate(table, high):
     raise ValueError(f"Uncovered target {high + 1 - missing.bit_length()}")
 
 
-def main():
-    table = 1 << X
+def bands(start, stop, limit, base):
+    table = 1 << limit
     for _ in range(3):
-        table = reduce(or_, (table >> a**3 for a in range(159)))
-    for high in range(12_000_000, 90_000_001, WIDTH):
-        count, packed = certificate(table, high)
+        table = reduce(or_, (table >> a**3 for a in range(base + 1)))
+    for high in range(start, stop + 1, WIDTH):
+        count, packed = certificate(table, high, limit)
         print(f"""private theorem band{high} :
     ∀ n, {high-WIDTH+1} ≤ n → n ≤ {high} → IsSumCubes 5 n :=
-  five_of_pairShifts (X := {X}) (m := 158) (k := {count})
+  five_of_pairShifts (X := {limit}) (m := {base}) (k := {count})
     (w := {hex(packed)}) (by decide +kernel)
 """)
 
 
 if __name__ == "__main__":
-    main()
+    bands(12_000_000, 90_000_000, 4_000_000, 158)
+    bands(93_000_000, 240_000_000, 5_000_000, 170)

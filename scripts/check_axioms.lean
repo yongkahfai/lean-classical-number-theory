@@ -100,3 +100,7 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.CubeSweep.lift
 #print axioms ClassicalNumberTheory.CubeSweep.firstGaps_size
 #print axioms ClassicalNumberTheory.isSumCubes_seven_of_sweep
+#print axioms ClassicalNumberTheory.isSumCubes_five_extended
+#print axioms ClassicalNumberTheory.isSumCubes_six_extended
+#print axioms ClassicalNumberTheory.isSumCubes_seven_extended
+#print axioms ClassicalNumberTheory.isSumCubes_seven_iff_extended
