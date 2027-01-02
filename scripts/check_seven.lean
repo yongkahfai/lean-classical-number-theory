@@ -8,6 +8,7 @@ import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
 import ClassicalNumberTheory.SevenCubesClusters
 import ClassicalNumberTheory.SevenCubesAsymptotic
+import ClassicalNumberTheory.SevenCubesShort
 import ClassicalNumberTheory.SevenCubesEven
 import ClassicalNumberTheory.SevenCubesMixedSweep
 
@@ -328,3 +329,25 @@ example : ∃ T, ∀ N ≥ T, ∀ E : Finset ℕ,
   intro N hn E he
   apply h N hn N (by omega) E
   simpa only [two_mul] using he
+
+-- Strict endpoints for a run of length 100 between consecutive squares.
+example : ∃ T, ∀ n ≥ T, ∃ b > n^2, b+99 < (n+1)^2 ∧
+    IsSumCubes 7 b ∧ IsSumCubes 7 (b+99) := by
+  obtain ⟨T,h⟩ := seven_runs_between_squares 100
+  refine ⟨T,?_⟩
+  intro n hn
+  obtain ⟨b,lo,hi,run⟩ := h n hn
+  exact ⟨b,lo,by omega,by simpa using run 0 (by decide),run 99 (by decide)⟩
+
+-- Allow the final offset to be exactly half the interval length.
+example : ∃ C > 0, ∀ B L : ℕ, 0 < L → C*(B+L) ≤ L^3 →
+    ∃ S : Finset ℕ, L < 4*S.card ∧ ∀ n ∈ S, B ≤ n ∧ n < B+L ∧
+      ∀ i ∈ ({0,L/2} : Finset ℕ), n+i < B+L ∧ IsSumCubes 7 (n+i) := by
+  obtain ⟨C,pos,h⟩ := seven_short_patterns 2
+  refine ⟨C,pos,?_⟩
+  intro B L hl size
+  apply h B L hl size
+  · exact (Finset.card_insert_le _ _).trans (by simp)
+  · simp only [Finset.mem_insert, Finset.mem_singleton]
+    intro i hi
+    omega

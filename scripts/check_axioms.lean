@@ -161,3 +161,9 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.seven_missing_bound
 #print axioms ClassicalNumberTheory.seven_density_one
 #print axioms ClassicalNumberTheory.seven_interval_density_one
+#print axioms ClassicalNumberTheory.SevenCover.terminal_width
+#print axioms ClassicalNumberTheory.seven_short_error
+#print axioms ClassicalNumberTheory.seven_short_density
+#print axioms ClassicalNumberTheory.seven_short_patterns
+#print axioms ClassicalNumberTheory.seven_short_runs
+#print axioms ClassicalNumberTheory.seven_runs_between_squares

@@ -59,6 +59,18 @@ The interval version `seven_interval_density_one` bounds the number of exception
 
 The key is to reuse the same prime cluster at every scale. Starting with the divisor cover, each extension multiplies its reach by at least five. For n ≥ 12 the sieve bound satisfies Yk(n+2) ≤ 5 Yk(n), so the extension pays for one new prime and one additional reserved prime. After preparing 8r slots, choose a narrow cluster above the starting product. Further extensions avoid the entire cluster. This gives a terminal block with at most a 2⁻ʳ fraction of exceptions at every sufficiently large endpoint. Strong induction then gives 2ʳ E(N) ≤ N + C for a constant C depending only on r.
 
+### Short intervals and consecutive squares
+
+[SevenCubesShort](ClassicalNumberTheory/SevenCubesShort.lean) proves that for each fixed r, **every sufficiently large pair of consecutive squares strictly encloses a run of r consecutive seven-cube sums**. The starting point can vary with the pair of squares. The proof gives no numerical threshold.
+
+The general result applies to [B,N) of positive length L = N−B. For each positive integer d there is a constant C depending only on d such that if L³ ≥ CN, fewer than L/d integers in the interval are exceptions. To prove this, `SevenCover.terminal_width` bounds the cube of each block length by a constant times its endpoint. The proof removes complete blocks until it reaches the left boundary or the fixed initial segment. For each precision r, the remaining error satisfies
+
+    (max(2ʳ E − L, 0))³ ≤ Kᵣ N
+
+where E counts exceptions in [B,N). In particular, the estimate is uniform in B.
+
+For any m, a possibly larger constant works for every pattern of at most m nonnegative offsets bounded by L/2. More than L/4 distinct starting positions translate the entire pattern into seven-cube sums inside the interval. Each exception rules out at most m starts. Taking consecutive offsets gives `seven_short_runs`. The open gap between n² and (n+1)² contains 2n integers, so the length condition holds for all sufficiently large n.
+
 ### Arbitrarily long runs of seven-cube sums
 
 [SevenCubesClusters](ClassicalNumberTheory/SevenCubesClusters.lean) proves `seven_consecutive`. For every length r and cutoff A, there exists B > A such that every integer in [B,B+r) is a sum of seven nonnegative cubes. The theorem gives no upper bound on the next such B and leaves open the possibility of isolated exceptions.
@@ -278,8 +290,9 @@ ClassicalNumberTheory.SevenCubesDensity (208 lines)
 ClassicalNumberTheory.SevenCubesFourModuli (274 lines)
 ClassicalNumberTheory.SevenCubesManyModuli (364 lines)
 ClassicalNumberTheory.SevenCubesClusters (267 lines)
-ClassicalNumberTheory.SevenCubesAsymptotic (266 lines)
-                       ClassicalNumberTheory.lean (99 lines)
+ClassicalNumberTheory.SevenCubesAsymptotic (285 lines)
+ClassicalNumberTheory.SevenCubesShort (173 lines)
+                       ClassicalNumberTheory.lean (101 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -319,15 +332,16 @@ ClassicalNumberTheory.SevenCubesAsymptotic (266 lines)
 | `ClassicalNumberTheory/SevenCubesFourModuli.lean` | `274` | `12,291` | Four simultaneous Watson moduli and a 31 percent prefix bound |
 | `ClassicalNumberTheory/SevenCubesManyModuli.lean` | `364` | `16,620` | Large prefix and dyadic counts using 54 simultaneous moduli |
 | `ClassicalNumberTheory/SevenCubesClusters.lean` | `267` | `11,774` | Prime clusters and arbitrarily long runs of seven-cube sums |
-| `ClassicalNumberTheory/SevenCubesAsymptotic.lean` | `266` | `11,422` | Natural density one for sums of seven nonnegative cubes |
-| `ClassicalNumberTheory.lean` | `99` | `6,597` | Umbrella `public import` re-exporting all 36 submodules |
-| **Total** | **`9,942`** | **`671,739`** | **37 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesAsymptotic.lean` | `285` | `12,329` | Natural density one for sums of seven nonnegative cubes |
+| `ClassicalNumberTheory/SevenCubesShort.lean` | `173` | `7,114` | Uniform short-interval bounds and runs between consecutive squares |
+| `ClassicalNumberTheory.lean` | `101` | `6,760` | Umbrella `public import` re-exporting all 37 submodules |
+| **Total** | **`10,136`** | **`679,923`** | **38 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`159` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`165` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -490,6 +504,12 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `seven_missing_bound` | `SevenCubesAsymptotic` | Global exception bound with fixed additive error | `[propext, Classical.choice, Quot.sound]` |
 | `seven_density_one` | `SevenCubesAsymptotic` | Natural density one for seven-cube sums | `[propext, Classical.choice, Quot.sound]` |
 | `seven_interval_density_one` | `SevenCubesAsymptotic` | Uniform density one for intervals with bounded start-to-length ratio | `[propext, Classical.choice, Quot.sound]` |
+| `SevenCover.terminal_width` | `SevenCubesAsymptotic` | Cube-root bound on terminal block length | `[propext, Classical.choice, Quot.sound]` |
+| `seven_short_error` | `SevenCubesShort` | Uniform error on arbitrary intervals | `[propext, Classical.choice, Quot.sound]` |
+| `seven_short_density` | `SevenCubesShort` | Exception fractions at the cube-root scale | `[propext, Classical.choice, Quot.sound]` |
+| `seven_short_patterns` | `SevenCubesShort` | Many translates of any bounded-size offset pattern | `[propext, Classical.choice, Quot.sound]` |
+| `seven_short_runs` | `SevenCubesShort` | Complete runs in every qualifying interval | `[propext, Classical.choice, Quot.sound]` |
+| `seven_runs_between_squares` | `SevenCubesShort` | Runs strictly between consecutive squares | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -521,7 +541,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `159` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `165` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

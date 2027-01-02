@@ -147,15 +147,15 @@ private theorem window {x k Q P N p : ℕ} (hk : 0 < k) (hx : 83 ≤ x)
   rw [show k*(6*Q) = 6*(k*Q) by ring, mul_pow 6]
   constructor <;> omega
 
-/-- At every sufficiently large endpoint, a nonempty terminal block has
-exception fraction at most 1/2^r. -/
-theorem terminal (r : ℕ) : ∃ T, ∀ N ≥ T,
-    ∃ B < N, ∃ S : Finset ℕ, 2^r*(N-B-S.card) ≤ N-B ∧
+/-- The cube of the terminal block length is at most a fixed multiple
+of the endpoint. The constant depends only on the requested precision. -/
+theorem terminal_width (r : ℕ) : ∃ T K : ℕ, ∀ N ≥ T,
+    ∃ B < N, (N-B)^3 ≤ K*N ∧ ∃ S : Finset ℕ, 2^r*(N-B-S.card) ≤ N-B ∧
       ∀ n ∈ S, B ≤ n ∧ n < N ∧ IsSumCubes 7 n := by
   obtain ⟨k,hk,l,len,bounds,fill⟩ := reserve (8*r)
   let D := 2400*k^3
   have dp : 0 < D := by unfold D; positivity
-  refine ⟨(83+l.prod)^3*D,?_⟩
+  refine ⟨(83+l.prod)^3*D,(12*l.prod)^3,?_⟩
   intro N hN
   have large := (Nat.le_div_iff_mul_le dp).mpr hN
   obtain ⟨i,lo,hi⟩ := exists_cube_bracket (D := N/D)
@@ -191,7 +191,26 @@ theorem terminal (r : ℕ) : ∃ T, ∀ N ≥ T,
   obtain ⟨S,c,h⟩ := ManyModuli.count_halving l k B r hq (by omega) len.ge
     (fun p hp => (bounds p hp).2) w
   rw [eq] at h
-  exact ⟨B,by omega,S,by rw [show N-B = 6*(l.prod*Q) by omega]; exact c,h⟩
+  have width : (6*(l.prod*Q))^3 ≤ (12*l.prod)^3*N := by
+    have u := Nat.mul_le_mul_left (6*l.prod) (show Q ≤ 2*x by omega)
+    have v := Nat.pow_le_pow_left (Nat.le_mul_of_pos_left x hk) 3
+    calc
+      _ ≤ (12*l.prod*x)^3 := Nat.pow_le_pow_left (by linarith only [u]) 3
+      _ ≤ _ := by rw [mul_pow (12*l.prod)]; exact Nat.mul_le_mul_left _ (by omega)
+  refine ⟨B,by omega,?_,S,?_,h⟩ <;> rw [show N-B = 6*(l.prod*Q) by omega]
+  · exact width
+  · exact c
+
+/-- At every sufficiently large endpoint, a nonempty terminal block has
+exception fraction at most 1/2^r. -/
+theorem terminal (r : ℕ) : ∃ T, ∀ N ≥ T,
+    ∃ B < N, ∃ S : Finset ℕ, 2^r*(N-B-S.card) ≤ N-B ∧
+      ∀ n ∈ S, B ≤ n ∧ n < N ∧ IsSumCubes 7 n := by
+  obtain ⟨T,_,blocks⟩ := terminal_width r
+  refine ⟨T,?_⟩
+  intro N hn
+  obtain ⟨B,lt,_,rest⟩ := blocks N hn
+  exact ⟨B,lt,rest⟩
 
 end SevenCover
 

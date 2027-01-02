@@ -36,6 +36,7 @@ public import ClassicalNumberTheory.SevenCubesFourModuli
 public import ClassicalNumberTheory.SevenCubesManyModuli
 public import ClassicalNumberTheory.SevenCubesClusters
 public import ClassicalNumberTheory.SevenCubesAsymptotic
+public import ClassicalNumberTheory.SevenCubesShort
 
 /-!
 # ClassicalNumberTheory
@@ -96,4 +97,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesManyModuli`: Large prefix and dyadic counts using 54 simultaneous moduli.
 - `ClassicalNumberTheory.SevenCubesClusters`: Prime clusters and arbitrarily long runs of seven-cube sums.
 - `ClassicalNumberTheory.SevenCubesAsymptotic`: Natural density one for sums of seven nonnegative cubes.
+- `ClassicalNumberTheory.SevenCubesShort`: Uniform short-interval bounds and runs between consecutive squares.
 -/
