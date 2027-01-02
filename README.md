@@ -149,6 +149,20 @@ For any interval [B,N) with 2N ≤ 3K³, `seven_interval_count` guarantees at le
 
 [SevenCubesScaledTable](ClassicalNumberTheory/SevenCubesScaledTable.lean) covers the open gap between those tests for all 17 exceptions. Of 326,343 pairs (a,e), 263,757 have gcd(a,30030) > 1 and follow from the small-divisor theorem. Each remaining pair has a 43-bit Watson witness. Reproduce the table with `python3 scripts/generate_seven_scaled.py` and verify it with `lake build ClassicalNumberTheory.SevenCubesTail`. Since 142708³ × 454 fits the new bound, `isSumCubes_seven_scaled_divisor` also covers arbitrarily large multipliers with a divisor from 2 through 142708.
 
+### Three choices of centres for paired cubes
+
+[SevenCubesWeighted](ClassicalNumberTheory/SevenCubesWeighted.lean) proves `seven_weighted_triple`. For natural numbers A, t and k with k ≤ A², at least two of the three choices d = 6, 20, 72 give a sum of seven nonnegative cubes at t³ + dA³ + 6Ak. The result has no size cutoff.
+
+| d | Centres of the three pairs | Form representing k | Obstruction for this form |
+| ---: | --- | --- | --- |
+| 6 | A, A, A | x² + y² + z² | 4ⁱ(8j + 7) |
+| 20 | A, A, 2A | x² + y² + 2z² | 4ⁱ(16j + 14) |
+| 72 | A, 2A, 3A | x² + 2y² + 3z² | 4ⁱ(16j + 10) |
+
+Each pair contributes (B+x)³ + (B−x)³ = 2B³ + 6Bx². The bound on k keeps all bases nonnegative. After stripping factors of four, the three obstruction sets are disjoint. At most one construction can therefore fail.
+
+For a single target, `isSumCubes_seven_weighted_window` uses A > 0 and d = 20 or 72. It suffices that n lies between t³ + dA³ + 6A and t³ + (d+6)A³ inclusive and is congruent to the lower endpoint modulo 12A. This forces k to be odd. For example, 26 passes with A = 1, t = 0 and d = 20, although no Watson window exists for 26. The reduction `seven_classification_iff_weighted` excludes both weighted constructions from the remaining proof obligation using their full obstruction tests.
+
 ### Even targets with either parity of the seventh cube
 
 [SevenCubesEven](ClassicalNumberTheory/SevenCubesEven.lean) proves that an even target in the two descent cases has residue 2, 4 or 6 modulo 8. Write `n = 8t³ + m q` with `m = 3A` odd. For residue 4 any such modulus works in the residue test. For residue 2 require `m ≡ 3 (mod 4)`, and for residue 6 require `m ≡ 1 (mod 4)`. Then `q/2 − A²` is 1 or 2 modulo 4. When the remainder is between `6A³` and `12A³`, Legendre’s theorem supplies three squares with bases at most A, giving six paired cubes.
@@ -322,6 +336,7 @@ ClassicalNumberTheory.SevenCubesGapTable (4635 lines)
 ClassicalNumberTheory.SevenCubesScaled (64 lines)
 ClassicalNumberTheory.SevenCubesScaledTable (3931 lines)
 ClassicalNumberTheory.SevenCubesTail (75 lines)
+ClassicalNumberTheory.SevenCubesWeighted (147 lines)
                        ClassicalNumberTheory.lean (107 lines)
 ```
 
@@ -370,14 +385,15 @@ ClassicalNumberTheory.SevenCubesTail (75 lines)
 | `ClassicalNumberTheory/SevenCubesScaled.lean` | `64` | `2,318` | Small-divisor sieve and packed Watson checks for scaled exceptions |
 | `ClassicalNumberTheory/SevenCubesScaledTable.lean` | `3,931` | `874,782` | 326343 multiplier and exception pairs between the 59 and 71 windows |
 | `ClassicalNumberTheory/SevenCubesTail.lean` | `75` | `3,297` | Reduction of the full classification to the surviving targets |
-| `ClassicalNumberTheory.lean` | `113` | `7,725` | Umbrella `public import` re-exporting all 43 submodules |
-| **Total** | **`19,623`** | **`5,502,427`** | **44 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesWeighted.lean` | `147` | `6,297` | Three paired-cube constructions and a two-out-of-three guarantee |
+| `ClassicalNumberTheory.lean` | `115` | `7,892` | Umbrella `public import` re-exporting all 44 submodules |
+| **Total** | **`19,772`** | **`5,508,891`** | **45 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`207` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`214` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -588,6 +604,13 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `isSumCubes_seven_scaled_divisor` | `SevenCubesTail` | Any multiplier with a divisor in [2,142708] | `[propext, Classical.choice, Quot.sound]` |
 | `seven_least_failure_scaled` | `SevenCubesTail` | Necessary conditions for the least failure above 454 | `[propext, Classical.choice, Quot.sound]` |
 | `seven_classification_iff_scaled` | `SevenCubesTail` | Equivalence with coverage of SevenRemaining | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_six_weighted` | `SevenCubesWeighted` | Six cubes from three pairs with unequal centres | `[propext, Quot.sound]` |
+| `isSumCubes_seven_weighted` | `SevenCubesWeighted` | Seven cubes from either regular ternary form | `[propext, Classical.choice, Quot.sound]` |
+| `weightedForm_cases` | `SevenCubesWeighted` | Disjoint obstructions for the two weighted forms | `[propext, Classical.choice, Quot.sound]` |
+| `seven_weighted_pair` | `SevenCubesWeighted` | At least one of two targets separated by 52A³ | `[propext, Classical.choice, Quot.sound]` |
+| `seven_weighted_triple` | `SevenCubesWeighted` | At least two successes among three choices of centres | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_weighted_window` | `SevenCubesWeighted` | Odd quotient test for either weighted form | `[propext, Classical.choice, Quot.sound]` |
+| `seven_classification_iff_weighted` | `SevenCubesWeighted` | Reduce the tail to targets missed by both weighted forms | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -619,7 +642,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `207` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `214` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

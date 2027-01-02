@@ -209,3 +209,10 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_seven_scaled_divisor
 #print axioms ClassicalNumberTheory.seven_least_failure_scaled
 #print axioms ClassicalNumberTheory.seven_classification_iff_scaled
+#print axioms ClassicalNumberTheory.isSumCubes_six_weighted
+#print axioms ClassicalNumberTheory.isSumCubes_seven_weighted
+#print axioms ClassicalNumberTheory.weightedForm_cases
+#print axioms ClassicalNumberTheory.seven_weighted_pair
+#print axioms ClassicalNumberTheory.seven_weighted_triple
+#print axioms ClassicalNumberTheory.isSumCubes_seven_weighted_window
+#print axioms ClassicalNumberTheory.seven_classification_iff_weighted

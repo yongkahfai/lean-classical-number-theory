@@ -6,6 +6,7 @@ import ClassicalNumberTheory.SevenCubesDescent
 import ClassicalNumberTheory.SevenCubesLift
 import ClassicalNumberTheory.SevenCubesGapTable
 import ClassicalNumberTheory.SevenCubesTail
+import ClassicalNumberTheory.SevenCubesWeighted
 import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
@@ -445,3 +446,30 @@ example : IsSumCubes 7 (142708^3 * 454) :=
 example : 1319475050511000000 < 142709^3 * 454 := by decide +kernel
 example (b : ℕ) : IsSumCubes 7 ((142708*b)^3 * 454) :=
   isSumCubes_seven_scaled_divisor (by decide) (dvd_mul_right 142708 b) (by decide) le_rfl
+
+-- The unequal-centre criterion can work when no Watson window exists.
+example : ¬ HasSevenWindow 26 := by
+  rintro ⟨m,t,parity,res,h,lo,_⟩
+  have small : t < 3 := by
+    by_contra! h3
+    have := Nat.pow_le_pow_left h3 3
+    omega
+  have hd : 3 ∣ m := by omega
+  have r := h.of_dvd hd
+  interval_cases t <;> first | exact parity (by decide) | exact (by decide : ¬ 26 ≡ 1^3 [MOD 3]) r
+example : IsSumCubes 7 26 :=
+  isSumCubes_seven_weighted_window (A := 1) (d := 20) (t := 0)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+example : IsSumCubes 7 (7^3 + 78*1000001^3) :=
+  isSumCubes_seven_weighted_window (A := 1000001) (d := 72) (t := 7)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+example : ¬ WeightedForm 20 56 := by
+  rintro (⟨_,bad⟩ | ⟨h,_⟩)
+  · exact bad ⟨1,0,rfl⟩
+  · omega
+example : WeightedForm 72 56 := by
+  rcases weightedForm_cases 56 with h | h
+  · rcases h with ⟨_,bad⟩ | ⟨eq,_⟩
+    · exact False.elim (bad ⟨1,0,rfl⟩)
+    · omega
+  exact h

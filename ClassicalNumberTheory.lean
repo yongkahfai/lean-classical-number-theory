@@ -43,6 +43,7 @@ public import ClassicalNumberTheory.SevenCubesGapTable
 public import ClassicalNumberTheory.SevenCubesScaled
 public import ClassicalNumberTheory.SevenCubesScaledTable
 public import ClassicalNumberTheory.SevenCubesTail
+public import ClassicalNumberTheory.SevenCubesWeighted
 
 /-!
 # ClassicalNumberTheory
@@ -110,4 +111,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesScaled`: Small-divisor sieve and packed Watson checks for scaled exceptions.
 - `ClassicalNumberTheory.SevenCubesScaledTable`: 326343 multiplier and exception pairs between the 59 and 71 windows.
 - `ClassicalNumberTheory.SevenCubesTail`: Reduction of the full classification to the surviving targets.
+- `ClassicalNumberTheory.SevenCubesWeighted`: Three paired-cube constructions and a two-out-of-three guarantee.
 -/
