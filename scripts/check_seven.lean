@@ -5,6 +5,7 @@ import ClassicalNumberTheory.SevenCubesBands
 import ClassicalNumberTheory.SevenCubesDescent
 import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
+import ClassicalNumberTheory.SevenCubesManyModuli
 import ClassicalNumberTheory.SevenCubesEven
 import ClassicalNumberTheory.SevenCubesMixedSweep
 
@@ -269,3 +270,15 @@ example : ∃ B < 262167127748627785, ∃ S : Finset ℕ,
     31*(262167127748627785-B) ≤ 100*S.card ∧
     ∀ n ∈ S, B ≤ n ∧ n < 262167127748627785 ∧ IsSumCubes 7 n :=
   FourModuli.block _ (by decide)
+
+-- Check the strict residue cutoff and both inclusive thresholds.
+example : ManyModuli.misses ManyModuli.factors 3693 3693 ∧
+    ¬ ManyModuli.misses ManyModuli.factors 3693 3692 := by decide +kernel
+example : ∃ S : Finset ℕ, 99*456*10^369 ≤ S.card ∧
+    ∀ n ∈ S, n < 456*10^371 ∧ IsSumCubes 7 n := by
+  obtain ⟨S, count, hit⟩ := seven_prefix_count_99 (456*10^371) le_rfl
+  exact ⟨S, by omega, hit⟩
+example : ∃ S : Finset ℕ, 99*10^373 ≤ S.card ∧
+    ∀ n ∈ S, 10^375 ≤ n ∧ n < 2*10^375 ∧ IsSumCubes 7 n := by
+  obtain ⟨S, count, hit⟩ := seven_dyadic_count_99 (10^375) le_rfl
+  exact ⟨S, by omega, hit⟩

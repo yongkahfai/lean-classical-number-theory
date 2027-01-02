@@ -137,3 +137,12 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.FourModuli.count
 #print axioms ClassicalNumberTheory.FourModuli.block
 #print axioms ClassicalNumberTheory.seven_prefix_count_31
+#print axioms ClassicalNumberTheory.FourModuli.inject
+#print axioms ClassicalNumberTheory.FourModuli.represent_of_hit
+#print axioms ClassicalNumberTheory.ManyModuli.fill
+#print axioms ClassicalNumberTheory.ManyModuli.count_bad
+#print axioms ClassicalNumberTheory.ManyModuli.count
+#print axioms ClassicalNumberTheory.ManyModuli.block
+#print axioms ClassicalNumberTheory.seven_prefix_count_many
+#print axioms ClassicalNumberTheory.seven_prefix_count_99
+#print axioms ClassicalNumberTheory.seven_dyadic_count_99

@@ -106,7 +106,7 @@ private theorem parity (d : ℕ) : d^3%2 = d%2 := by
   rw [Nat.pow_mod]
   rcases Nat.mod_two_eq_zero_or_one d with h|h <;> rw [h]
 
-private theorem inject {B R a b : ℕ} (hr : ClassProd R) (ha : a < 6*R) (hb : b < 6*R)
+theorem inject {B R a b : ℕ} (hr : ClassProd R) (ha : a < 6*R) (hb : b < 6*R)
     (eq : sevenBlockTarget B R a = sevenBlockTarget B R b) : a = b := by
   have h : a^3 ≡ b^3 [MOD 6*R] := by
     have h1 := sevenBlockTarget_mod (B := B) (d := a) hr
@@ -135,54 +135,64 @@ private theorem select {j : ℕ} (h : hit j) :
   · exact ⟨653,by decide,by decide,by decide,h⟩
   · exact ⟨659,by decide,by decide,by decide,h⟩
 
-private theorem represent {B Q t x : ℕ} (hq : ClassProd (P*Q)) (ht : t ∈ roots Q)
-    (hx : 800 ≤ x) (gt : x < Q) (size : 20*Q ≤ 23*x)
-    (low : 3*(641*x)^3 ≤ 2*(B+6*(P*Q))) (high : 2*(B+6*(P*Q)) ≤ 3*(641*Q)^3) :
-    B ≤ sevenBlockTarget B (P*Q) t ∧ sevenBlockTarget B (P*Q) t < B+6*(P*Q) ∧
-      IsSumCubes 7 (sevenBlockTarget B (P*Q) t) := by
-  obtain ⟨p,hp,pl,pu,small⟩ := select (Finset.mem_filter.mp ht).2
+/-- A small quotient residue selects a Watson window for any divisor p
+of the common multiplier R. The size bounds are independent of the index. -/
+theorem represent_of_hit {B Q t R p k : ℕ} (hq : ClassProd (R*Q)) (pos : 0 < Q)
+    (hp : p ∣ R) (small : t/(6*Q)%p < k)
+    (bottom : 27*(p*Q)^3 + 81*(p*Q) + 36*(k*(6*Q))^3 ≤ 36*B)
+    (top : 2*(B+6*(R*Q)) ≤ 3*(p*Q)^3) :
+    B ≤ sevenBlockTarget B (R*Q) t ∧ sevenBlockTarget B (R*Q) t < B+6*(R*Q) ∧
+      IsSumCubes 7 (sevenBlockTarget B (R*Q) t) := by
   let d := t % (6*Q*p)
-  have ds : d < 348*Q := by
+  have ds : d < k*(6*Q) := by
     rw [← Nat.mod_mul_right_div_self] at small
     have := (Nat.div_lt_iff_lt_mul (by omega : 0 < 6*Q)).mp small
     unfold d
     omega
   have hpq := Nat.mul_dvd_mul_right hp Q
   have odd := (hq.of_dvd hpq).mod_six
-  have interval : B ≤ sevenBlockTarget B (P*Q) t ∧
-      sevenBlockTarget B (P*Q) t < B+6*(P*Q) := by
+  have interval : B ≤ sevenBlockTarget B (R*Q) t ∧
+      sevenBlockTarget B (R*Q) t < B+6*(R*Q) := by
     unfold sevenBlockTarget
     exact ⟨Nat.le_add_right _ _, Nat.add_lt_add_left (Nat.mod_lt _ (by have := hq.pos; omega)) _⟩
   have hd : d ≡ t [MOD 6*(p*Q)] := by
     rw [show 6*(p*Q) = 6*Q*p by ring]
     exact Nat.mod_modEq _ _
-  have lp : 641*Q ≤ p*Q := Nat.mul_le_mul_right Q pl
-  have up : p*Q ≤ 659*Q := Nat.mul_le_mul_right Q pu
   refine ⟨interval.1, interval.2,
     isSumCubes_seven_of_opposite_cube (m := 3*(p*Q)) (t := d) ?_ (by omega) ?_ ?_ ?_⟩
   · have h := (sevenBlockTarget_mod (B := B) (d := t) hq).of_dvd
-      (show 2 ∣ 6*(P*Q) from ⟨3*(P*Q), by ring⟩)
+      (show 2 ∣ 6*(R*Q) from ⟨3*(R*Q), by ring⟩)
     have eq := (hd.pow 3).of_dvd (show 2 ∣ 6*(p*Q) from ⟨3*(p*Q), by ring⟩)
     have := hq.mod_six
     unfold Nat.ModEq at h eq
     omega
   · exact ((sevenBlockTarget_cube hq).of_dvd (Nat.mul_dvd_mul_left 3 hpq)).trans
       ((hd.pow 3).of_dvd (show 3*(p*Q) ∣ 6*(p*Q) from ⟨2,by ring⟩)).symm
-  · have h1 := Nat.pow_le_pow_left (show d ≤ 348*Q by omega) 3
-    have h2 := Nat.pow_le_pow_left size 3
+  · have := Nat.pow_le_pow_left ds.le 3
+    rw [mul_pow 3]
+    omega
+  · rw [mul_pow 3]
+    omega
+
+private theorem represent {B Q t x : ℕ} (hq : ClassProd (P*Q)) (ht : t ∈ roots Q)
+    (hx : 800 ≤ x) (gt : x < Q) (size : 20*Q ≤ 23*x)
+    (low : 3*(641*x)^3 ≤ 2*(B+6*(P*Q))) (high : 2*(B+6*(P*Q)) ≤ 3*(641*Q)^3) :
+    B ≤ sevenBlockTarget B (P*Q) t ∧ sevenBlockTarget B (P*Q) t < B+6*(P*Q) ∧
+      IsSumCubes 7 (sevenBlockTarget B (P*Q) t) := by
+  obtain ⟨p,hp,pl,pu,small⟩ := select (Finset.mem_filter.mp ht).2
+  have lp : 641*Q ≤ p*Q := Nat.mul_le_mul_right Q pl
+  have up : p*Q ≤ 659*Q := Nat.mul_le_mul_right Q pu
+  apply represent_of_hit hq (by omega) hp small
+  · have h2 := Nat.pow_le_pow_left size 3
     have h3 := Nat.pow_le_pow_left up 3
     have h4 : 800^2*x ≤ x^3 := by
       simpa only [pow_succ] using Nat.mul_le_mul_right x (Nat.pow_le_pow_left hx 2)
-    rw [mul_pow 3]
     rw [mul_pow 641] at low
     rw [mul_pow 659] at h3
-    rw [mul_pow 348] at h1
-    simp only [mul_pow] at h2
+    simp only [mul_pow] at h2 h3 ⊢
     unfold P at low
     omega
-  · have := Nat.pow_le_pow_left lp 3
-    rw [mul_pow 3]
-    omega
+  · exact high.trans (Nat.mul_le_mul_left 3 (Nat.pow_le_pow_left lp 3))
 
 theorem block (N : ℕ) (large : 262167127748627784 < N) :
     ∃ B < N, ∃ S : Finset ℕ, 31*(N-B) ≤ 100*S.card ∧
