@@ -129,3 +129,11 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.seven_dense_block
 #print axioms ClassicalNumberTheory.seven_interval_count
 #print axioms ClassicalNumberTheory.seven_prefix_count
+#print axioms ClassicalNumberTheory.FillState.step_bounded
+#print axioms ClassicalNumberTheory.ClassProd.siksek_modulus
+#print axioms ClassicalNumberTheory.sevenBlockTarget_mod
+#print axioms ClassicalNumberTheory.sevenBlockTarget_cube
+#print axioms ClassicalNumberTheory.FourModuli.fill
+#print axioms ClassicalNumberTheory.FourModuli.count
+#print axioms ClassicalNumberTheory.FourModuli.block
+#print axioms ClassicalNumberTheory.seven_prefix_count_31

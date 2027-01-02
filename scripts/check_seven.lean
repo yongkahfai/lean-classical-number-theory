@@ -4,6 +4,7 @@ import ClassicalNumberTheory.SevenCubesSweep
 import ClassicalNumberTheory.SevenCubesBands
 import ClassicalNumberTheory.SevenCubesDescent
 import ClassicalNumberTheory.SevenCubesDensity
+import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesEven
 import ClassicalNumberTheory.SevenCubesMixedSweep
 
@@ -257,3 +258,14 @@ example : ∃ S : Finset ℕ, 857681 ≤ 10*S.card ∧
 example : ∃ S : Finset ℕ, 2 ≤ S.card ∧ ∀ n ∈ S, n < 18 ∧ IsSumCubes 7 n := by
   obtain ⟨S, count, hit⟩ := seven_prefix_count 18
   exact ⟨S, by omega, hit⟩
+
+-- The residue bound is strict. Wrapping any one modulus suffices.
+example : ¬ FourModuli.hit 58 ∧ FourModuli.hit 641 ∧ FourModuli.hit 647 ∧
+    FourModuli.hit 653 ∧ FourModuli.hit 659 := by decide +kernel
+example : ∃ S : Finset ℕ, 31*10^98 ≤ S.card ∧ ∀ n ∈ S, n < 10^100 ∧ IsSumCubes 7 n := by
+  obtain ⟨S, count, hit⟩ := seven_prefix_count_31 (10^100)
+  exact ⟨S, by omega, hit⟩
+example : ∃ B < 262167127748627785, ∃ S : Finset ℕ,
+    31*(262167127748627785-B) ≤ 100*S.card ∧
+    ∀ n ∈ S, B ≤ n ∧ n < 262167127748627785 ∧ IsSumCubes 7 n :=
+  FourModuli.block _ (by decide)

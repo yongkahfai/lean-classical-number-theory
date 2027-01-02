@@ -222,8 +222,8 @@ divisors cover `[83, Y]`, and `83 (6 (W / V) + V) ≤ Y`. -/
 def FillState (V W Y : ℕ) : Prop :=
   ClassProd W ∧ V ∣ W ∧ Cov W Y ∧ 83 * (6 * (W / V) + V) ≤ Y
 
-theorem FillState.step {V W Y : ℕ} (hV : V % 6 = 5) (h : FillState V W Y) :
-    ∃ q, 5 ≤ q ∧ FillState V (q * W) (q * Y) := by
+theorem FillState.step_bounded {V W Y : ℕ} (hV : V % 6 = 5) (h : FillState V W Y) :
+    ∃ q, 5 ≤ q ∧ 83*q ≤ Y ∧ FillState V (q * W) (q * Y) := by
   obtain ⟨hW, hVW, hcov, hinv⟩ := h
   obtain ⟨q, hq, hqN⟩ := exists_classPrime_dvd (6 * (W / V) + V) (by omega)
   have hq5 : 5 ≤ q := by have := hq.2; have := hq.1.two_le; omega
@@ -251,12 +251,17 @@ theorem FillState.step {V W Y : ℕ} (hV : V % 6 = 5) (h : FillState V W Y) :
     rw [Nat.Coprime.gcd_eq_one hcop] at h1
     exact hq.1.one_lt.ne' (Nat.dvd_one.1 h1)
   have hqle : q ≤ 6 * (W / V) + V := Nat.le_of_dvd (by omega) hqN
-  refine ⟨q, hq5, .mul hq hqW hW, Dvd.dvd.mul_left hVW q, hcov.double hq.1.pos
+  refine ⟨q, hq5, le_trans (Nat.mul_le_mul_left 83 hqle) hinv, .mul hq hqW hW, Dvd.dvd.mul_left hVW q, hcov.double hq.1.pos
     (le_trans (Nat.mul_le_mul_left 83 hqle) hinv), ?_⟩
   rw [Nat.mul_div_assoc q hVW]
   have e1 : 1 * V ≤ q * V := Nat.mul_le_mul_right V (by omega)
   calc 83 * (6 * (q * (W / V)) + V) ≤ q * (83 * (6 * (W / V) + V)) := by nlinarith
     _ ≤ q * Y := Nat.mul_le_mul_left q hinv
+
+theorem FillState.step {V W Y : ℕ} (hV : V % 6 = 5) (h : FillState V W Y) :
+    ∃ q, 5 ≤ q ∧ FillState V (q * W) (q * Y) := by
+  obtain ⟨q, hq, _, next⟩ := h.step_bounded hV
+  exact ⟨q, hq, next⟩
 
 theorem fillState_iter {V : ℕ} (hV : V % 6 = 5) {W Y : ℕ} (h : FillState V W Y) :
     ∀ s, ∃ W' Y', FillState V W' Y' ∧ 5 ^ s * Y ≤ Y'

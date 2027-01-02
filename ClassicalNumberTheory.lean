@@ -32,6 +32,7 @@ public import ClassicalNumberTheory.SevenCubesEven
 public import ClassicalNumberTheory.SevenCubesMixedSweep
 public import ClassicalNumberTheory.SevenCubesThreeStep
 public import ClassicalNumberTheory.SevenCubesDensity
+public import ClassicalNumberTheory.SevenCubesFourModuli
 
 /-!
 # ClassicalNumberTheory
@@ -88,4 +89,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesMixedSweep`: Verified mixed scan for even targets.
 - `ClassicalNumberTheory.SevenCubesThreeStep`: Three-step ascent across a gap by scaling modulo 23.
 - `ClassicalNumberTheory.SevenCubesDensity`: Unbounded counts in prefixes and short intervals.
+- `ClassicalNumberTheory.SevenCubesFourModuli`: Four simultaneous Watson moduli and a 31 percent prefix bound.
 -/

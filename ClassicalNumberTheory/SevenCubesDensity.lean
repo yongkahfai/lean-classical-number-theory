@@ -18,7 +18,7 @@ and use the verified finite classification for the final short prefix.
 
 namespace ClassicalNumberTheory
 
-private theorem class_modulus {Q : ℕ} (hq : ClassProd Q) :
+theorem ClassProd.siksek_modulus {Q : ℕ} (hq : ClassProd Q) :
     Squarefree (3*Q) ∧ ∀ p : ℕ, p.Prime → p ∣ 3*Q → p = 3 ∨ p%6 = 5 := by
   induction hq with
   | one =>
@@ -43,7 +43,7 @@ private theorem class_modulus {Q : ℕ} (hq : ClassProd Q) :
 def sevenBlockTarget (B Q d : ℕ) : ℕ :=
   B + (d^3 + 3*Q + 6*Q - B%(6*Q)) % (6*Q)
 
-private theorem target_mod {B Q d : ℕ} (hq : ClassProd Q) :
+theorem sevenBlockTarget_mod {B Q d : ℕ} (hq : ClassProd Q) :
     sevenBlockTarget B Q d ≡ d^3 + 3*Q [MOD 6*Q] := by
   have less := Nat.mod_lt B (show 0 < 6*Q by have := hq.pos; omega)
   unfold sevenBlockTarget
@@ -52,9 +52,9 @@ private theorem target_mod {B Q d : ℕ} (hq : ClassProd Q) :
   rw [Nat.add_sub_of_le (by omega)]
   simp [Nat.ModEq]
 
-private theorem target_cube {B Q d : ℕ} (hq : ClassProd Q) :
+theorem sevenBlockTarget_cube {B Q d : ℕ} (hq : ClassProd Q) :
     sevenBlockTarget B Q d ≡ d^3 [MOD 3*Q] := by
-  refine ((target_mod hq).of_dvd (show 3*Q ∣ 6*Q from ⟨2, by ring⟩)).trans ?_
+  refine ((sevenBlockTarget_mod hq).of_dvd (show 3*Q ∣ 6*Q from ⟨2, by ring⟩)).trans ?_
   simp [Nat.ModEq]
 
 theorem sevenBlockTarget_injective {B Q : ℕ} (hq : ClassProd Q) :
@@ -64,10 +64,10 @@ theorem sevenBlockTarget_injective {B Q : ℕ} (hq : ClassProd Q) :
   have he' := Finset.mem_range.mp he
   have pos := hq.pos
   have h : d^3 ≡ e^3 [MOD 3*Q] := by
-    have h1 := target_cube (B := B) (d := d) hq
+    have h1 := sevenBlockTarget_cube (B := B) (d := d) hq
     rw [eq] at h1
-    exact h1.symm.trans (target_cube hq)
-  obtain ⟨sf, primes⟩ := class_modulus hq
+    exact h1.symm.trans (sevenBlockTarget_cube hq)
+  obtain ⟨sf, primes⟩ := hq.siksek_modulus
   exact (existsUnique_siksek_root sf primes (8*d^3)).unique
     ⟨by omega, Nat.ModEq.refl _⟩ ⟨by omega, h.mul_left 8⟩
 
@@ -81,8 +81,8 @@ private theorem target_rep {B Q d x : ℕ} (hq : ClassProd Q)
     unfold sevenBlockTarget
     exact ⟨Nat.le_add_right _ _, Nat.add_lt_add_left (Nat.mod_lt _ (by omega)) _⟩
   refine ⟨interval.1, interval.2, isSumCubes_seven_of_opposite_cube ?_ (by omega)
-    (target_cube hq) ?_ ?_⟩
-  · have eq := (target_mod (B := B) (d := d) hq).of_dvd (show 2 ∣ 6*Q from ⟨3*Q, by ring⟩)
+    (sevenBlockTarget_cube hq) ?_ ?_⟩
+  · have eq := (sevenBlockTarget_mod (B := B) (d := d) hq).of_dvd (show 2 ∣ 6*Q from ⟨3*Q, by ring⟩)
     unfold Nat.ModEq at eq
     omega
   · have h1 := Nat.pow_le_pow_left hd 3

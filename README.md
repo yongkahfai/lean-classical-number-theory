@@ -53,6 +53,14 @@ Lake disables asynchronous elaboration inside library modules to keep the large 
 
 ### Unbounded counts for seven cubes
 
+[SevenCubesFourModuli](ClassicalNumberTheory/SevenCubesFourModuli.lean) proves `seven_prefix_count_31`. For every natural number N, at least ⌈31N/100⌉ distinct integers in [0,N) are sums of seven nonnegative cubes. The finite classification supplies the induction base.
+
+Let P be the product of 641, 647, 653 and 659. A strengthened fill lemma reserves these primes while selecting Q, so that PQ remains a product of distinct class primes. In a block of length 6PQ, index targets by t and write j = ⌊t/(6Q)⌋. If j modulo any reserved prime p is below 58, the base t modulo 6pQ is below 348Q and the Watson inequalities hold for modulus 3pQ. The Chinese remainder theorem bounds the number of missed indices by 6Q × 583 × 589 × 595 × 601. Injectivity converts the count of successful indices to a count of distinct targets.
+
+The four-modulus argument improves the prefix bound. The single-modulus argument below also applies to short intervals with an arbitrary left endpoint.
+
+#### Single-modulus count
+
 [SevenCubesDensity](ClassicalNumberTheory/SevenCubesDensity.lean) proves `seven_prefix_count`. For every natural number N, at least ⌈N/10⌉ distinct integers in [0,N) are sums of seven nonnegative cubes. This counts targets, allowing zero, without an upper cutoff. It leaves open which individual integers above the finite range are represented.
 
 For N ≥ 857681 take the largest x with 3x³ ≤ 2N. The fill lemma supplies a product Q of distinct primes congruent to 5 modulo 6 with x < Q ≤ 23x/20. In the last 6Q integers before N, take the representative of each residue d³ + 3Q modulo 6Q for 0 ≤ d ≤ ⌊3Q/5⌋. Cubing is injective modulo 3Q, and the shift by 3Q ensures the opposite parity needed by Watson’s identity. These targets account for more than a tenth of the block. Strong induction handles the preceding prefix.
@@ -214,7 +222,7 @@ ClassicalNumberTheory.CubeIdentity      (148 lines, CubeAscent + SumThreeSquares
 ClassicalNumberTheory.EightCubesTable   (45 lines, CubeTables)
  └── ClassicalNumberTheory.SevenCubesTable (66 lines)
 ClassicalNumberTheory.EightCubesSieve   (572 lines, Mathlib only)
- └── ClassicalNumberTheory.EightCubesFill    (284 lines)
+ └── ClassicalNumberTheory.EightCubesFill    (289 lines)
       └── ClassicalNumberTheory.EightCubesLarge (204 lines, + CubeIdentity + CubeRootMod)
            └── ClassicalNumberTheory.EightCubes (74 lines, + EightCubesTable)
             └────────────────────┬────────────────────┘
@@ -232,7 +240,8 @@ ClassicalNumberTheory.SevenCubesEven (132 lines)
 ClassicalNumberTheory.SevenCubesMixedSweep (112 lines)
 ClassicalNumberTheory.SevenCubesThreeStep (251 lines)
 ClassicalNumberTheory.SevenCubesDensity (208 lines)
-                       ClassicalNumberTheory.lean (91 lines)
+ClassicalNumberTheory.SevenCubesFourModuli (264 lines)
+                       ClassicalNumberTheory.lean (93 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -251,7 +260,7 @@ ClassicalNumberTheory.SevenCubesDensity (208 lines)
 | `ClassicalNumberTheory/NineCubes.lean` | `178` | `8,308` | Dickson 1928 §3 for `s > 9 · 5¹²`, ascent below, `wieferich_kempner_nine_cubes`, `waring_g_three` |
 | `ClassicalNumberTheory/EightCubesTable.lean` | `45` | `1,577` | Kernel-checked five-cube table on `[1290741, 5290741]` (`decide +kernel`, about 2.7 GB to build), sharp control at `1290740` |
 | `ClassicalNumberTheory/EightCubesSieve.lean` | `572` | `25,727` | Trial-division primality, Legendre sieve with error `2^|F|`, `p_i ≥ 3i + 2` product bound, bound on the least prime `≡ 5 (mod 6)` not dividing `n` |
-| `ClassicalNumberTheory/EightCubesFill.lean` | `284` | `12,052` | Products of distinct primes `≡ 5 (mod 6)`, 42-step divisor chain, doubling, Euclid's argument, fill lemma for `x ≥ 83` |
+| `ClassicalNumberTheory/EightCubesFill.lean` | `289` | `12,333` | Products of distinct primes `≡ 5 (mod 6)`, 42-step divisor chain, doubling, Euclid's argument, fill lemma for `x ≥ 83` |
 | `ClassicalNumberTheory/EightCubesLarge.lean` | `204` | `9,877` | Cube roots modulo `g^j · Q` (Chinese remainder theorem), window inequality, eight cubes for `n ≥ 12 · 83³ · 101⁶` |
 | `ClassicalNumberTheory/EightCubes.lean` | `74` | `3,100` | Ascents `5 → 8` and `6 → 8` from the tables, `dickson_eight_cubes`, `dickson_eight_cubes_iff` |
 | `ClassicalNumberTheory/SevenCubesTable.lean` | `66` | `2,643` | Checks all 455 small cases, extends the six-cube table to 50000 and joins the overlapping ascent intervals |
@@ -268,15 +277,16 @@ ClassicalNumberTheory.SevenCubesDensity (208 lines)
 | `ClassicalNumberTheory/SevenCubesEven.lean` | `132` | `5,606` | Even seventh cubes and mixed root covers |
 | `ClassicalNumberTheory/SevenCubesMixedSweep.lean` | `112` | `4,764` | Verified mixed scan for even targets |
 | `ClassicalNumberTheory/SevenCubesThreeStep.lean` | `251` | `53,220` | Three-step ascent across a gap by scaling modulo 23 |
-| `ClassicalNumberTheory/SevenCubesDensity.lean` | `208` | `8,825` | Unbounded counts in prefixes and short intervals |
-| `ClassicalNumberTheory.lean` | `91` | `5,939` | Umbrella `public import` re-exporting all 32 submodules |
-| **Total** | **`8,758`** | **`618,635`** | **33 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesDensity.lean` | `208` | `8,883` | Unbounded counts in prefixes and short intervals |
+| `ClassicalNumberTheory/SevenCubesFourModuli.lean` | `264` | `11,730` | Four simultaneous Watson moduli and a 31 percent prefix bound |
+| `ClassicalNumberTheory.lean` | `93` | `6,107` | Umbrella `public import` re-exporting all 33 submodules |
+| **Total** | **`9,029`** | **`630,872`** | **34 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`127` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`135` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -407,6 +417,14 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `seven_dense_block` | `SevenCubesDensity` | More than one tenth of a terminal block is representable | `[propext, Classical.choice, Quot.sound]` |
 | `seven_interval_count` | `SevenCubesDensity` | Interval count with a cube-root boundary term | `[propext, Classical.choice, Quot.sound]` |
 | `seven_prefix_count` | `SevenCubesDensity` | At least one tenth of every prefix, without a cutoff | `[propext, Classical.choice, Quot.sound]` |
+| `FillState.step_bounded` | `EightCubesFill` | Bounded prime in the fill construction | `[propext, Classical.choice, Quot.sound]` |
+| `ClassProd.siksek_modulus` | `SevenCubesDensity` | Admissibility of three times a class product | `[propext, Classical.choice, Quot.sound]` |
+| `sevenBlockTarget_mod` | `SevenCubesDensity` | Parity and cube congruence of each target | `[propext, Quot.sound]` |
+| `sevenBlockTarget_cube` | `SevenCubesDensity` | Target congruence modulo three times the product | `[propext, Quot.sound]` |
+| `FourModuli.fill` | `SevenCubesFourModuli` | Fill while reserving four class primes | `[propext, Classical.choice, Quot.sound]` |
+| `FourModuli.count` | `SevenCubesFourModuli` | Count the complement of simultaneous misses | `[propext, Classical.choice, Quot.sound]` |
+| `FourModuli.block` | `SevenCubesFourModuli` | Terminal block with at least 31 percent coverage | `[propext, Classical.choice, Quot.sound]` |
+| `seven_prefix_count_31` | `SevenCubesFourModuli` | At least 31 percent of every prefix | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -438,7 +456,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `127` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `135` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 
