@@ -7,6 +7,7 @@ import ClassicalNumberTheory.SevenCubesLift
 import ClassicalNumberTheory.SevenCubesGapTable
 import ClassicalNumberTheory.SevenCubesTail
 import ClassicalNumberTheory.SevenCubesWeighted
+import ClassicalNumberTheory.SevenCubesOverlap
 import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
@@ -473,3 +474,24 @@ example : WeightedForm 72 56 := by
     · exact False.elim (bad ⟨1,0,rfl⟩)
     · omega
   exact h
+
+-- For B = 4 and t = 22, both quotients are even in each test.
+-- At 139240 the 72 form fails (k = 58), at 138664 the 20 form fails (l = 94).
+example : ¬ WeightedForm 72 58 := by
+  rintro (⟨h,_⟩ | ⟨_,bad⟩)
+  · omega
+  · exact bad ⟨0,3,rfl⟩
+example : ¬ WeightedForm 20 94 := by
+  rintro (⟨_,bad⟩ | ⟨h,_⟩)
+  · exact bad ⟨0,5,rfl⟩
+  · omega
+example : IsSumCubes 7 139240 :=
+  isSumCubes_seven_overlap_band (B := 4) (t := 22) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide)
+example : IsSumCubes 7 138664 :=
+  isSumCubes_seven_overlap_band (B := 4) (t := 22) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide)
+
+-- Test the opposite endpoint of the root interval beyond the finite cutoff.
+example : IsSumCubes 7 140800000000004000000 := by
+  apply isSumCubes_seven_overlap_band (B := 400000) (t := 2300000) <;> decide +kernel

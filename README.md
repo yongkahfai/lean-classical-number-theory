@@ -163,6 +163,17 @@ Each pair contributes (B+x)³ + (B−x)³ = 2B³ + 6Bx². The bound on k keeps a
 
 For a single target, `isSumCubes_seven_weighted_window` uses A > 0 and d = 20 or 72. It suffices that n lies between t³ + dA³ + 6A and t³ + (d+6)A³ inclusive and is congruent to the lower endpoint modulo 12A. This forces k to be odd. For example, 26 passes with A = 1, t = 0 and d = 20, although no Watson window exists for 26. The reduction `seven_classification_iff_weighted` excludes both weighted constructions from the remaining proof obligation using their full obstruction tests.
 
+### Two constructions for one target
+
+[SevenCubesOverlap](ClassicalNumberTheory/SevenCubesOverlap.lean) sets A = 3B with B positive. Use the seventh base t for d = 72 and t + 6B for d = 20. Both constructions give the same residue t³ modulo 18B. The theorem `isSumCubes_seven_overlap` covers that residue in the intersection of the following closed intervals.
+
+- [t³ + 1944B³, t³ + 2106B³]
+- [(t + 6B)³ + 540B³, (t + 6B)³ + 702B³]
+
+The two quotients k and ℓ satisfy k − ℓ = (t + 3B)² − 3(5B)². If both forms failed, k would equal 4ⁱ(16j + 10) and ℓ would equal 4ᵘ(16v + 14). When exactly one exponent is zero, their difference is 2 modulo 8, impossible for x² − 3y². When both are positive, x and y must both be even and the equation descends by four. When both are zero, dividing by four would give 3 modulo 4, also impossible.
+
+For 11B ≤ 2t and 4t ≤ 23B, `isSumCubes_seven_overlap_band` covers **every n ≡ t³ (mod 18B)** from 2163B³ through 2222B³. No parity condition is needed. With B = 4 and t = 22, the targets 139240 and 138664 have quotient pairs (58,102) and (50,94) respectively. Both pairs are even. In the first pair the 72 construction fails, and in the second the 20 construction fails. The congruence remains essential to the proof, so this does not give full interval coverage.
+
 ### Even targets with either parity of the seventh cube
 
 [SevenCubesEven](ClassicalNumberTheory/SevenCubesEven.lean) proves that an even target in the two descent cases has residue 2, 4 or 6 modulo 8. Write `n = 8t³ + m q` with `m = 3A` odd. For residue 4 any such modulus works in the residue test. For residue 2 require `m ≡ 3 (mod 4)`, and for residue 6 require `m ≡ 1 (mod 4)`. Then `q/2 − A²` is 1 or 2 modulo 4. When the remainder is between `6A³` and `12A³`, Legendre’s theorem supplies three squares with bases at most A, giving six paired cubes.
@@ -337,6 +348,7 @@ ClassicalNumberTheory.SevenCubesScaled (64 lines)
 ClassicalNumberTheory.SevenCubesScaledTable (3931 lines)
 ClassicalNumberTheory.SevenCubesTail (75 lines)
 ClassicalNumberTheory.SevenCubesWeighted (147 lines)
+ClassicalNumberTheory.SevenCubesOverlap (122 lines)
                        ClassicalNumberTheory.lean (107 lines)
 ```
 
@@ -386,14 +398,15 @@ ClassicalNumberTheory.SevenCubesWeighted (147 lines)
 | `ClassicalNumberTheory/SevenCubesScaledTable.lean` | `3,931` | `874,782` | 326343 multiplier and exception pairs between the 59 and 71 windows |
 | `ClassicalNumberTheory/SevenCubesTail.lean` | `75` | `3,297` | Reduction of the full classification to the surviving targets |
 | `ClassicalNumberTheory/SevenCubesWeighted.lean` | `147` | `6,297` | Three paired-cube constructions and a two-out-of-three guarantee |
-| `ClassicalNumberTheory.lean` | `115` | `7,892` | Umbrella `public import` re-exporting all 44 submodules |
-| **Total** | **`19,772`** | **`5,508,891`** | **45 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesOverlap.lean` | `122` | `4,780` | Two weighted representations aligned at one target |
+| `ClassicalNumberTheory.lean` | `117` | `8,043` | Umbrella `public import` re-exporting all 45 submodules |
+| **Total** | **`19,896`** | **`5,513,822`** | **46 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`214` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`217` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -611,6 +624,9 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `seven_weighted_triple` | `SevenCubesWeighted` | At least two successes among three choices of centres | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_weighted_window` | `SevenCubesWeighted` | Odd quotient test for either weighted form | `[propext, Classical.choice, Quot.sound]` |
 | `seven_classification_iff_weighted` | `SevenCubesWeighted` | Reduce the tail to targets missed by both weighted forms | `[propext, Classical.choice, Quot.sound]` |
+| `weightedForm_overlap` | `SevenCubesOverlap` | Exclude simultaneous obstructions by descent modulo four | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_overlap` | `SevenCubesOverlap` | Cover one progression in the overlap of two weighted intervals | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_overlap_band` | `SevenCubesOverlap` | Uniform progression bound from 2163B³ through 2222B³ | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -642,7 +658,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `214` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `217` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

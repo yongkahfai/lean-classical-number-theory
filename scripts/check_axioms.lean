@@ -216,3 +216,6 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.seven_weighted_triple
 #print axioms ClassicalNumberTheory.isSumCubes_seven_weighted_window
 #print axioms ClassicalNumberTheory.seven_classification_iff_weighted
+#print axioms ClassicalNumberTheory.weightedForm_overlap
+#print axioms ClassicalNumberTheory.isSumCubes_seven_overlap
+#print axioms ClassicalNumberTheory.isSumCubes_seven_overlap_band
