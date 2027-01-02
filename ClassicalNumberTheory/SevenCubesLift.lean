@@ -24,13 +24,20 @@ private theorem cube_injective_23 {a b : ℕ} (h : a^3 ≡ b^3 [MOD 23]) :
       check ⟨t%23,Nat.mod_lt _ (by decide)⟩)
   exact (inv a).symm.trans ((h.pow 15).trans (inv b))
 
-/-- Select one of two lifts before dividing the remainder by p³. -/
-theorem seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+/-- Start the two lifts at an arbitrary multiple of the period. -/
+theorem seven_shifted_roots (j : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
     (ne : p ≠ 23) (unit : ¬ p ∣ n) :
-    ∃ t < 2*p^3, t^3 ≡ n [MOD p^3] ∧ ¬ t^3 ≡ n [MOD 23] := by
-  obtain ⟨d,lt,root⟩ := exists_cube_root_mod_prime_pow hp res 3 unit
+    ∃ t ≥ j*p^3, t < (j+2)*p^3 ∧ t^3 ≡ n [MOD p^3] ∧ ¬ t^3 ≡ n [MOD 23] := by
+  obtain ⟨u,lt,hu⟩ := exists_cube_root_mod_prime_pow hp res 3 unit
+  let d := u+j*p^3
+  have root : d^3 ≡ n [MOD p^3] := by
+    have e : d ≡ u [MOD p^3] := by simp [d,Nat.ModEq]
+    exact (e.pow 3).trans hu
+  have lower : j*p^3 ≤ d := by unfold d; omega
+  have upper : d < j*p^3+p^3 := by unfold d; omega
+  rw [add_mul]
   by_cases bad : d^3 ≡ n [MOD 23]
-  · refine ⟨d+p^3,by omega,?_,?_⟩
+  · refine ⟨d+p^3,by omega,by omega,?_,?_⟩
     · have eq : d+p^3 ≡ d [MOD p^3] := by
         unfold Nat.ModEq
         simp
@@ -41,16 +48,23 @@ theorem seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
     rw [Nat.add_sub_cancel_left] at dv
     have pr : Nat.Prime 23 := by decide
     exact ne ((Nat.prime_dvd_prime_iff_eq pr hp).mp (pr.dvd_of_dvd_pow dv)).symm
-  exact ⟨d,by omega,root,bad⟩
+  exact ⟨d,lower,by omega,root,bad⟩
+
+/-- Select one of two lifts before dividing the remainder by p³. -/
+theorem seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+    (ne : p ≠ 23) (unit : ¬ p ∣ n) :
+    ∃ t < 2*p^3, t^3 ≡ n [MOD p^3] ∧ ¬ t^3 ≡ n [MOD 23] := by
+  obtain ⟨t,_,lt,h⟩ := seven_shifted_roots 0 hp res ne unit
+  exact ⟨t,lt,h⟩
 
 /-- Lift the restricted six-cube interval to seven cubes. The only
 remaining divisibility restriction on n is the outer prime p. -/
-theorem isSumCubes_seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+theorem isSumCubes_seven_shifted_lifts (j : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
     (ne : p ≠ 23) (unit : ¬ p ∣ n)
-    (lo : p^3*1816413036043 + (2*p^3-1)^3 ≤ n)
-    (hi : n ≤ p^3*3686601000000) : IsSumCubes 7 n := by
-  obtain ⟨t,lt,root,avoid⟩ := seven_two_lifts hp res ne unit
-  have small := Nat.pow_le_pow_left (show t ≤ 2*p^3-1 by omega) 3
+    (lo : p^3*1816413036043 + ((j+2)*p^3-1)^3 ≤ n)
+    (hi : n ≤ p^3*3686601000000+(j*p^3)^3) : IsSumCubes 7 n := by
+  obtain ⟨t,lower,lt,root,avoid⟩ := seven_shifted_roots j hp res ne unit
+  have small := Nat.pow_le_pow_left (show t ≤ (j+2)*p^3-1 by omega) 3
   obtain ⟨a,eq⟩ := (Nat.modEq_iff_dvd' (show t^3 ≤ n by omega)).mp root
   have pos := pow_pos hp.pos 3
   have low : 1816413036043 ≤ a := by
@@ -60,7 +74,8 @@ theorem isSumCubes_seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
   have high : a ≤ 3686601000000 := by
     apply Nat.le_of_mul_le_mul_left _ pos
     rw [← eq]
-    exact (Nat.sub_le _ _).trans hi
+    have := Nat.pow_le_pow_left lower 3
+    omega
   have ok : ¬ 23 ∣ a := by
     intro dv
     apply avoid
@@ -68,6 +83,12 @@ theorem isSumCubes_seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
     rw [eq]
     exact dv.mul_left _
   exact ⟨t,p^3*a,by omega,(isSumCubes_six_away_twenty_three ok low high).scale p⟩
+
+theorem isSumCubes_seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+    (ne : p ≠ 23) (unit : ¬ p ∣ n)
+    (lo : p^3*1816413036043 + (2*p^3-1)^3 ≤ n)
+    (hi : n ≤ p^3*3686601000000) : IsSumCubes 7 n := by
+  exact isSumCubes_seven_shifted_lifts 0 hp res ne unit lo (by simpa)
 
 /-- All applicable divisibility tests must hold simultaneously. -/
 def SevenLiftObstructions (n : ℕ) : Prop :=
@@ -148,20 +169,19 @@ private theorem gap_excluded {n a b z : ℕ} (mult : 276971 ∣ n)
   clear * - bound hi
   omega
 
-private theorem bridge {n i z : ℕ}
-    (mult : 276971 ∣ n) (base : (i+2)^3+1290741 ≤ n)
+theorem seven_bridge_of_gap {n i : ℕ}
+    (base : (i+2)^3+1290741 ≤ n)
     (upper : n ≤ (i+2)^3+1488639000000)
     (low : (i+1)^3+1816413036043 ≤ (i+2)^3+1008726541952)
     (high : n ≤ (i+1)^3+3686601000000)
-    (za : (i+2)^3 ≤ z) (zb : (i+1)^3 ≤ z)
-    (mz : 276971 ∣ z) (az : 17 ∣ z-(i+2)^3) (bz : 23 ∣ z-(i+1)^3)
-    (start : z ≤ i^3+3686601000000 ∨ z < n) (stop : n < z+108295661) : IsSumCubes 7 n := by
+    (gap : i^3+3686601000000 < n → 17 ∣ n-(i+2)^3 → 23 ∣ n-(i+1)^3 →
+      IsSumCubes 7 n) : IsSumCubes 7 n := by
   by_cases small : n ≤ (i+2)^3+1008726541952
   · exact ⟨i+2,n-(i+2)^3,by omega,isSumCubes_six_three_step _ (by omega) (by omega)⟩
   by_cases a : 17 ∣ n-(i+2)^3
   · by_cases b : 23 ∣ n-(i+1)^3
     · by_cases top : i^3+3686601000000 < n
-      · exact (gap_excluded mult a b za zb mz az bz (by omega) stop).elim
+      · exact gap top a b
       have le := Nat.pow_le_pow_left (show i ≤ i+1 by omega) 3
       have skip : ¬ 23 ∣ n-i^3 := by
         intro d
@@ -174,6 +194,18 @@ private theorem bridge {n i z : ℕ}
   clear * - a small upper
   exact ⟨i+2,n-(i+2)^3,by omega,IsSumCubes.prime_ascent (p := 17) isSumCubes_five_303M
     (by decide) (by decide) a (by omega) (by omega)⟩
+
+private theorem bridge {n i z : ℕ}
+    (mult : 276971 ∣ n) (base : (i+2)^3+1290741 ≤ n)
+    (upper : n ≤ (i+2)^3+1488639000000)
+    (low : (i+1)^3+1816413036043 ≤ (i+2)^3+1008726541952)
+    (high : n ≤ (i+1)^3+3686601000000)
+    (za : (i+2)^3 ≤ z) (zb : (i+1)^3 ≤ z)
+    (mz : 276971 ∣ z) (az : 17 ∣ z-(i+2)^3) (bz : 23 ∣ z-(i+1)^3)
+    (start : z ≤ i^3+3686601000000 ∨ z < n) (stop : n < z+108295661) : IsSumCubes 7 n := by
+  apply seven_bridge_of_gap base upper low high
+  intro top a b
+  exact (gap_excluded mult a b za zb mz az bz (by omega) stop).elim
 
 private theorem step640018 {n : ℕ} (mult : 276971 ∣ n)
     (lo : 262166119023376573 ≤ n) (hi : n ≤ 262167347894417599) : IsSumCubes 7 n := by

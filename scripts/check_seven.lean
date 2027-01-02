@@ -4,6 +4,7 @@ import ClassicalNumberTheory.SevenCubesSweep
 import ClassicalNumberTheory.SevenCubesBands
 import ClassicalNumberTheory.SevenCubesDescent
 import ClassicalNumberTheory.SevenCubesLift
+import ClassicalNumberTheory.SevenCubesGapTable
 import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
@@ -364,3 +365,13 @@ example : IsSumCubes 7 361034325356582272 := by
   by_contra bad
   exact (by decide : ¬ 276971 ∣ 361034325356582272)
     (seven_missing_multiple (by decide) le_rfl bad)
+
+-- One row with one surviving candidate. Reject missing and corrupted witnesses.
+example : SevenGap.row 640033 0x804699a4813a37acf73bc38d0 = true := by decide +kernel
+example : SevenGap.row 640033 262188234736154832 = false := by decide +kernel
+example : SevenGap.row 640033 0x804699a4803a37acf73bc38d0 = false := by decide +kernel
+example : SevenGap.check 640035 640033 [0x804699a4813a37acf73bc38d0] = false := by decide +kernel
+example : SevenGap.scan 4440122101 0 0 0 = true := by decide +kernel
+example : SevenGap.scan 4440122102 0 0 0 = false := by decide +kernel
+example : IsSumCubes 7 262178407906592693 := seven_gap_table _ (by decide) (by decide)
+example : IsSumCubes 7 270001996387997108 := isSumCubes_seven_gap _ (by decide) le_rfl
