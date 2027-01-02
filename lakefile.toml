@@ -13,6 +13,8 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "ClassicalNumberTheory"
+# Check the large bitset proofs sequentially within each module.
+weakLeanArgs = ["-DElab.async=false"]
 moreLeanArgs = ["-DwarningAsError=true"]
 
 # Palomar registry statement and proof modules. Not default targets: the statement file

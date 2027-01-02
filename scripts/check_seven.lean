@@ -1,7 +1,7 @@
 module
 
 import ClassicalNumberTheory.SevenCubesCoverage
-import ClassicalNumberTheory.SevenCubesAscent
+import ClassicalNumberTheory.SevenCubesBands
 
 open ClassicalNumberTheory
 
@@ -97,3 +97,11 @@ example : IsSumCubes 7 89192930542073 :=
   ⟨44678, 10116588321, by decide, isSumCubes_six_away_eleven (by decide) (by decide) (by decide)⟩
 example : IsSumCubes 7 40892468475485 := isSumCubes_seven_two_step _ (by decide) (by decide)
 example : IsSumCubes 7 89198919315227 := isSumCubes_seven_two_step _ (by decide) (by decide)
+
+-- A word packing the pair (2,1) adds 9. A negative shift must be discarded.
+example : CubeTables.pairShifts 0 9 1 1 1026 0 = 1 := by decide +kernel
+example : CubeTables.pairShifts 0 10 1 1 1026 0 = 0 := by decide +kernel
+example : IsSumCubes 5 9000001 := isSumCubes_five_bands _ (by decide) (by decide)
+example : IsSumCubes 5 90000000 := isSumCubes_five_bands _ (by decide) (by decide)
+example : IsSumCubes 7 89198919315228 := isSumCubes_seven_bands _ (by decide) (by decide)
+example : IsSumCubes 7 20005961234702904 := isSumCubes_seven_bands _ (by decide) (by decide)

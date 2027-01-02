@@ -88,3 +88,9 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_six_away_eleven
 #print axioms ClassicalNumberTheory.isSumCubes_seven_two_step
 #print axioms ClassicalNumberTheory.isSumCubes_seven_iff_two_step
+#print axioms ClassicalNumberTheory.CubeTables.five_of_pairShifts
+#print axioms ClassicalNumberTheory.isSumCubes_five_bands
+#print axioms ClassicalNumberTheory.isSumCubes_six_bands
+#print axioms ClassicalNumberTheory.isSumCubes_six_away_seventeen
+#print axioms ClassicalNumberTheory.isSumCubes_seven_bands
+#print axioms ClassicalNumberTheory.isSumCubes_seven_iff_bands
