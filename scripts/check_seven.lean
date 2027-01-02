@@ -282,3 +282,20 @@ example : ∃ S : Finset ℕ, 99*10^373 ≤ S.card ∧
     ∀ n ∈ S, 10^375 ≤ n ∧ n < 2*10^375 ∧ IsSumCubes 7 n := by
   obtain ⟨S, count, hit⟩ := seven_dyadic_count_99 (10^375) le_rfl
   exact ⟨S, by omega, hit⟩
+
+-- Eight factors at the first halving threshold, with 719 just below 12*60.
+section
+private def sampleFactors := [641, 647, 653, 659, 677, 683, 701, 719]
+private def sampleQ := [5, 11, 17, 23, 29, 41, 47].prod
+private def sampleB := 360000000*sampleQ^3
+private def sampleLength := 6*(sampleFactors.prod*sampleQ)
+
+example : ∃ S : Finset ℕ, 2*(sampleLength-S.card) ≤ sampleLength ∧
+    ∀ n ∈ S, sampleB ≤ n ∧ n < sampleB+sampleLength ∧ IsSumCubes 7 n := by
+  have hc : ClassProd (sampleFactors.prod*sampleQ) := by
+    rw [show sampleFactors.prod*sampleQ =
+      [641,647,653,659,677,683,701,719,5,11,17,23,29,41,47].prod by decide +kernel]
+    exact classProd_of_list _ (by decide +kernel) (by decide +kernel)
+  exact ManyModuli.count_halving sampleFactors 60 sampleB 1 hc (by decide)
+    (by decide) (by decide +kernel) (by decide +kernel)
+end

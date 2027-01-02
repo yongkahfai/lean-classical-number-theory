@@ -119,53 +119,139 @@ theorem count_bad (l : List ℕ) (k : ℕ) (hc : ClassProd l.prod) :
     rw [Finset.card_product, Finset.card_range] at inj
     exact inj.trans (Nat.mul_le_mul_left (p-k) tail)
 
-def roots (Q : ℕ) :=
-  (Finset.range (6*(P*Q))).filter fun t => ¬ misses factors 3693 (t/(6*Q))
+def indices (l : List ℕ) (k Q : ℕ) :=
+  (Finset.range (6*(l.prod*Q))).filter fun t => ¬ misses l k (t/(6*Q))
 
-theorem count {Q : ℕ} (hq : ClassProd (P*Q)) (pos : 0 < Q) :
-    993*(6*(P*Q)) ≤ 1000*(roots Q).card := by
-  let A := (Finset.range (6*(P*Q))).filter fun t => misses factors 3693 (t/(6*Q))
-  have le : A.card ≤ ((Finset.range (6*Q)) ×ˢ bad factors 3693).card := by
+/-- Bound the uncovered part of a full period by a product of residue counts. -/
+theorem count_period (l : List ℕ) (k : ℕ) {Q : ℕ}
+    (hq : ClassProd (l.prod*Q)) (pos : 0 < Q) :
+    6*(l.prod*Q) ≤ (indices l k Q).card + 6*Q*(l.map fun p => p-k).prod := by
+  let A := (Finset.range (6*(l.prod*Q))).filter fun t => misses l k (t/(6*Q))
+  have le : A.card ≤ ((Finset.range (6*Q)) ×ˢ bad l k).card := by
     apply Finset.card_le_card_of_injOn (fun t => (t%(6*Q), t/(6*Q)))
     · intro t ht
       obtain ⟨lt,h⟩ := Finset.mem_filter.mp (show t ∈ A from ht)
       have bound := Finset.mem_range.mp lt
-      have lim : t/(6*Q) < P := (Nat.div_lt_iff_lt_mul (by omega : 0 < 6*Q)).mpr
-        (by rwa [show P*(6*Q) = 6*(P*Q) by ring])
+      have lim : t/(6*Q) < l.prod := (Nat.div_lt_iff_lt_mul (by omega : 0 < 6*Q)).mpr
+        (by rwa [show l.prod*(6*Q) = 6*(l.prod*Q) by ring])
       exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt _ (by omega)),
         Finset.mem_filter.mpr ⟨Finset.mem_range.mpr lim,h⟩⟩
     · intro a _ b _ eq
       simp only [Prod.mk.injEq] at eq
       exact (Nat.mod_add_div a (6*Q)).symm.trans (by rw [eq.1, eq.2, Nat.mod_add_div])
   rw [Finset.card_product, Finset.card_range] at le
-  have frac : 1000*(factors.map fun p => p-3693).prod ≤ 7*P := by decide +kernel
-  have h := count_bad factors 3693 (hq.of_dvd (dvd_mul_right P Q))
-  have mul := Nat.mul_le_mul_left (6*Q) ((Nat.mul_le_mul_left 1000 h).trans frac)
-  rw [show 6*Q*(7*P) = 7*(6*(P*Q)) by ring,
-    show 6*Q*(1000*(bad factors 3693).card) = 1000*(6*Q*(bad factors 3693).card) by ring] at mul
-  have sum := Finset.card_filter_add_card_filter_not (s := Finset.range (6*(P*Q)))
-    (fun t => misses factors 3693 (t/(6*Q)))
+  have h := count_bad l k (hq.of_dvd (dvd_mul_right l.prod Q))
+  have bound := le.trans (Nat.mul_le_mul_left (6*Q) h)
+  have sum := Finset.card_filter_add_card_filter_not (s := Finset.range (6*(l.prod*Q)))
+    (fun t => misses l k (t/(6*Q)))
   rw [Finset.card_range] at sum
-  change A.card + (roots Q).card = _ at sum
+  change A.card + (indices l k Q).card = _ at sum
   omega
 
-private theorem select {j : ℕ} (h : ¬ misses factors 3693 j) :
-    ∃ p, p ∣ P ∧ 41039 ≤ p ∧ p ≤ 42023 ∧ j%p < 3693 := by
-  unfold misses at h
-  push Not at h
-  obtain ⟨p,hp,small⟩ := h
-  have bounds : ∀ p ∈ factors, 41039 ≤ p ∧ p ≤ 42023 := by decide +kernel
-  exact ⟨p,List.dvd_prod hp,(bounds p hp).1,(bounds p hp).2,small⟩
+/-- A Watson window for each factor converts the period estimate to distinct sums. -/
+theorem count_window (l : List ℕ) (k B : ℕ) {Q : ℕ}
+    (hq : ClassProd (l.prod*Q)) (pos : 0 < Q)
+    (window : ∀ p ∈ l, 27*(p*Q)^3 + 81*(p*Q) + 36*(k*(6*Q))^3 ≤ 36*B ∧
+      2*(B+6*(l.prod*Q)) ≤ 3*(p*Q)^3) :
+    ∃ S : Finset ℕ, 6*(l.prod*Q) ≤ S.card + 6*Q*(l.map fun p => p-k).prod ∧
+      ∀ n ∈ S, B ≤ n ∧ n < B+6*(l.prod*Q) ∧ IsSumCubes 7 n := by
+  refine ⟨(indices l k Q).image (sevenBlockTarget B (l.prod*Q)), ?_, ?_⟩
+  · have inj : Set.InjOn (sevenBlockTarget B (l.prod*Q)) ↑(indices l k Q) := by
+      intro a ha b hb eq
+      exact FourModuli.inject hq (Finset.mem_range.mp (Finset.mem_filter.mp ha).1)
+        (Finset.mem_range.mp (Finset.mem_filter.mp hb).1) eq
+    rw [Finset.card_image_iff.mpr inj]
+    exact count_period l k hq pos
+  · intro n hn
+    obtain ⟨t,ht,rfl⟩ := Finset.mem_image.mp hn
+    have h := (Finset.mem_filter.mp ht).2
+    unfold misses at h
+    push Not at h
+    obtain ⟨p,hp,small⟩ := h
+    exact FourModuli.represent_of_hit hq pos (List.dvd_prod hp) small
+      (window p hp).1 (window p hp).2
 
-private theorem represent {B Q t x : ℕ} (hq : ClassProd (P*Q)) (ht : t ∈ roots Q)
-    (hx : (10^119) ≤ x) (gt : x < Q) (size : 20*Q ≤ 23*x)
+/-- A common upper bound a/b on the missed fraction gives geometric decay. -/
+theorem geometric (l : List ℕ) (k a b : ℕ)
+    (ratio : ∀ p ∈ l, b*(p-k) ≤ a*p) :
+    b^l.length*(l.map fun p => p-k).prod ≤ a^l.length*l.prod := by
+  induction l with
+  | nil => simp
+  | cons p l ih =>
+    rw [List.forall_mem_cons] at ratio
+    simp only [List.length_cons, List.map_cons, List.prod_cons, pow_succ]
+    convert Nat.mul_le_mul ratio.1 (ih ratio.2) using 1 <;> ring
+
+theorem count_geometric (l : List ℕ) (k B a b : ℕ) {Q : ℕ}
+    (hq : ClassProd (l.prod*Q)) (pos : 0 < Q)
+    (ratio : ∀ p ∈ l, b*(p-k) ≤ a*p)
+    (window : ∀ p ∈ l, 27*(p*Q)^3 + 81*(p*Q) + 36*(k*(6*Q))^3 ≤ 36*B ∧
+      2*(B+6*(l.prod*Q)) ≤ 3*(p*Q)^3) :
+    ∃ S : Finset ℕ, b^l.length*(6*(l.prod*Q)) ≤
+      b^l.length*S.card + a^l.length*(6*(l.prod*Q)) ∧
+      ∀ n ∈ S, B ≤ n ∧ n < B+6*(l.prod*Q) ∧ IsSumCubes 7 n := by
+  obtain ⟨S,c,h⟩ := count_window l k B hq pos window
+  refine ⟨S, (Nat.mul_le_mul_left _ c).trans ?_, h⟩
+  rw [Nat.mul_add]
+  apply Nat.add_le_add_left
+  convert Nat.mul_le_mul_left (6*Q) (geometric l k a b ratio) using 1 <;> ring
+
+/-- Each group of eight factors halves the error if every window covers at
+least one twelfth of the residues. No existence of such a family is assumed
+outside the given block. -/
+theorem count_halving (l : List ℕ) (k B r : ℕ) {Q : ℕ}
+    (hq : ClassProd (l.prod*Q)) (pos : 0 < Q)
+    (length : 8*r ≤ l.length) (size : ∀ p ∈ l, p ≤ 12*k)
+    (window : ∀ p ∈ l, 27*(p*Q)^3 + 81*(p*Q) + 36*(k*(6*Q))^3 ≤ 36*B ∧
+      2*(B+6*(l.prod*Q)) ≤ 3*(p*Q)^3) :
+    ∃ S : Finset ℕ, 2^r*(6*(l.prod*Q) - S.card) ≤ 6*(l.prod*Q) ∧
+      ∀ n ∈ S, B ≤ n ∧ n < B+6*(l.prod*Q) ∧ IsSumCubes 7 n := by
+  have ratio : ∀ p ∈ l, 12*(p-k) ≤ 11*p := by
+    intro p hp
+    have := size p hp
+    omega
+  obtain ⟨S,c,h⟩ := count_geometric l k B 11 12 hq pos ratio window
+  have decay : 2^r*11^l.length ≤ 12^l.length := by
+    obtain ⟨d,hd⟩ := Nat.exists_eq_add_of_le length
+    rw [hd, pow_add, pow_add, pow_mul, pow_mul, ← mul_assoc, ← mul_pow]
+    exact Nat.mul_le_mul (Nat.pow_le_pow_left (by decide) r)
+      (Nat.pow_le_pow_left (by decide) d)
+  let L := 6*(l.prod*Q)
+  have err : 12^l.length*(L-S.card) ≤ 11^l.length*L := by
+    rw [Nat.mul_sub]
+    exact Nat.sub_le_iff_le_add.mpr (by rw [Nat.add_comm]; exact c)
+  refine ⟨S, ?_, h⟩
+  apply Nat.le_of_mul_le_mul_left _ (show 0 < 12^l.length by positivity)
+  calc
+    _ = 2^r*(12^l.length*(L-S.card)) := by unfold L; ring
+    _ ≤ 2^r*(11^l.length*L) := Nat.mul_le_mul_left _ err
+    _ ≤ 12^l.length*L := by rw [← mul_assoc]; exact Nat.mul_le_mul_right _ decay
+
+def roots (Q : ℕ) := indices factors 3693 Q
+
+private theorem error_bound (Q : ℕ) :
+    1000*(6*Q*(factors.map fun p => p-3693).prod) ≤ 7*(6*(P*Q)) := by
+  have frac : 1000*(factors.map fun p => p-3693).prod ≤ 7*P := by decide +kernel
+  convert Nat.mul_le_mul_left (6*Q) frac using 1 <;> ring
+
+theorem count {Q : ℕ} (hq : ClassProd (P*Q)) (pos : 0 < Q) :
+    993*(6*(P*Q)) ≤ 1000*(roots Q).card := by
+  have h : 6*(P*Q) ≤ (roots Q).card + 6*Q*(factors.map fun p => p-3693).prod :=
+    count_period factors 3693 hq pos
+  have := error_bound Q
+  omega
+
+private theorem window {B Q x : ℕ}
+    (hx : (10^119) ≤ x) (size : 20*Q ≤ 23*x)
     (low : 3*(41039*x)^3 ≤ 2*(B+6*(P*Q))) (high : 2*(B+6*(P*Q)) ≤ 3*(41039*Q)^3) :
-    B ≤ sevenBlockTarget B (P*Q) t ∧ sevenBlockTarget B (P*Q) t < B+6*(P*Q) ∧
-      IsSumCubes 7 (sevenBlockTarget B (P*Q) t) := by
-  obtain ⟨p,hp,pl,pu,small⟩ := select (Finset.mem_filter.mp ht).2
+    ∀ p ∈ factors, 27*(p*Q)^3 + 81*(p*Q) + 36*(3693*(6*Q))^3 ≤ 36*B ∧
+      2*(B+6*(P*Q)) ≤ 3*(p*Q)^3 := by
+  intro p hp
+  have bounds : ∀ p ∈ factors, 41039 ≤ p ∧ p ≤ 42023 := by decide +kernel
+  obtain ⟨pl,pu⟩ := bounds p hp
   have lp : 41039*Q ≤ p*Q := Nat.mul_le_mul_right Q pl
   have up : p*Q ≤ 42023*Q := Nat.mul_le_mul_right Q pu
-  apply FourModuli.represent_of_hit hq (by omega) hp small
+  constructor
   · have h2 := Nat.pow_le_pow_left size 3
     have h3 := Nat.pow_le_pow_left up 3
     have h4 : (10^119)^2*x ≤ x^3 := by
@@ -206,20 +292,15 @@ theorem block (N : ℕ) (large : 2*10^371 < N) :
       simpa only [pow_succ] using Nat.mul_le_mul_right x
         (Nat.pow_le_pow_left (show 10^121 ≤ x by omega) 2)
     omega
-  refine ⟨B, by omega, width, (roots Q).image (sevenBlockTarget B (P*Q)), ?_, ?_⟩
-  · have inj : Set.InjOn (sevenBlockTarget B (P*Q)) ↑(roots Q) := by
-      intro a ha b hb eq
-      exact FourModuli.inject hq (Finset.mem_range.mp (Finset.mem_filter.mp ha).1)
-        (Finset.mem_range.mp (Finset.mem_filter.mp hb).1) eq
-    rw [Finset.card_image_iff.mpr inj, show N-B = 6*(P*Q) by omega]
-    exact count hq pos
-  · intro n hn
-    obtain ⟨t,ht,rfl⟩ := Finset.mem_image.mp hn
-    have h := Nat.pow_le_pow_left (show x+1 ≤ Q by omega) 3
-    rw [← top] at hl hu
-    have res := represent (B := B) hq ht hx gt size (by rw [mul_pow]; omega)
-      (by rw [mul_pow]; omega)
-    rwa [top] at res
+  have h := Nat.pow_le_pow_left (show x+1 ≤ Q by omega) 3
+  rw [← top] at hl hu
+  have w := window (B := B) hx size (by rw [mul_pow]; omega) (by rw [mul_pow]; omega)
+  obtain ⟨S,c,hits⟩ := count_window factors 3693 B hq pos w
+  change 6*(P*Q) ≤ S.card + _ at c
+  change ∀ n ∈ S, B ≤ n ∧ n < B+6*(P*Q) ∧ IsSumCubes 7 n at hits
+  rw [top] at hits
+  have := error_bound Q
+  exact ⟨B, by omega, width, S, by omega, hits⟩
 
 end ManyModuli
 

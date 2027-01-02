@@ -62,6 +62,12 @@ Lake disables asynchronous elaboration inside library modules to keep the large 
 
 The proof reserves 54 primes from 41039 to 42023. The Chinese remainder theorem bounds the number of indices whose residues are all at least 3693. This gives at least 99.3% coverage in each complete block. For [0,N), the four-modulus bound handles the remaining prefix. For [N,2N), a bound on the block width controls the loss at the left endpoint. Neither count rules out individual exceptions.
 
+#### Error bounds for arbitrary factor lists
+
+Let P be the product of m factors p, and let PQ be a squarefree product of class primes. Suppose every factor satisfies the two Watson inequalities in `ManyModuli.count_window` for the same B, Q and residue cutoff k. In the interval [B,B+6PQ), at most 6Q × ∏ max(p−k,0) integers remain uncovered.
+
+If each p ≤ 12k, the uncovered fraction is at most (11/12)ᵐ. Since 2 × 11⁸ ≤ 12⁸, `ManyModuli.count_halving` bounds it by 1/2ʳ whenever m ≥ 8r. The result applies to a supplied block. A density-one proof would also need a construction covering all sufficiently large targets with arbitrarily small error.
+
 #### Four moduli for all prefixes
 
 [SevenCubesFourModuli](ClassicalNumberTheory/SevenCubesFourModuli.lean) proves `seven_prefix_count_31`. For every natural number N, at least ⌈31N/100⌉ distinct integers in [0,N) are sums of seven nonnegative cubes. The finite classification supplies the induction base.
@@ -252,7 +258,7 @@ ClassicalNumberTheory.SevenCubesMixedSweep (112 lines)
 ClassicalNumberTheory.SevenCubesThreeStep (251 lines)
 ClassicalNumberTheory.SevenCubesDensity (208 lines)
 ClassicalNumberTheory.SevenCubesFourModuli (274 lines)
-ClassicalNumberTheory.SevenCubesManyModuli (283 lines)
+ClassicalNumberTheory.SevenCubesManyModuli (364 lines)
                        ClassicalNumberTheory.lean (95 lines)
 ```
 
@@ -291,15 +297,15 @@ ClassicalNumberTheory.SevenCubesManyModuli (283 lines)
 | `ClassicalNumberTheory/SevenCubesThreeStep.lean` | `251` | `53,220` | Three-step ascent across a gap by scaling modulo 23 |
 | `ClassicalNumberTheory/SevenCubesDensity.lean` | `208` | `8,883` | Unbounded counts in prefixes and short intervals |
 | `ClassicalNumberTheory/SevenCubesFourModuli.lean` | `274` | `12,291` | Four simultaneous Watson moduli and a 31 percent prefix bound |
-| `ClassicalNumberTheory/SevenCubesManyModuli.lean` | `283` | `12,930` | Large prefix and dyadic counts using 54 simultaneous moduli |
+| `ClassicalNumberTheory/SevenCubesManyModuli.lean` | `364` | `16,620` | Large prefix and dyadic counts using 54 simultaneous moduli |
 | `ClassicalNumberTheory.lean` | `95` | `6,273` | Umbrella `public import` re-exporting all 34 submodules |
-| **Total** | **`9,324`** | **`644,529`** | **35 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| **Total** | **`9,405`** | **`648,219`** | **35 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`144` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`149` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -442,6 +448,11 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `FourModuli.represent_of_hit` | `SevenCubesFourModuli` | Watson criterion for a divisor window | `[propext, Classical.choice, Quot.sound]` |
 | `ManyModuli.fill` | `SevenCubesManyModuli` | Fill while reserving 54 class primes | `[propext, Classical.choice, Quot.sound]` |
 | `ManyModuli.count_bad` | `SevenCubesManyModuli` | CRT bound for simultaneous misses | `[propext, Classical.choice, Quot.sound]` |
+| `ManyModuli.count_period` | `SevenCubesManyModuli` | Full-period index count for any factor list | `[propext, Classical.choice, Quot.sound]` |
+| `ManyModuli.count_window` | `SevenCubesManyModuli` | Distinct seven-cube sums in a common Watson window | `[propext, Classical.choice, Quot.sound]` |
+| `ManyModuli.geometric` | `SevenCubesManyModuli` | Product bound from a uniform missed fraction | `[propext]` |
+| `ManyModuli.count_geometric` | `SevenCubesManyModuli` | Geometric error bound for a full block | `[propext, Classical.choice, Quot.sound]` |
+| `ManyModuli.count_halving` | `SevenCubesManyModuli` | One halving per eight qualifying factors | `[propext, Classical.choice, Quot.sound]` |
 | `ManyModuli.count` | `SevenCubesManyModuli` | At least 993 per thousand indices hit | `[propext, Classical.choice, Quot.sound]` |
 | `ManyModuli.block` | `SevenCubesManyModuli` | Terminal block with controlled width | `[propext, Classical.choice, Quot.sound]` |
 | `seven_prefix_count_many` | `SevenCubesManyModuli` | Prefix count with a constant error term | `[propext, Classical.choice, Quot.sound]` |
@@ -478,7 +489,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `144` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `149` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

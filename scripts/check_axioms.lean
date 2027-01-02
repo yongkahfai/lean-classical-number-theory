@@ -146,3 +146,8 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.seven_prefix_count_many
 #print axioms ClassicalNumberTheory.seven_prefix_count_99
 #print axioms ClassicalNumberTheory.seven_dyadic_count_99
+#print axioms ClassicalNumberTheory.ManyModuli.count_period
+#print axioms ClassicalNumberTheory.ManyModuli.count_window
+#print axioms ClassicalNumberTheory.ManyModuli.geometric
+#print axioms ClassicalNumberTheory.ManyModuli.count_geometric
+#print axioms ClassicalNumberTheory.ManyModuli.count_halving
