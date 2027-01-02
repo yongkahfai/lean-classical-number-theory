@@ -117,7 +117,7 @@ jobs:
           lake env lean scripts/check_axioms.lean | tee axioms.log
           python3 - <<'PY'
           import re, sys
-          EXPECTED = 198
+          EXPECTED = 199
           ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
           log = open("axioms.log", encoding="utf-8").read()
           found = {name: set(re.findall(r"[^\s,]+", axioms))

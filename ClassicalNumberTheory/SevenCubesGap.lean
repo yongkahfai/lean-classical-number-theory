@@ -82,56 +82,36 @@ theorem seven_outer_multiple {n : ℕ} (lo : 296819966329950488 ≤ n)
   exact (show Nat.Coprime (276971*41) 53 by decide).mul_dvd_of_dvd_of_dvd h h53
 
 private theorem extend41 {n : ℕ} (lo : 350355822698119261 ≤ n)
-    (hi : n ≤ 370192081651956051) (unit : ¬ 41 ∣ n) : IsSumCubes 7 n := by
-  by_cases h0 : n ≤ 351420227521000000
-  · exact isSumCubes_seven_lifts_from 460000 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) lo) h0
-  by_cases h1 : n ≤ 358895116558739256
-  · exact isSumCubes_seven_lifts_from 471486 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h0)) h1
-  by_cases h2 : n ≤ 363384597620090624
-  · exact isSumCubes_seven_lifts_from 478124 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h1)) h2
-  by_cases h3 : n ≤ 366095065088541184
-  · exact isSumCubes_seven_lifts_from 482044 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h2)) h3
-  by_cases h4 : n ≤ 367735616368704456
-  · exact isSumCubes_seven_lifts_from 484386 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h3)) h4
-  by_cases h5 : n ≤ 368730284244834875
-  · exact isSumCubes_seven_lifts_from 485795 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h4)) h5
-  by_cases h6 : n ≤ 369334550559762023
-  · exact isSumCubes_seven_lifts_from 486647 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h5)) h6
-  by_cases h7 : n ≤ 369701544983639747
-  · exact isSumCubes_seven_lifts_from 487163 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h6)) h7
-  by_cases h8 : n ≤ 369924538988386176
-  · exact isSumCubes_seven_lifts_from 487476 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h7)) h8
-  by_cases h9 : n ≤ 370060042513724296
-  · exact isSumCubes_seven_lifts_from 487666 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h8)) h9
-  by_cases h10 : n ≤ 370142109117400541
-  · exact isSumCubes_seven_lifts_from 487781 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h9)) h10
-  exact isSumCubes_seven_lifts_from 487851 (by decide) (by decide) (by decide)
-      unit (le_trans (by decide) (Nat.lt_of_not_ge h10)) hi
+    (hi : n ≤ 406186501993000000) (unit : ¬ 41 ∣ n) : IsSumCubes 7 n := by
+  by_cases a : n ≤ 379000000000000000
+  · exact isSumCubes_seven_relay 470000 533800 3 (by decide) (by decide) (by decide)
+      unit (le_trans (by decide) lo) hi (le_trans a (by decide)) (by decide)
+  by_cases b : n ≤ 404447264817384639
+  · exact isSumCubes_seven_relay 487700 533800 3 (by decide) (by decide) (by decide)
+      unit (le_trans (by decide) (Nat.lt_of_not_ge a)) hi b (by decide)
+  exact isSumCubes_seven_relay 500000 533800 3 (by decide) (by decide) (by decide)
+    unit (le_trans (by decide) (Nat.lt_of_not_ge b)) hi (le_trans hi (by decide)) (by decide)
 
-/-- The 89 window replaces the lost test on the first remainder.
-The 71 search uses a full period starting at 300000. -/
+/-- Use the relay for 41 and two overlapping search intervals for 71. -/
 theorem seven_six_prime_multiple {n : ℕ} (lo : 350355822698119261 ≤ n)
-    (hi : n ≤ 370192081651956051) (bad : ¬ IsSumCubes 7 n) : 53565360487 ∣ n := by
-  obtain ⟨h47,h53,_,_,h83,h89,_⟩ := seven_lift_obstructions (le_trans (by decide) lo) bad
+    (hi : n ≤ 406186501993000000) (bad : ¬ IsSumCubes 7 n) : 53565360487 ∣ n := by
+  obtain ⟨_,h53,_,_,h83,h89,_⟩ := seven_lift_obstructions (le_trans (by decide) lo) bad
+  have h47 : 47 ∣ n := by
+    by_contra unit
+    exact bad (isSumCubes_seven_lifts_from 300000 (by decide) (by decide) (by decide)
+      unit (le_trans (by decide) lo) (le_trans hi (by decide)))
   have h71 : 71 ∣ n := by
     by_contra unit
-    exact bad (IsSumCubes.ascent_from 300000 isSumCubes_six_three_step
-      (by decide) (by decide) unit (le_trans (by decide) lo) (le_trans hi (by decide)))
+    by_cases early : n ≤ 380000000000000000
+    · exact bad (IsSumCubes.ascent_from 300000 isSumCubes_six_three_step
+        (by decide) (by decide) unit (le_trans (by decide) lo) (le_trans early (by decide)))
+    exact bad (IsSumCubes.ascent_from 360000 isSumCubes_six_three_step
+      (by decide) (by decide) unit (le_trans (by decide) (Nat.lt_of_not_ge early))
+      (le_trans hi (by decide)))
   have h41 : 41 ∣ n := by
     by_contra unit
     exact bad (extend41 lo hi unit)
-  have a := (show Nat.Coprime 41 47 by decide).mul_dvd_of_dvd_of_dvd h41 (h47 (le_trans hi (by decide)))
+  have a := (show Nat.Coprime 41 47 by decide).mul_dvd_of_dvd_of_dvd h41 h47
   have b := (show Nat.Coprime 53 71 by decide).mul_dvd_of_dvd_of_dvd
     (h53 (le_trans (by decide) lo) (le_trans hi (by decide))) h71
   have c := (show Nat.Coprime 83 89 by decide).mul_dvd_of_dvd_of_dvd
@@ -267,7 +247,7 @@ theorem wideRow_sound {D low high fuel i w n : ℕ}
   exact ⟨i+1,n-(i+1)^3,by omega,isSumCubes_six_away_twenty_three hb (by omega) (by omega)⟩
 
 abbrev transition := wideRow 601857983 296819966329950488 351420227521000000 60
-abbrev sixPrime := wideRow 53565360487 350355822698119261 370192081651956051 1
+abbrev sixPrime := wideRow 53565360487 350355822698119261 406186501993000000 2
 
 theorem transition_sound {i w n : ℕ} (ok : transition i w = true)
     (lo : start i ≤ n) (hi : n < start (i+1)) : IsSumCubes 7 n :=

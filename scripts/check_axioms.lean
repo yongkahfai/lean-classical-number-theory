@@ -177,6 +177,7 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_seven_exception_divisor
 #print axioms ClassicalNumberTheory.seven_least_failure_lift
 #print axioms ClassicalNumberTheory.seven_shifted_roots
+#print axioms ClassicalNumberTheory.isSumCubes_seven_relay
 #print axioms ClassicalNumberTheory.isSumCubes_seven_shifted_lifts
 #print axioms ClassicalNumberTheory.seven_bridge_of_gap
 #print axioms ClassicalNumberTheory.seven_shifted_multiple

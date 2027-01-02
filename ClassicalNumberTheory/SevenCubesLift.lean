@@ -91,24 +91,19 @@ theorem seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
   obtain ⟨t,_,lt,h⟩ := seven_shifted_roots 0 hp res ne unit
   exact ⟨t,lt,h⟩
 
-/-- Lift the restricted six-cube interval to seven cubes. The only
-remaining divisibility restriction on n is the outer prime p. -/
-theorem isSumCubes_seven_lifts_from (s : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
-    (ne : p ≠ 23) (unit : ¬ p ∣ n)
-    (lo : p^3*1816413036043 + (s+2*p^3-1)^3 ≤ n)
-    (hi : n ≤ p^3*3686601000000+s^3) : IsSumCubes 7 n := by
-  obtain ⟨t,lower,lt,root,avoid⟩ := seven_roots_from s hp res ne unit
-  have small := Nat.pow_le_pow_left (show t ≤ s+2*p^3-1 by omega) 3
+private theorem restricted_root {p n t : ℕ} (hp : p.Prime)
+    (root : t^3 ≡ n [MOD p^3]) (avoid : ¬ t^3 ≡ n [MOD 23])
+    (lo : p^3*1816413036043+t^3 ≤ n) (hi : n ≤ p^3*3686601000000+t^3) :
+    IsSumCubes 7 n := by
   obtain ⟨a,eq⟩ := (Nat.modEq_iff_dvd' (show t^3 ≤ n by omega)).mp root
   have pos := pow_pos hp.pos 3
   have low : 1816413036043 ≤ a := by
     apply Nat.le_of_mul_le_mul_left _ pos
     rw [← eq]
-    exact Nat.le_sub_of_add_le ((Nat.add_le_add_left small _).trans lo)
+    exact Nat.le_sub_of_add_le lo
   have high : a ≤ 3686601000000 := by
     apply Nat.le_of_mul_le_mul_left _ pos
     rw [← eq]
-    have := Nat.pow_le_pow_left lower 3
     omega
   have ok : ¬ 23 ∣ a := by
     intro dv
@@ -117,6 +112,61 @@ theorem isSumCubes_seven_lifts_from (s : ℕ) {p n : ℕ} (hp : p.Prime) (res : 
     rw [eq]
     exact dv.mul_left _
   exact ⟨t,p^3*a,by omega,(isSumCubes_six_away_twenty_three ok low high).scale p⟩
+
+/-- Lift the restricted six-cube interval to seven cubes. The only
+remaining divisibility restriction on n is the outer prime p. -/
+theorem isSumCubes_seven_lifts_from (s : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+    (ne : p ≠ 23) (unit : ¬ p ∣ n)
+    (lo : p^3*1816413036043 + (s+2*p^3-1)^3 ≤ n)
+    (hi : n ≤ p^3*3686601000000+s^3) : IsSumCubes 7 n := by
+  obtain ⟨t,lower,lt,root,avoid⟩ := seven_roots_from s hp res ne unit
+  have small := Nat.pow_le_pow_left (show t ≤ s+2*p^3-1 by omega) 3
+  exact restricted_root hp root avoid ((Nat.add_le_add_left small _).trans lo)
+    (hi.trans (Nat.add_le_add_left (Nat.pow_le_pow_left lower 3) _))
+
+/-- If the restricted quotient is too large, translate the same root by
+j periods to reach the unrestricted six-cube interval. It suffices to
+bound the cube difference at the largest possible overflowing root u. -/
+theorem isSumCubes_seven_relay (s u j : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+    (ne : p ≠ 23) (unit : ¬ p ∣ n)
+    (lo : p^3*1816413036043 + (s+2*p^3-1)^3 ≤ n)
+    (cap : n ≤ p^3*3686601000000+u^3)
+    (reach : n ≤ p^3*1008726541952+(s+j*p^3)^3)
+    (jump : p^3*1290741+(u+j*p^3)^3 ≤ p^3*3686601000000+u^3) :
+    IsSumCubes 7 n := by
+  obtain ⟨t,lower,lt,root,avoid⟩ := seven_roots_from s hp res ne unit
+  by_cases fit : n ≤ p^3*3686601000000+t^3
+  · exact restricted_root hp root avoid ((Nat.add_le_add_left
+      (Nat.pow_le_pow_left (show t ≤ s+2*p^3-1 by omega) 3) _).trans lo) fit
+  have tu : t ≤ u := (Nat.pow_le_pow_iff_left (by decide : (3 : ℕ) ≠ 0)).mp (by omega)
+  let v := j*p^3
+  have delta : (t+v)^3+u^3 ≤ (u+v)^3+t^3 := by
+    have h1 := Nat.mul_le_mul_right v (Nat.pow_le_pow_left tu 2)
+    have h2 := Nat.mul_le_mul_right (v^2) tu
+    linarith only [h1,h2]
+  change p^3*1290741+(u+v)^3 ≤ p^3*3686601000000+u^3 at jump
+  have low : p^3*1290741+(t+v)^3 ≤ n := by
+    apply le_trans _ (Nat.le_of_not_ge fit)
+    apply Nat.le_of_add_le_add_right (b := u^3)
+    rw [Nat.add_assoc]
+    refine (Nat.add_le_add_left delta _).trans ?_
+    rw [← Nat.add_assoc, Nat.add_right_comm (p^3*3686601000000)]
+    exact Nat.add_le_add_right jump _
+  have high : n ≤ p^3*1008726541952+(t+v)^3 :=
+    reach.trans (Nat.add_le_add_left (Nat.pow_le_pow_left (Nat.add_le_add_right lower v) 3) _)
+  have same : t+v ≡ t [MOD p^3] := by simp [v,Nat.ModEq]
+  obtain ⟨q,eq⟩ := (Nat.modEq_iff_dvd' (show (t+v)^3 ≤ n by omega)).mp
+    ((same.pow 3).trans root)
+  have pos := pow_pos hp.pos 3
+  have qlo : 1290741 ≤ q := by
+    apply Nat.le_of_mul_le_mul_left _ pos
+    rw [← eq]
+    exact Nat.le_sub_of_add_le low
+  have qhi : q ≤ 1008726541952 := by
+    apply Nat.le_of_mul_le_mul_left _ pos
+    rw [← eq]
+    omega
+  exact ⟨t+v,p^3*q,by omega,(isSumCubes_six_three_step q qlo qhi).scale p⟩
 
 theorem isSumCubes_seven_shifted_lifts (j : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
     (ne : p ≠ 23) (unit : ¬ p ∣ n)

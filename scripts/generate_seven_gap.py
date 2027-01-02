@@ -7,7 +7,7 @@ FIRST = 640026
 SWITCH = 676890
 WIDE = 704422
 SIX = 704967
-STOP = 717998
+STOP = 740498
 ROWS = STOP - FIRST
 BATCH = 128
 OUTPUT = Path("ClassicalNumberTheory/SevenCubesGapTable.lean")
@@ -47,7 +47,7 @@ def row(i, choices):
     assert 0 <= z < 2**60
     word = z
     targets = range(z + stride, (i+3)**3 + 1290741, stride)
-    limit = (2 if i < SWITCH else 4) if i < WIDE else (60 if i < SIX else 1)
+    limit = (2 if i < SWITCH else 4) if i < WIDE else (60 if i < SIX else 2)
     assert len(targets) <= limit
     for j, n in enumerate(targets):
         word |= witness(n, choices) << (60 + 41*j)
@@ -59,7 +59,8 @@ def generate():
         (FIRST, SWITCH, BATCH, "row_sound", 560003),
         (SWITCH, WIDE, BATCH, "outerRow_sound", 620003),
         (WIDE, SIX, 4, "transition_sound", 650003),
-        (SIX, STOP, BATCH, "sixPrime_sound", 650003),
+        (SIX, 717998, BATCH, "sixPrime_sound", 650003),
+        (717998, STOP, BATCH, "sixPrime_sound", 670001),
     ]
     lines = ["""module
 

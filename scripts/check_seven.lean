@@ -415,7 +415,9 @@ example : SevenGap.packed SevenGap.outerRow (2^144) 2 676890
 example : IsSumCubes 7 349544467316427765 := seven_gap_table _ (by decide) (by decide)
 example : IsSumCubes 7 350356403708775949 := seven_gap_table _ (by decide) (by decide)
 example : IsSumCubes 7 350356403708775950 := seven_gap_table _ (by decide) (by decide)
-example : IsSumCubes 7 370146232001290740 := isSumCubes_seven_gap _ (by decide) le_rfl
+example : IsSumCubes 7 370146232001290740 := isSumCubes_seven_gap _ (by decide) (by decide)
+example : IsSumCubes 7 370146232001290741 := isSumCubes_seven_gap _ (by decide) (by decide)
+example : IsSumCubes 7 406045955126290740 := isSumCubes_seven_gap _ (by decide) le_rfl
 
 -- A preceding point alone cannot cover a nonempty gap. The first row of
 -- the six-prime scan is outside the range of the previous four-witness test.
@@ -424,3 +426,9 @@ example : SevenGap.sixPrime 704967 0x8eb93dc3554dcb77bea0ad93d = true := by deci
 example : SevenGap.sixPrime 704967 350356613863495997 = false := by decide +kernel
 example : SevenGap.outerRow 704967 0x8eb93dc3554dcb77bea0ad93d = false := by decide +kernel
 example : SevenGap.sixPrime 717997 0x5810fdc25952304dd767304ad = true := by decide +kernel
+
+-- The second witness is necessary in this row.
+example : SevenGap.sixPrime 740117
+    0x11ad1bd5c1231eefeacb35a0562852ec0147 = true := by decide +kernel
+example : SevenGap.sixPrime 740117
+    (0x11ad1bd5c1231eefeacb35a0562852ec0147 % 2^101) = false := by decide +kernel
