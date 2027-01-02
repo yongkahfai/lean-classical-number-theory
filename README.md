@@ -51,6 +51,14 @@ The final 21 bands extend five cubes to 303,000,000. With parameter 10028, ordin
 
 Lake disables asynchronous elaboration inside library modules to keep the large kernel checks sequential. When checking SevenCubesBands directly, use `lake env lean -DElab.async=false ClassicalNumberTheory/SevenCubesBands.lean`.
 
+### Unbounded counts for seven cubes
+
+[SevenCubesDensity](ClassicalNumberTheory/SevenCubesDensity.lean) proves `seven_prefix_count`. For every natural number N, at least ⌈N/10⌉ distinct integers in [0,N) are sums of seven nonnegative cubes. This counts targets, allowing zero, without an upper cutoff. It leaves open which individual integers above the finite range are represented.
+
+For N ≥ 857681 take the largest x with 3x³ ≤ 2N. The fill lemma supplies a product Q of distinct primes congruent to 5 modulo 6 with x < Q ≤ 23x/20. In the last 6Q integers before N, take the representative of each residue d³ + 3Q modulo 6Q for 0 ≤ d ≤ ⌊3Q/5⌋. Cubing is injective modulo 3Q, and the shift by 3Q ensures the opposite parity needed by Watson’s identity. These targets account for more than a tenth of the block. Strong induction handles the preceding prefix.
+
+For any interval [B,N) with 2N ≤ 3K³, `seven_interval_count` guarantees at least (N − B − 7K)/10 targets. The 7K allowance bounds the length of a partial block at the left edge. For example, the last 10¹¹ integers before 10³⁰ contain at least 3 × 10⁹ represented integers.
+
 ### Descent beyond the verified interval
 
 [SevenCubesDescent](ClassicalNumberTheory/SevenCubesDescent.lean) proves that the least failure above 454, if one exists, must exceed 262,167,127,748,627,784 and satisfy one of two conditions.
@@ -223,7 +231,8 @@ ClassicalNumberTheory.SevenCubesDescent (120 lines)
 ClassicalNumberTheory.SevenCubesEven (132 lines)
 ClassicalNumberTheory.SevenCubesMixedSweep (112 lines)
 ClassicalNumberTheory.SevenCubesThreeStep (251 lines)
-                       ClassicalNumberTheory.lean (89 lines)
+ClassicalNumberTheory.SevenCubesDensity (208 lines)
+                       ClassicalNumberTheory.lean (91 lines)
 ```
 
 | Module | LF Lines | Bytes | Summary |
@@ -259,14 +268,15 @@ ClassicalNumberTheory.SevenCubesThreeStep (251 lines)
 | `ClassicalNumberTheory/SevenCubesEven.lean` | `132` | `5,606` | Even seventh cubes and mixed root covers |
 | `ClassicalNumberTheory/SevenCubesMixedSweep.lean` | `112` | `4,764` | Verified mixed scan for even targets |
 | `ClassicalNumberTheory/SevenCubesThreeStep.lean` | `251` | `53,220` | Three-step ascent across a gap by scaling modulo 23 |
-| `ClassicalNumberTheory.lean` | `89` | `5,790` | Umbrella `public import` re-exporting all 31 submodules |
-| **Total** | **`8,548`** | **`609,661`** | **32 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesDensity.lean` | `208` | `8,825` | Unbounded counts in prefixes and short intervals |
+| `ClassicalNumberTheory.lean` | `91` | `5,939` | Umbrella `public import` re-exporting all 32 submodules |
+| **Total** | **`8,758`** | **`618,635`** | **33 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`123` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`127` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -393,6 +403,10 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `isSumCubes_six_away_twenty_three` | `SevenCubesThreeStep` | Six cubes throughout [1816413036043, 3686601000000] away from multiples of 23 | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_three_step` | `SevenCubesThreeStep` | Seven cubes throughout [455, 262167127748627784] | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_iff_three_step` | `SevenCubesThreeStep` | Exact classification through 262167127748627784 inclusive | `[propext, Classical.choice, Quot.sound]` |
+| `sevenBlockTarget_injective` | `SevenCubesDensity` | Distinct small bases give distinct targets in each block | `[propext, Classical.choice, Quot.sound]` |
+| `seven_dense_block` | `SevenCubesDensity` | More than one tenth of a terminal block is representable | `[propext, Classical.choice, Quot.sound]` |
+| `seven_interval_count` | `SevenCubesDensity` | Interval count with a cube-root boundary term | `[propext, Classical.choice, Quot.sound]` |
+| `seven_prefix_count` | `SevenCubesDensity` | At least one tenth of every prefix, without a cutoff | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -424,7 +438,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `123` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `127` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

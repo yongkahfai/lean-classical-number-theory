@@ -3,6 +3,7 @@ module
 import ClassicalNumberTheory.SevenCubesSweep
 import ClassicalNumberTheory.SevenCubesBands
 import ClassicalNumberTheory.SevenCubesDescent
+import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesEven
 import ClassicalNumberTheory.SevenCubesMixedSweep
 
@@ -238,3 +239,21 @@ example : 262165898881426872 = 640017^3 + 1008726541959 ∧
 example : IsSumCubes 7 262165898881426872 :=
   ⟨640015, 3466449423497, by decide,
     isSumCubes_six_away_twenty_three (by decide) (by decide) (by decide)⟩
+
+-- Counting concerns distinct represented targets, even far beyond the finite cutoff.
+example : ∃ S : Finset ℕ, 10^99 ≤ S.card ∧ ∀ n ∈ S, n < 10^100 ∧ IsSumCubes 7 n := by
+  obtain ⟨S, count, hit⟩ := seven_prefix_count (10^100)
+  exact ⟨S, by omega, hit⟩
+
+-- An interval ending at 10^30 with length ten times its cube root.
+example : ∃ S : Finset ℕ, 3*10^9 ≤ S.card ∧
+    ∀ n ∈ S, 10^30-10^11 ≤ n ∧ n < 10^30 ∧ IsSumCubes 7 n := by
+  obtain ⟨S, count, hit⟩ := seven_interval_count (10^30-10^11) (10^30) (10^10) (by decide)
+  exact ⟨S, by norm_num at count; omega, hit⟩
+
+-- Boundary of the block argument and the small-prefix case.
+example : ∃ S : Finset ℕ, 857681 ≤ 10*S.card ∧
+    ∀ n ∈ S, n < 857681 ∧ IsSumCubes 7 n := seven_prefix_count _
+example : ∃ S : Finset ℕ, 2 ≤ S.card ∧ ∀ n ∈ S, n < 18 ∧ IsSumCubes 7 n := by
+  obtain ⟨S, count, hit⟩ := seven_prefix_count 18
+  exact ⟨S, by omega, hit⟩

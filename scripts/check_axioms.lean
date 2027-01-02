@@ -125,3 +125,7 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_six_away_twenty_three
 #print axioms ClassicalNumberTheory.isSumCubes_seven_three_step
 #print axioms ClassicalNumberTheory.isSumCubes_seven_iff_three_step
+#print axioms ClassicalNumberTheory.sevenBlockTarget_injective
+#print axioms ClassicalNumberTheory.seven_dense_block
+#print axioms ClassicalNumberTheory.seven_interval_count
+#print axioms ClassicalNumberTheory.seven_prefix_count
