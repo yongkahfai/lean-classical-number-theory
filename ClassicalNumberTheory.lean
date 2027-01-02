@@ -37,6 +37,7 @@ public import ClassicalNumberTheory.SevenCubesManyModuli
 public import ClassicalNumberTheory.SevenCubesClusters
 public import ClassicalNumberTheory.SevenCubesAsymptotic
 public import ClassicalNumberTheory.SevenCubesShort
+public import ClassicalNumberTheory.SevenCubesLift
 
 /-!
 # ClassicalNumberTheory
@@ -98,4 +99,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesClusters`: Prime clusters and arbitrarily long runs of seven-cube sums.
 - `ClassicalNumberTheory.SevenCubesAsymptotic`: Natural density one for sums of seven nonnegative cubes.
 - `ClassicalNumberTheory.SevenCubesShort`: Uniform short-interval bounds and runs between consecutive squares.
+- `ClassicalNumberTheory.SevenCubesLift`: Two lifts, sparse gap checks and stronger least-failure constraints.
 -/

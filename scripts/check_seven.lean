@@ -3,6 +3,7 @@ module
 import ClassicalNumberTheory.SevenCubesSweep
 import ClassicalNumberTheory.SevenCubesBands
 import ClassicalNumberTheory.SevenCubesDescent
+import ClassicalNumberTheory.SevenCubesLift
 import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
@@ -351,3 +352,15 @@ example : ∃ C > 0, ∀ B L : ℕ, 0 < L → C*(B+L) ≤ L^3 →
   · simp only [Finset.mem_insert, Finset.mem_singleton]
     intro i hi
     omega
+
+-- A surviving congruence class requires a separate Watson check.
+example : IsSumCubes 7 262168576769284612 := isSumCubes_seven_lift _ (by decide) (by decide)
+example : IsSumCubes 7 262178407906592692 := isSumCubes_seven_lift _ (by decide) le_rfl
+example : IsSumCubes 7 (118588^3 * 454) :=
+  isSumCubes_seven_exception_divisor (by decide) (dvd_refl _) (by decide) le_rfl
+example : 118588^3*454 ≤ 757150426779000000 ∧ 757150426779000000 < 118589^3*454 :=
+  by decide +kernel
+example : IsSumCubes 7 361034325356582272 := by
+  by_contra bad
+  exact (by decide : ¬ 276971 ∣ 361034325356582272)
+    (seven_missing_multiple (by decide) le_rfl bad)

@@ -167,3 +167,12 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.seven_short_patterns
 #print axioms ClassicalNumberTheory.seven_short_runs
 #print axioms ClassicalNumberTheory.seven_runs_between_squares
+#print axioms ClassicalNumberTheory.seven_two_lifts
+#print axioms ClassicalNumberTheory.isSumCubes_seven_two_lifts
+#print axioms ClassicalNumberTheory.seven_lift_obstructions
+#print axioms ClassicalNumberTheory.seven_missing_multiple
+#print axioms ClassicalNumberTheory.isSumCubes_seven_lift
+#print axioms ClassicalNumberTheory.isSumCubes_seven_iff_lift
+#print axioms ClassicalNumberTheory.isSumCubes_seven_exception_lift
+#print axioms ClassicalNumberTheory.isSumCubes_seven_exception_divisor
+#print axioms ClassicalNumberTheory.seven_least_failure_lift
