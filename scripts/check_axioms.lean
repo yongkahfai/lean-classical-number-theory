@@ -201,3 +201,11 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.SevenGap.wideRow_sound
 #print axioms ClassicalNumberTheory.SevenGap.transition_sound
 #print axioms ClassicalNumberTheory.SevenGap.sixPrime_sound
+#print axioms ClassicalNumberTheory.SevenScaled.scan_sound
+#print axioms ClassicalNumberTheory.SevenScaled.join
+#print axioms ClassicalNumberTheory.SevenScaled.bridge
+#print axioms ClassicalNumberTheory.SevenScaled.gap
+#print axioms ClassicalNumberTheory.isSumCubes_seven_scaled
+#print axioms ClassicalNumberTheory.isSumCubes_seven_scaled_divisor
+#print axioms ClassicalNumberTheory.seven_least_failure_scaled
+#print axioms ClassicalNumberTheory.seven_classification_iff_scaled

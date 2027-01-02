@@ -140,12 +140,14 @@ For any interval [B,N) with 2N ≤ 3K³, `seven_interval_count` guarantees at le
 
 ### Descent beyond the verified interval
 
-[SevenCubesDescent](ClassicalNumberTheory/SevenCubesDescent.lean) reduces the least failure above 454 to two cases. [SevenCubesLift](ClassicalNumberTheory/SevenCubesLift.lean) sharpens both in `seven_least_failure_lift`. Together with the gap table, this implies that a failure of this kind must exceed 406,045,955,126,290,740, satisfy every applicable test in `SevenLiftObstructions`, miss every Watson window and have one of the following forms.
+[SevenCubesTail](ClassicalNumberTheory/SevenCubesTail.lean) proves `seven_classification_iff_scaled`. The full classification is equivalent to representing every target satisfying `SevenRemaining`. A least failure above 454 must exceed 406,045,955,126,290,740, satisfy every applicable test in `SevenLiftObstructions`, miss every Watson window and have one of the following forms.
 
 - No prime cube divides it.
-- It exceeds 757,150,426,779,000,000 and equals p³ e for a prime p ≥ 118589 and one of the 17 known exceptions e.
+- It exceeds 1,319,475,050,511,000,000 and equals p³ e for a prime p ≥ 142709 and one of the 17 known exceptions e.
 
-A proper cube divisor would leave a smaller quotient whose representation would scale back up. Thus the quotient must be a known exception. Neither 83 nor 59 divides any exception. Their overlapping intervals exclude all scaled exceptions a³ e with a ≥ 2 through 757,150,426,779,000,000. If the relevant prime divides a, scaling from the finite classification handles that case. Since 118588³ × 454 is within this range, `isSumCubes_seven_exception_divisor` applies to arbitrarily large multipliers with a divisor from 2 through 118588.
+[SevenCubesDescent](ClassicalNumberTheory/SevenCubesDescent.lean) gives the two alternatives by scaling from a smaller quotient. For a ≥ 2, the 83 and 59 tests in [SevenCubesLift](ClassicalNumberTheory/SevenCubesLift.lean) cover a³ e through 757,150,426,779,000,000. The 71 test begins at 1,016,900,674,689,518,834. No exception is divisible by 71. If 71 divides a, scaling a representation of 71³ e suffices.
+
+[SevenCubesScaledTable](ClassicalNumberTheory/SevenCubesScaledTable.lean) covers the open gap between those tests for all 17 exceptions. Of 326,343 pairs (a,e), 263,757 have gcd(a,30030) > 1 and follow from the small-divisor theorem. Each remaining pair has a 43-bit Watson witness. Reproduce the table with `python3 scripts/generate_seven_scaled.py` and verify it with `lake build ClassicalNumberTheory.SevenCubesTail`. Since 142708³ × 454 fits the new bound, `isSumCubes_seven_scaled_divisor` also covers arbitrarily large multipliers with a divisor from 2 through 142708.
 
 ### Even targets with either parity of the seventh cube
 
@@ -317,6 +319,9 @@ ClassicalNumberTheory.SevenCubesShort (173 lines)
 ClassicalNumberTheory.SevenCubesLift (466 lines)
 ClassicalNumberTheory.SevenCubesGap (304 lines)
 ClassicalNumberTheory.SevenCubesGapTable (4635 lines)
+ClassicalNumberTheory.SevenCubesScaled (64 lines)
+ClassicalNumberTheory.SevenCubesScaledTable (3931 lines)
+ClassicalNumberTheory.SevenCubesTail (75 lines)
                        ClassicalNumberTheory.lean (107 lines)
 ```
 
@@ -362,14 +367,17 @@ ClassicalNumberTheory.SevenCubesGapTable (4635 lines)
 | `ClassicalNumberTheory/SevenCubesLift.lean` | `466` | `22,810` | Two lifts, sparse gap checks and stronger least-failure constraints |
 | `ClassicalNumberTheory/SevenCubesGap.lean` | `304` | `14,203` | Shifted prime sieve and checked arithmetic progressions |
 | `ClassicalNumberTheory/SevenCubesGapTable.lean` | `4,635` | `3,904,129` | 100472 certified intervals with 161545 Watson witnesses |
-| `ClassicalNumberTheory.lean` | `107` | `7,228` | Umbrella `public import` re-exporting all 40 submodules |
-| **Total** | **`15,547`** | **`4,621,533`** | **41 library modules (`-DwarningAsError=true`, `0` warnings)** |
+| `ClassicalNumberTheory/SevenCubesScaled.lean` | `64` | `2,318` | Small-divisor sieve and packed Watson checks for scaled exceptions |
+| `ClassicalNumberTheory/SevenCubesScaledTable.lean` | `3,931` | `874,782` | 326343 multiplier and exception pairs between the 59 and 71 windows |
+| `ClassicalNumberTheory/SevenCubesTail.lean` | `75` | `3,297` | Reduction of the full classification to the surviving targets |
+| `ClassicalNumberTheory.lean` | `113` | `7,725` | Umbrella `public import` re-exporting all 43 submodules |
+| **Total** | **`19,623`** | **`5,502,427`** | **44 library modules (`-DwarningAsError=true`, `0` warnings)** |
 
 ---
 
 ## Audited Headline Theorems & `#print axioms`
 
-Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`199` audited theorems):
+Verified by running `lake env lean scripts/check_axioms.lean` against the built package (`207` audited theorems):
 
 | Theorem | Module | Statement (Summary) | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -572,6 +580,14 @@ Verified by running `lake env lean scripts/check_axioms.lean` against the built 
 | `seven_gap_table` | `SevenCubesGapTable` | Complete coverage from the first new target to the end of the table | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_gap` | `SevenCubesGapTable` | Seven cubes throughout [455, 406045955126290740] | `[propext, Classical.choice, Quot.sound]` |
 | `isSumCubes_seven_iff_gap` | `SevenCubesGapTable` | Exact classification through 406045955126290740 inclusive | `[propext, Classical.choice, Quot.sound]` |
+| `SevenScaled.scan_sound` | `SevenCubesScaled` | Check a multiplier interval with a small-divisor sieve | `[propext, Classical.choice, Quot.sound]` |
+| `SevenScaled.join` | `SevenCubesScaled` | Join adjacent multiplier intervals | `[propext, Quot.sound]` |
+| `SevenScaled.bridge` | `SevenCubesScaled` | Transfer multiplier bounds to bounds on the target | `[propext]` |
+| `SevenScaled.gap` | `SevenCubesScaledTable` | Cover scaled exceptions between the 59 and 71 windows | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_scaled` | `SevenCubesTail` | Scaled exceptions with multiplier at least two through 1319475050511000000 | `[propext, Classical.choice, Quot.sound]` |
+| `isSumCubes_seven_scaled_divisor` | `SevenCubesTail` | Any multiplier with a divisor in [2,142708] | `[propext, Classical.choice, Quot.sound]` |
+| `seven_least_failure_scaled` | `SevenCubesTail` | Necessary conditions for the least failure above 454 | `[propext, Classical.choice, Quot.sound]` |
+| `seven_classification_iff_scaled` | `SevenCubesTail` | Equivalence with coverage of SevenRemaining | `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
@@ -603,7 +619,7 @@ lake env lean scripts/check_axioms.lean
 
 To check the Palomar files, run `lake comparator` on Linux with `bubblewrap` installed, or run the [Palomar preflight workflow](.github/workflows/palomar_preflight.yml), which uses the registry's own checks.
 
-See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `199` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
+See [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) for the full CI workflow (enforcing `set -euo pipefail` across all shell steps, separate builds for the two five-cube tables, an axiom audit requiring exactly `207` theorems that use only `propext`, `Classical.choice`, and `Quot.sound`, a comment-stripped forbidden-token scan, and a check that no code refers directly to `ℝ`/`MeasureTheory`/`Real`/`Mathlib.Analysis`/`FreeModule.PID`).
 
 ---
 

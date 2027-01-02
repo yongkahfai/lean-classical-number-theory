@@ -5,6 +5,7 @@ import ClassicalNumberTheory.SevenCubesBands
 import ClassicalNumberTheory.SevenCubesDescent
 import ClassicalNumberTheory.SevenCubesLift
 import ClassicalNumberTheory.SevenCubesGapTable
+import ClassicalNumberTheory.SevenCubesTail
 import ClassicalNumberTheory.SevenCubesDensity
 import ClassicalNumberTheory.SevenCubesFourModuli
 import ClassicalNumberTheory.SevenCubesManyModuli
@@ -432,3 +433,15 @@ example : SevenGap.sixPrime 740117
     0x11ad1bd5c1231eefeacb35a0562852ec0147 = true := by decide +kernel
 example : SevenGap.sixPrime 740117
     (0x11ad1bd5c1231eefeacb35a0562852ec0147 % 2^101) = false := by decide +kernel
+
+-- Starting just beyond the 59 bound, check witness consumption and rejection.
+example : SevenScaled.scan 454 1 118589 0x207fee890b9 = true := by decide +kernel
+example : SevenScaled.scan 454 1 118589 0 = false := by decide +kernel
+example : SevenScaled.scan 454 1 118590 0 = true := by decide +kernel
+example : SevenScaled.scan 454 1 118590 1 = false := by decide +kernel
+example : IsSumCubes 7 (118589^3 * 454) := SevenScaled.gap (by decide) (by decide) (by decide)
+example : IsSumCubes 7 (142708^3 * 454) :=
+  isSumCubes_seven_scaled (by decide) (by decide) (by decide)
+example : 1319475050511000000 < 142709^3 * 454 := by decide +kernel
+example (b : ℕ) : IsSumCubes 7 ((142708*b)^3 * 454) :=
+  isSumCubes_seven_scaled_divisor (by decide) (dvd_mul_right 142708 b) (by decide) le_rfl
