@@ -380,7 +380,7 @@ example : IsSumCubes 7 270001996387997108 := isSumCubes_seven_gap _ (by decide) 
 example : SevenGap.row 662409 0x12db033589edfc6b9a397408a0d482d9e3c1 = true := by decide +kernel
 example : SevenGap.row 662409 (0x12db033589edfc6b9a397408a0d482d9e3c1 % 2^101) = false :=
   by decide +kernel
-example : IsSumCubes 7 310140258093615028 := isSumCubes_seven_gap _ (by decide) le_rfl
+example : IsSumCubes 7 310140258093615028 := isSumCubes_seven_gap _ (by decide) (by decide)
 
 -- Check both endpoints of the sliding sieve independently of the table.
 example : IsSumCubes 7 261380694067733991 := by
@@ -391,3 +391,22 @@ example : IsSumCubes 7 310994248459559808 := by
   by_contra bad
   exact (by decide : ¬ 669992849 ∣ 310994248459559808)
     (seven_sliding_multiple (by decide) le_rfl bad)
+
+-- The first new row uses the 53 progression. Both endpoints are included.
+example : IsSumCubes 7 310140258093615029 := seven_gap_table _ (by decide) (by decide)
+example : IsSumCubes 7 349544467316427764 := isSumCubes_seven_gap _ (by decide) le_rfl
+example : SevenGap.outerRow 676890 0x14bc78c6fa73999c62ff44dd792fa2860ca = true :=
+  by decide +kernel
+example : SevenGap.outerRow 698650
+    0x4940e30d481429f19b2c13d838c592b91efc62ff4bb8e6885f7e1d1 = true := by decide +kernel
+example : SevenGap.outerRow 698650
+    (0x4940e30d481429f19b2c13d838c592b91efc62ff4bb8e6885f7e1d1 % 2^183) = false :=
+  by decide +kernel
+
+-- Packed rows are consumed from low to high. Reject trailing or missing data.
+example : SevenGap.packed SevenGap.outerRow (2^144) 1 676890
+    0x14bc78c6fa73999c62ff44dd792fa2860ca = true := by decide +kernel
+example : SevenGap.packed SevenGap.outerRow (2^144) 1 676890
+    (2^144 + 0x14bc78c6fa73999c62ff44dd792fa2860ca) = false := by decide +kernel
+example : SevenGap.packed SevenGap.outerRow (2^144) 2 676890
+    0x14bc78c6fa73999c62ff44dd792fa2860ca = false := by decide +kernel

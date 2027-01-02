@@ -191,3 +191,8 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.IsSumCubes.ascent_from
 #print axioms ClassicalNumberTheory.isSumCubes_seven_lifts_from
 #print axioms ClassicalNumberTheory.seven_sliding_multiple
+#print axioms ClassicalNumberTheory.seven_outer_multiple
+#print axioms ClassicalNumberTheory.SevenGap.scanStep_sound
+#print axioms ClassicalNumberTheory.SevenGap.rowFor_sound
+#print axioms ClassicalNumberTheory.SevenGap.outerRow_sound
+#print axioms ClassicalNumberTheory.SevenGap.packed_sound

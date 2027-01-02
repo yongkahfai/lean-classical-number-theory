@@ -4,14 +4,15 @@ from math import isqrt
 from pathlib import Path
 
 FIRST = 640026
-ROWS = 36864
+SWITCH = 676890
+STOP = 704422
+ROWS = STOP - FIRST
 BATCH = 128
-STRIDE = 669992849 * 17 * 23
 OUTPUT = Path("ClassicalNumberTheory/SevenCubesGapTable.lean")
 
 
-def moduli():
-    for q in range(560003, 699050, 6):
+def moduli(first):
+    for q in range(first, 699050, 6):
         if all(q % d for d in range(3, isqrt(q) + 1, 2)):
             yield 3 * q, pow(3, -1, 2 * (q - 1))
 
@@ -28,24 +29,26 @@ def witness(n, choices):
 
 
 def row(i, choices):
+    stride = (669992849 if i < SWITCH else 601857983) * 17 * 23
     # Solve the simultaneous congruences for the final point before the gap.
     residue = 0
     for modulus, target in [(17, (i+2)**3), (23, (i+1)**3)]:
-        scale = STRIDE // modulus
+        scale = stride // modulus
         residue += target * scale * pow(scale, -1, modulus)
     bound = i**3 + 3686601000000
-    z = bound - (bound - residue) % STRIDE
+    z = bound - (bound - residue) % stride
     assert 0 <= z < 2**60
     word = z
-    targets = range(z + STRIDE, (i+3)**3 + 1290741, STRIDE)
-    assert len(targets) <= 2
+    targets = range(z + stride, (i+3)**3 + 1290741, stride)
+    assert len(targets) <= (2 if i < SWITCH else 4)
     for j, n in enumerate(targets):
         word |= witness(n, choices) << (60 + 41*j)
     return word, len(targets)
 
 
 def generate():
-    choices = list(moduli())
+    early = list(moduli(560003))
+    late = list(moduli(620003))
     lines = ["""module
 
 public import ClassicalNumberTheory.SevenCubesGap
@@ -70,15 +73,19 @@ private theorem joinGap {a b c : ℕ}
     proofs = []
     for a in range(FIRST, FIRST + ROWS, BATCH):
         b = min(a + BATCH, FIRST + ROWS)
+        assert not a < SWITCH < b
+        choices, rule = (early, "row_sound") if a < SWITCH else (late, "outerRow_sound")
         words = []
         for i in range(a, b):
             word, count = row(i, choices)
             total += count
-            words.append(hex(word))
+            words.append(word)
+        bits = max(w.bit_length() for w in words)
+        packed = sum(word << (bits * j) for j, word in enumerate(words))
         lines.append(f"""private theorem batch{a} :
     ∀ n, start {a} ≤ n → n < start {b} → IsSumCubes 7 n :=
-  check_sound
-    [""" + ",\n     ".join(words) + "] (by decide +kernel)\n")
+  packed_sound (test := {rule.removesuffix("_sound")}) {rule} {1 << bits} {len(words)} {a}
+    {hex(packed)} (by decide +kernel)\n""")
         proofs.append(f"batch{a}")
     while len(proofs) > 1:
         proofs = [f"(joinGap {proofs[j]} {proofs[j+1]})" if j+1 < len(proofs)
