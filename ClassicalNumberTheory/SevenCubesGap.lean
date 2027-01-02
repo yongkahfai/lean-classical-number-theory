@@ -5,7 +5,7 @@ public import ClassicalNumberTheory.SevenCubesLift
 /-!
 # Checking the sparse gaps between successive seventh bases
 
-The shifted lifts for 41 add a fourth necessary prime divisor. A row stores
+Sliding the search intervals adds the necessary divisors 41 and 59. A row stores
 the last congruent integer below the gap in its low 60 bits, followed by
 successive Watson witnesses (21 bits for m, then 20 for t).
 -/
@@ -23,13 +23,48 @@ theorem seven_shifted_multiple {n : ℕ} (lo : 237480308090372139 ≤ n)
       unit lo hi)
   exact (show Nat.Coprime 276971 41 by decide).mul_dvd_of_dvd_of_dvd a b
 
+/-- Five outer primes must divide any failure throughout the table range.
+The 59 search uses one period of the unrestricted six-cube interval. -/
+theorem seven_sliding_multiple {n : ℕ} (lo : 261380694067733991 ≤ n)
+    (hi : n ≤ 310994248459559808) (bad : ¬ IsSumCubes 7 n) : 669992849 ∣ n := by
+  have a : 11355811 ∣ n := by
+    by_cases early : n ≤ 295006969320245125
+    · exact seven_shifted_multiple (by omega) early bad
+    have b := seven_missing_multiple (by omega) (by omega) bad
+    have c : 41 ∣ n := by
+      by_contra unit
+      exact bad (isSumCubes_seven_lifts_from 400000 (by decide) (by decide) (by decide)
+        unit (by omega) (by omega))
+    exact (show Nat.Coprime 276971 41 by decide).mul_dvd_of_dvd_of_dvd b c
+  have b : 59 ∣ n := by
+    by_contra unit
+    apply bad
+    by_cases h0 : n ≤ 288917752459559808
+    · exact IsSumCubes.ascent_from 434000 isSumCubes_six_three_step
+        (by decide) (by decide) unit (by omega) (by omega)
+    by_cases h1 : n ≤ 298296248459559808
+    · exact IsSumCubes.ascent_from 450000 isSumCubes_six_three_step
+        (by decide) (by decide) unit (by omega) (by omega)
+    by_cases h2 : n ≤ 304507248459559808
+    · exact IsSumCubes.ascent_from 460000 isSumCubes_six_three_step
+        (by decide) (by decide) unit (by omega) (by omega)
+    by_cases h3 : n ≤ 307715873459559808
+    · exact IsSumCubes.ascent_from 465000 isSumCubes_six_three_step
+        (by decide) (by decide) unit (by omega) (by omega)
+    by_cases h4 : n ≤ 309674480459559808
+    · exact IsSumCubes.ascent_from 468000 isSumCubes_six_three_step
+        (by decide) (by decide) unit (by omega) (by omega)
+    exact IsSumCubes.ascent_from 470000 isSumCubes_six_three_step
+        (by decide) (by decide) unit (by omega) (by omega)
+  exact (show Nat.Coprime 11355811 59 by decide).mul_dvd_of_dvd_of_dvd a b
+
 namespace SevenGap
 
-def stride : ℕ := 4440122101
+def stride : ℕ := 261967203959
 
 private theorem spacing {a b z n : ℕ} (za : a ≤ z) (zb : b ≤ z)
-    (mz : 11355811 ∣ z) (az : 17 ∣ z-a) (bz : 23 ∣ z-b)
-    (lo : z < n) (mult : 11355811 ∣ n) (ha : 17 ∣ n-a) (hb : 23 ∣ n-b) :
+    (mz : 669992849 ∣ z) (az : 17 ∣ z-a) (bz : 23 ∣ z-b)
+    (lo : z < n) (mult : 669992849 ∣ n) (ha : 17 ∣ n-a) (hb : 23 ∣ n-b) :
     stride ∣ n-z := by
   have x := Nat.dvd_sub mult mz
   have y : 17 ∣ n-z := by
@@ -38,8 +73,8 @@ private theorem spacing {a b z n : ℕ} (za : a ≤ z) (zb : b ≤ z)
   have w : 23 ∣ n-z := by
     rw [show n-z = (n-b)-(z-b) by clear * - zb lo; omega]
     exact Nat.dvd_sub hb bz
-  have xy := (show Nat.Coprime 11355811 17 by decide).mul_dvd_of_dvd_of_dvd x y
-  exact (show Nat.Coprime (11355811*17) 23 by decide).mul_dvd_of_dvd_of_dvd xy w
+  have xy := (show Nat.Coprime 669992849 17 by decide).mul_dvd_of_dvd_of_dvd x y
+  exact (show Nat.Coprime (669992849*17) 23 by decide).mul_dvd_of_dvd_of_dvd xy w
 
 def witness (n m t : ℕ) : Bool :=
   decide (n%2 ≠ t^3%2 ∧ m%6 = 3 ∧ n ≡ t^3 [MOD m] ∧
@@ -75,20 +110,20 @@ def start (i : ℕ) := (i+2)^3+1290741
 
 def row (i w : ℕ) : Bool :=
   let z := w%1152921504606846976
-  decide (237480308090372139 ≤ start i ∧ start (i+1) ≤ 295006969320245126 ∧
+  decide (261380694067733991 ≤ start i ∧ start (i+1) ≤ 310994248459559809 ∧
     start (i+1) ≤ (i+2)^3+1488639000001 ∧
     (i+1)^3+1816413036043 ≤ (i+2)^3+1008726541952 ∧
     start (i+1) ≤ (i+1)^3+3686601000001 ∧
     (i+2)^3 ≤ z ∧ (i+1)^3 ≤ z ∧ z ≤ i^3+3686601000000 ∧
-    11355811 ∣ z ∧ 17 ∣ z-(i+2)^3 ∧ 23 ∣ z-(i+1)^3) &&
-  scan (start (i+1)) 17 z (w/1152921504606846976)
+    669992849 ∣ z ∧ 17 ∣ z-(i+2)^3 ∧ 23 ∣ z-(i+1)^3) &&
+  scan (start (i+1)) 2 z (w/1152921504606846976)
 
 theorem row_sound {i w n : ℕ} (ok : row i w = true)
     (lo : start i ≤ n) (hi : n < start (i+1)) : IsSumCubes 7 n := by
   simp only [row,Bool.and_eq_true,decide_eq_true_eq] at ok
   obtain ⟨⟨a,b,c,d,e,za,zb,upper,mz,az,bz⟩,pass⟩ := ok
   by_contra bad
-  have mult := seven_shifted_multiple (a.trans lo) (by omega) bad
+  have mult := seven_sliding_multiple (a.trans lo) (by omega) bad
   apply bad
   apply seven_bridge_of_gap (i := i) lo (by omega) d (by omega)
   intro top ha hb

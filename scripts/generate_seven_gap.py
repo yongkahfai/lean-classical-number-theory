@@ -4,9 +4,9 @@ from math import isqrt
 from pathlib import Path
 
 FIRST = 640026
-ROWS = 6304
-BATCH = 32
-STRIDE = 11355811 * 17 * 23
+ROWS = 36864
+BATCH = 128
+STRIDE = 669992849 * 17 * 23
 OUTPUT = Path("ClassicalNumberTheory/SevenCubesGapTable.lean")
 
 
@@ -38,7 +38,7 @@ def row(i, choices):
     assert 0 <= z < 2**60
     word = z
     targets = range(z + STRIDE, (i+3)**3 + 1290741, STRIDE)
-    assert len(targets) <= 17
+    assert len(targets) <= 2
     for j, n in enumerate(targets):
         word |= witness(n, choices) << (60 + 41*j)
     return word, len(targets)

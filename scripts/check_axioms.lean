@@ -186,3 +186,8 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.seven_gap_table
 #print axioms ClassicalNumberTheory.isSumCubes_seven_gap
 #print axioms ClassicalNumberTheory.isSumCubes_seven_iff_gap
+#print axioms ClassicalNumberTheory.seven_root_from
+#print axioms ClassicalNumberTheory.seven_roots_from
+#print axioms ClassicalNumberTheory.IsSumCubes.ascent_from
+#print axioms ClassicalNumberTheory.isSumCubes_seven_lifts_from
+#print axioms ClassicalNumberTheory.seven_sliding_multiple

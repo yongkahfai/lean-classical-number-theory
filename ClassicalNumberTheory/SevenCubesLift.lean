@@ -24,18 +24,30 @@ private theorem cube_injective_23 {a b : ℕ} (h : a^3 ≡ b^3 [MOD 23]) :
       check ⟨t%23,Nat.mod_lt _ (by decide)⟩)
   exact (inv a).symm.trans ((h.pow 15).trans (inv b))
 
-/-- Start the two lifts at an arbitrary multiple of the period. -/
-theorem seven_shifted_roots (j : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
-    (ne : p ≠ 23) (unit : ¬ p ∣ n) :
-    ∃ t ≥ j*p^3, t < (j+2)*p^3 ∧ t^3 ≡ n [MOD p^3] ∧ ¬ t^3 ≡ n [MOD 23] := by
+/-- A full period starting at any natural number contains a cube root. -/
+theorem seven_root_from (s : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+    (unit : ¬ p ∣ n) : ∃ t ≥ s, t < s+p^3 ∧ t^3 ≡ n [MOD p^3] := by
   obtain ⟨u,lt,hu⟩ := exists_cube_root_mod_prime_pow hp res 3 unit
-  let d := u+j*p^3
-  have root : d^3 ≡ n [MOD p^3] := by
-    have e : d ≡ u [MOD p^3] := by simp [d,Nat.ModEq]
-    exact (e.pow 3).trans hu
-  have lower : j*p^3 ≤ d := by unfold d; omega
-  have upper : d < j*p^3+p^3 := by unfold d; omega
-  rw [add_mul]
+  let r := s%p^3
+  have hr : r < p^3 := Nat.mod_lt _ (pow_pos hp.pos 3)
+  have hs : r ≤ s := Nat.mod_le _ _
+  have shift : s-r ≡ 0 [MOD p^3] := by
+    rw [Nat.modEq_zero_iff_dvd, show s-r = p^3*(s/p^3) by
+      have := Nat.mod_add_div s (p^3); unfold r; omega]
+    exact dvd_mul_right _ _
+  by_cases ge : r ≤ u
+  · refine ⟨s-r+u,by omega,Nat.add_lt_add_of_le_of_lt (Nat.sub_le s r) lt,?_⟩
+    exact ((show s-r+u ≡ u [MOD p^3] by simpa using shift.add_right u).pow 3).trans hu
+  refine ⟨s-r+p^3+u,by omega,by omega,?_⟩
+  have eq : s-r+p^3 ≡ 0 [MOD p^3] :=
+    Nat.modEq_zero_iff_dvd.mpr (dvd_add (Nat.modEq_zero_iff_dvd.mp shift) (dvd_refl _))
+  exact ((show s-r+p^3+u ≡ u [MOD p^3] by simpa using eq.add_right u).pow 3).trans hu
+
+/-- Two adjacent periods suffice to avoid the forbidden residue modulo 23. -/
+theorem seven_roots_from (s : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+    (ne : p ≠ 23) (unit : ¬ p ∣ n) :
+    ∃ t ≥ s, t < s+2*p^3 ∧ t^3 ≡ n [MOD p^3] ∧ ¬ t^3 ≡ n [MOD 23] := by
+  obtain ⟨d,lower,upper,root⟩ := seven_root_from s hp res unit
   by_cases bad : d^3 ≡ n [MOD 23]
   · refine ⟨d+p^3,by omega,by omega,?_,?_⟩
     · have eq : d+p^3 ≡ d [MOD p^3] := by
@@ -50,6 +62,28 @@ theorem seven_shifted_roots (j : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
     exact ne ((Nat.prime_dvd_prime_iff_eq pr hp).mp (pr.dvd_of_dvd_pow dv)).symm
   exact ⟨d,lower,by omega,root,bad⟩
 
+/-- Start the two lifts at an arbitrary multiple of the period. -/
+theorem seven_shifted_roots (j : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+    (ne : p ≠ 23) (unit : ¬ p ∣ n) :
+    ∃ t ≥ j*p^3, t < (j+2)*p^3 ∧ t^3 ≡ n [MOD p^3] ∧ ¬ t^3 ≡ n [MOD 23] := by
+  rw [add_mul]
+  exact seven_roots_from (j*p^3) hp res ne unit
+
+/-- Translate an unrestricted interval for k cubes by a full period. -/
+theorem IsSumCubes.ascent_from {k L H p n : ℕ} (s : ℕ)
+    (base : ∀ a, L ≤ a → a ≤ H → IsSumCubes k a)
+    (hp : p.Prime) (res : p%3 = 2) (unit : ¬ p ∣ n)
+    (lo : p^3*L + (s+p^3-1)^3 ≤ n) (hi : n ≤ p^3*H+s^3) : IsSumCubes (k+1) n := by
+  obtain ⟨t,lower,lt,root⟩ := seven_root_from s hp res unit
+  have small := Nat.pow_le_pow_left (show t ≤ s+p^3-1 by omega) 3
+  obtain ⟨a,eq⟩ := (Nat.modEq_iff_dvd' (show t^3 ≤ n by omega)).mp root
+  have pos := pow_pos hp.pos 3
+  have low : L ≤ a := Nat.le_of_mul_le_mul_left (by omega) pos
+  have high : a ≤ H := by
+    have := Nat.pow_le_pow_left lower 3
+    exact Nat.le_of_mul_le_mul_left (by omega) pos
+  exact ⟨t,p^3*a,by omega,(base a low high).scale p⟩
+
 /-- Select one of two lifts before dividing the remainder by p³. -/
 theorem seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
     (ne : p ≠ 23) (unit : ¬ p ∣ n) :
@@ -59,12 +93,12 @@ theorem seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
 
 /-- Lift the restricted six-cube interval to seven cubes. The only
 remaining divisibility restriction on n is the outer prime p. -/
-theorem isSumCubes_seven_shifted_lifts (j : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+theorem isSumCubes_seven_lifts_from (s : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
     (ne : p ≠ 23) (unit : ¬ p ∣ n)
-    (lo : p^3*1816413036043 + ((j+2)*p^3-1)^3 ≤ n)
-    (hi : n ≤ p^3*3686601000000+(j*p^3)^3) : IsSumCubes 7 n := by
-  obtain ⟨t,lower,lt,root,avoid⟩ := seven_shifted_roots j hp res ne unit
-  have small := Nat.pow_le_pow_left (show t ≤ (j+2)*p^3-1 by omega) 3
+    (lo : p^3*1816413036043 + (s+2*p^3-1)^3 ≤ n)
+    (hi : n ≤ p^3*3686601000000+s^3) : IsSumCubes 7 n := by
+  obtain ⟨t,lower,lt,root,avoid⟩ := seven_roots_from s hp res ne unit
+  have small := Nat.pow_le_pow_left (show t ≤ s+2*p^3-1 by omega) 3
   obtain ⟨a,eq⟩ := (Nat.modEq_iff_dvd' (show t^3 ≤ n by omega)).mp root
   have pos := pow_pos hp.pos 3
   have low : 1816413036043 ≤ a := by
@@ -83,6 +117,13 @@ theorem isSumCubes_seven_shifted_lifts (j : ℕ) {p n : ℕ} (hp : p.Prime) (res
     rw [eq]
     exact dv.mul_left _
   exact ⟨t,p^3*a,by omega,(isSumCubes_six_away_twenty_three ok low high).scale p⟩
+
+theorem isSumCubes_seven_shifted_lifts (j : ℕ) {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
+    (ne : p ≠ 23) (unit : ¬ p ∣ n)
+    (lo : p^3*1816413036043 + ((j+2)*p^3-1)^3 ≤ n)
+    (hi : n ≤ p^3*3686601000000+(j*p^3)^3) : IsSumCubes 7 n := by
+  rw [add_mul] at lo
+  exact isSumCubes_seven_lifts_from (j*p^3) hp res ne unit lo hi
 
 theorem isSumCubes_seven_two_lifts {p n : ℕ} (hp : p.Prime) (res : p%3 = 2)
     (ne : p ≠ 23) (unit : ¬ p ∣ n)

@@ -367,11 +367,27 @@ example : IsSumCubes 7 361034325356582272 := by
     (seven_missing_multiple (by decide) le_rfl bad)
 
 -- One row with one surviving candidate. Reject missing and corrupted witnesses.
-example : SevenGap.row 640033 0x804699a4813a37acf73bc38d0 = true := by decide +kernel
-example : SevenGap.row 640033 262188234736154832 = false := by decide +kernel
-example : SevenGap.row 640033 0x804699a4803a37acf73bc38d0 = false := by decide +kernel
-example : SevenGap.check 640035 640033 [0x804699a4813a37acf73bc38d0] = false := by decide +kernel
-example : SevenGap.scan 4440122101 0 0 0 = true := by decide +kernel
-example : SevenGap.scan 4440122102 0 0 0 = false := by decide +kernel
+example : SevenGap.row 640323 0x6fb039a3733a4bedbc638dcc9 = true := by decide +kernel
+example : SevenGap.row 640323 262544529427061961 = false := by decide +kernel
+example : SevenGap.row 640323 0x6fb039a3723a4bedbc638dcc9 = false := by decide +kernel
+example : SevenGap.check 640325 640323 [0x6fb039a3733a4bedbc638dcc9] = false := by decide +kernel
+example : SevenGap.scan 261967203959 0 0 0 = true := by decide +kernel
+example : SevenGap.scan 261967203960 0 0 0 = false := by decide +kernel
 example : IsSumCubes 7 262178407906592693 := seven_gap_table _ (by decide) (by decide)
-example : IsSumCubes 7 270001996387997108 := isSumCubes_seven_gap _ (by decide) le_rfl
+example : IsSumCubes 7 270001996387997108 := isSumCubes_seven_gap _ (by decide) (by decide)
+
+-- A two-witness row must fail if its second witness is truncated.
+example : SevenGap.row 662409 0x12db033589edfc6b9a397408a0d482d9e3c1 = true := by decide +kernel
+example : SevenGap.row 662409 (0x12db033589edfc6b9a397408a0d482d9e3c1 % 2^101) = false :=
+  by decide +kernel
+example : IsSumCubes 7 310140258093615028 := isSumCubes_seven_gap _ (by decide) le_rfl
+
+-- Check both endpoints of the sliding sieve independently of the table.
+example : IsSumCubes 7 261380694067733991 := by
+  by_contra bad
+  exact (by decide : ¬ 669992849 ∣ 261380694067733991)
+    (seven_sliding_multiple le_rfl (by decide) bad)
+example : IsSumCubes 7 310994248459559808 := by
+  by_contra bad
+  exact (by decide : ¬ 669992849 ∣ 310994248459559808)
+    (seven_sliding_multiple (by decide) le_rfl bad)
