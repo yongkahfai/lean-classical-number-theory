@@ -1,7 +1,7 @@
 module
 
 import ClassicalNumberTheory.SevenCubesCoverage
-import ClassicalNumberTheory.SevenCubesWide
+import ClassicalNumberTheory.SevenCubesAscent
 
 open ClassicalNumberTheory
 
@@ -64,7 +64,7 @@ example (n : ℕ) (h : n ≤ 1) : IsSumCubes 7 n := by
     (by decide +kernel) (by decide +kernel) (Nat.zero_le _) h
   exact fun p hp hd => .inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hd)
 
--- An actual sieve step above the finite cutoff. In each of five translates,
+-- An actual sieve step above the first wide cutoff. In each of five translates,
 -- 13501 residues have a window witness. The remaining gaps are explicit.
 example : CubeStage 40892468475485 40959375979345 451695 1 451695
     [(13501,90338), (103840,180677), (194179,271016), (284518,361355), (374857,451694)] := by
@@ -88,3 +88,12 @@ example : IsSumCubes 7 40892468515954 :=
 
 example : IsSumCubes 7 11686266487505 := isSumCubes_seven_wide _ (by decide) (by decide)
 example : IsSumCubes 7 40892468475484 := isSumCubes_seven_wide _ (by decide) (by decide)
+
+-- The greedy residual is just beyond the unrestricted six-cube interval
+-- and divisible by 11. Moving one step back produces an admissible residue.
+example : 89192930542073 = 44679^3 + 4128083234 ∧ 11 ∣ 4128083234 ∧
+    89192930542073 = 44678^3 + 10116588321 ∧ ¬ 11 ∣ 10116588321 := by decide +kernel
+example : IsSumCubes 7 89192930542073 :=
+  ⟨44678, 10116588321, by decide, isSumCubes_six_away_eleven (by decide) (by decide) (by decide)⟩
+example : IsSumCubes 7 40892468475485 := isSumCubes_seven_two_step _ (by decide) (by decide)
+example : IsSumCubes 7 89198919315227 := isSumCubes_seven_two_step _ (by decide) (by decide)

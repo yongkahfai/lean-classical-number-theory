@@ -24,6 +24,7 @@ public import ClassicalNumberTheory.SevenCubesCriterion
 public import ClassicalNumberTheory.SevenCubesCertificates
 public import ClassicalNumberTheory.SevenCubesCoverage
 public import ClassicalNumberTheory.SevenCubesWide
+public import ClassicalNumberTheory.SevenCubesAscent
 
 /-!
 # ClassicalNumberTheory
@@ -72,4 +73,5 @@ and so depend on real and complex analysis.
 - `ClassicalNumberTheory.SevenCubesCertificates`: Sound interval certificates and the one-tenth window of Siksek Lemma 2.3.
 - `ClassicalNumberTheory.SevenCubesCoverage`: Periodic gap lifting, checked sieve steps and a family above the finite cutoff.
 - `ClassicalNumberTheory.SevenCubesWide`: Restricted five-cube table and exact seven-cube classification through 40892468475484.
+- `ClassicalNumberTheory.SevenCubesAscent`: Prime scaling and a two-step ascent through 89198919315227.
 -/

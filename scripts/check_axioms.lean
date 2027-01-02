@@ -80,3 +80,11 @@ public import ClassicalNumberTheory
 #print axioms ClassicalNumberTheory.isSumCubes_seven_wide
 #print axioms ClassicalNumberTheory.isSumCubes_seven_iff_wide
 #print axioms ClassicalNumberTheory.isSumCubes_seven_window_90339
+#print axioms ClassicalNumberTheory.isSumCubes_five_1290741_9000000
+#print axioms ClassicalNumberTheory.IsSumCubes.scale
+#print axioms ClassicalNumberTheory.IsSumCubes.prime_ascent
+#print axioms ClassicalNumberTheory.IsSumCubes.two_step_ascent
+#print axioms ClassicalNumberTheory.isSumCubes_six_1290741_4128083227
+#print axioms ClassicalNumberTheory.isSumCubes_six_away_eleven
+#print axioms ClassicalNumberTheory.isSumCubes_seven_two_step
+#print axioms ClassicalNumberTheory.isSumCubes_seven_iff_two_step

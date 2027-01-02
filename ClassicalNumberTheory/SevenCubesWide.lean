@@ -6,10 +6,9 @@ public import ClassicalNumberTheory.SevenCubesTable
 # A wider seven-cube interval
 
 Only soundness is needed for a positive five-cube table. Restricting the
-bases to 0 through 160 keeps the kernel computation smaller than using
+bases to 0 through 164 keeps the kernel computation smaller than using
 every cube below the upper endpoint. A zero bit would not prove exclusion.
-The two ascents use the largest parameters allowed by the gap inequality
-for these endpoints.
+Retain the earlier intermediate bounds by restricting the larger table.
 -/
 
 @[expose] public section
@@ -18,12 +17,16 @@ namespace ClassicalNumberTheory
 open CubeTables
 
 private theorem five_window :
-    allOnes (lev 8280057 160 5) (8280057 - 8280057) (8280057 + 1 - 1290741) = true := by
+    allOnes (lev 9000000 164 5) (9000000 - 9000000) (9000000 + 1 - 1290741) = true := by
   decide +kernel
+
+theorem isSumCubes_five_1290741_9000000 :
+    ∀ n, 1290741 ≤ n → n ≤ 9000000 → IsSumCubes 5 n :=
+  isSumCubes_of_allOnes (by norm_num) five_window
 
 theorem isSumCubes_five_1290741_8280057 :
     ∀ n, 1290741 ≤ n → n ≤ 8280057 → IsSumCubes 5 n :=
-  isSumCubes_of_allOnes (by norm_num) five_window
+  fun n lo hi => isSumCubes_five_1290741_9000000 n lo (by omega)
 
 theorem isSumCubes_six_1290741_3561839633 :
     ∀ n, 1290741 ≤ n → n ≤ 3561839633 → IsSumCubes 6 n :=
